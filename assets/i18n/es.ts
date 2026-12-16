@@ -106,6 +106,10 @@
         <translation>Icono</translation>
     </message>
     <message>
+        <source>Copied</source>
+        <translation>Copiado</translation>
+    </message>
+    <message>
         <source>Hide</source>
         <translation>Ocultar</translation>
     </message>
@@ -241,6 +245,10 @@
     <message>
         <source>Open URL</source>
         <translation>Abrir URL</translation>
+    </message>
+    <message>
+        <source>Copied</source>
+        <translation>Copiado</translation>
     </message>
     <message>
         <source>This credential has no valid web address.</source>

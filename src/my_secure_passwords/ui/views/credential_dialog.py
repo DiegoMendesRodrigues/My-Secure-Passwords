@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 from my_secure_passwords.models.entities import Credential
 from my_secure_passwords.ui.components.icon_picker import IconPicker
 from my_secure_passwords.ui.components.strength_bar import StrengthBar
+from my_secure_passwords.ui.components.toast import show_toast
 from my_secure_passwords.ui.icons import icon
 from my_secure_passwords.ui.views.generator_dialog import GeneratorDialog
 from my_secure_passwords.utils.clipboard import SecretClipboard
@@ -194,6 +195,7 @@ class CredentialDialog(QDialog):
     def _copy(self, field: QLineEdit) -> None:
         if self._clipboard is not None:
             self._clipboard.copy(field.text())
+            show_toast(self, self.tr("Copied"))
 
     def _open_url(self) -> None:
         url = web_url(self._url())

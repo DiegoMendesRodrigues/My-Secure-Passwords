@@ -29,6 +29,7 @@ from my_secure_passwords.core.errors import VaultError
 from my_secure_passwords.core.session import Session
 from my_secure_passwords.core.vault_service import VaultService, sort_key
 from my_secure_passwords.models.entities import Category, Credential
+from my_secure_passwords.ui.components.toast import show_toast
 from my_secure_passwords.ui.icons import (
     DEFAULT_CATEGORY_ICON,
     DEFAULT_CREDENTIAL_ICON,
@@ -375,12 +376,14 @@ class MainWindow(QMainWindow):
         credential = self.current_credential()
         if credential is not None and not self._session.check():
             self._clipboard.copy(credential.username)
+            show_toast(self, self.tr("Copied"))
 
     def copy_password(self) -> None:
         """Copy the password of the selected credential."""
         credential = self.current_credential()
         if credential is not None and not self._session.check():
             self._clipboard.copy(credential.password)
+            show_toast(self, self.tr("Copied"))
 
     def open_url(self) -> None:
         """Open the address of the selected credential."""

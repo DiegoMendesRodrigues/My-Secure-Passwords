@@ -7,6 +7,9 @@ from PySide6.QtWidgets import QApplication
 
 from my_secure_passwords.config import APP_NAME
 from my_secure_passwords.ui.app_controller import AppController
+from my_secure_passwords.ui.components.button_pulse import (
+    install_button_pulse,
+)
 from my_secure_passwords.ui.i18n import install_translators
 from my_secure_passwords.ui.icons import app_icon
 from my_secure_passwords.ui.theme import apply_theme
@@ -39,6 +42,7 @@ def run(argv: list[str] | None = None) -> int:
     app.setQuitOnLastWindowClosed(False)
     install_translators(app)
     apply_theme(app)
+    install_button_pulse(app)
     app.setWindowIcon(app_icon())
     controller = AppController(app)
     controller.start()

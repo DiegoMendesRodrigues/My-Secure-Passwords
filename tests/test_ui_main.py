@@ -3,13 +3,18 @@
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QSettings
-from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QSettings, Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QApplication, QPushButton
 
 from my_secure_passwords import main as entry
 from my_secure_passwords.config import APP_NAME
 from my_secure_passwords.ui import app_controller
 from my_secure_passwords.ui.app_controller import AppController
+from my_secure_passwords.ui.components.button_pulse import (
+    ButtonPulse,
+    PulseEffect,
+)
 
 
 @pytest.fixture
@@ -39,10 +44,16 @@ def isolated_start(monkeypatch, tmp_path, vault_path):
 
 @pytest.fixture
 def application(qapp):
-    """Restore the application settings changed by ``run``."""
+    """Restore the application settings and filters changed by ``run``.
+
+    The button pulse filter stays on the shared application otherwise.
+    """
     yield qapp
     qapp.setQuitOnLastWindowClosed(True)
     qapp.setStyleSheet("")
+    for watcher in qapp.findChildren(ButtonPulse):
+        qapp.removeEventFilter(watcher)
+        watcher.deleteLater()
 
 
 def _controllers(app) -> list[AppController]:
@@ -101,6 +112,21 @@ def test_run_applies_the_theme(application, isolated_start):
     try:
         entry.run(["my-secure-passwords"])
         assert application.styleSheet().strip()
+    finally:
+        _release_controllers(application)
+
+
+def test_run_pulses_the_buttons_of_the_application(
+    application, isolated_start, qtbot
+):
+    try:
+        entry.run(["my-secure-passwords"])
+        button = QPushButton("Test")
+        qtbot.addWidget(button)
+        button.show()
+        qtbot.waitExposed(button)
+        QTest.mouseClick(button, Qt.MouseButton.LeftButton)
+        assert isinstance(button.graphicsEffect(), PulseEffect)
     finally:
         _release_controllers(application)
 

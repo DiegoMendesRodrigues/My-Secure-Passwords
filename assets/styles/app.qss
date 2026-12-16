@@ -10,7 +10,9 @@ QToolButton, QPushButton {
 QPushButton[tall="true"], QToolButton[tall="true"] {
     padding-top: 5px; padding-bottom: 5px;
 }
-QToolButton:hover, QPushButton:hover { background: $hover; }
+QToolButton:hover, QPushButton:hover {
+    background: $hover; color: $on_hover;
+}
 QToolButton:disabled, QPushButton:disabled {
     background: $border; color: $muted;
 }
@@ -48,6 +50,11 @@ QFrame#separator {
     min-height: 2px; max-height: 2px;
 }
 QToolButton::menu-indicator { image: none; width: 0; }
+/* Light in both schemes, so it stands out without weighing. */
+QLabel#toast {
+    background: #e3f2fc; color: #13293d; border: 1px solid #1b98e0;
+    border-radius: 6px; padding: 4px 12px;
+}
 QLabel#warning { color: $warning; font-weight: bold; }
 QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }
 QScrollBar:horizontal { background: transparent; height: 10px; margin: 2px; }

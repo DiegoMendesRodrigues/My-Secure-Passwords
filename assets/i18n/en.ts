@@ -106,6 +106,10 @@
         <translation>Icon</translation>
     </message>
     <message>
+        <source>Copied</source>
+        <translation>Copied</translation>
+    </message>
+    <message>
         <source>Hide</source>
         <translation>Hide</translation>
     </message>
@@ -241,6 +245,10 @@
     <message>
         <source>Open URL</source>
         <translation>Open URL</translation>
+    </message>
+    <message>
+        <source>Copied</source>
+        <translation>Copied</translation>
     </message>
     <message>
         <source>This credential has no valid web address.</source>

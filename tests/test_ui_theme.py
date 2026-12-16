@@ -4,8 +4,10 @@ import inspect
 import re
 
 import pytest
-from PySide6.QtCore import QFile, QObject, QSettings, Qt, Signal
+from PySide6.QtCore import QFile, QObject, QPoint, QSettings, Qt, Signal
 from PySide6.QtGui import QGuiApplication
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QPushButton, QWidget
 
 from my_secure_passwords.ui import theme
 
@@ -19,6 +21,7 @@ COLOR_KEYS = {
     "border",
     "accent",
     "hover",
+    "on_hover",
     "highlight",
     "tint",
     "muted",
@@ -137,7 +140,8 @@ def test_light_mode_uses_the_chosen_colors():
     assert light["bg"] == IMAGE_COLORS["azure"]
     assert light["fg"] == IMAGE_COLORS["prussian"]
     assert light["accent"] == IMAGE_COLORS["sapphire"]
-    assert light["hover"] == IMAGE_COLORS["celadon"]
+    assert light["hover"] == IMAGE_COLORS["prussian"]
+    assert light["on_hover"] == "#ffffff"
     assert light["highlight"] == IMAGE_COLORS["carolina"]
 
 
@@ -145,6 +149,8 @@ def test_dark_mode_uses_the_chosen_colors():
     dark = theme.PALETTE["dark"]
     assert dark["bg"] == IMAGE_COLORS["prussian"]
     assert dark["fg"] == IMAGE_COLORS["azure"]
+    assert dark["hover"] == IMAGE_COLORS["carolina"]
+    assert dark["on_hover"] == IMAGE_COLORS["prussian"]
 
 
 @pytest.mark.parametrize("mode", MODES)
@@ -215,8 +221,56 @@ def test_text_on_accent_contrast(scheme):
 @pytest.mark.parametrize("scheme", SCHEMES)
 def test_text_on_hover_contrast(scheme):
     colors = theme.colors(scheme)
-    ratio = _contrast(colors["on_accent"], colors["hover"])
+    ratio = _contrast(colors["on_hover"], colors["hover"])
     assert ratio >= MIN_CONTRAST, (scheme, ratio)
+
+
+@pytest.mark.parametrize("scheme", SCHEMES)
+def test_hover_color_differs_from_the_accent(scheme):
+    colors = theme.colors(scheme)
+    assert colors["hover"] != colors["accent"]
+
+
+# Hover rendering
+
+
+@pytest.mark.parametrize("scheme", SCHEMES)
+def test_hover_rule_uses_the_hover_and_on_hover_colors(qapp, scheme):
+    sheet = _rules(theme.style_sheet(scheme))
+    colors = theme.colors(scheme)
+    rule = re.search(
+        r"QToolButton:hover, QPushButton:hover \{([^}]*)\}", sheet
+    )
+    assert rule, "missing QToolButton:hover/QPushButton:hover rule"
+    assert f"background: {colors['hover']}" in rule.group(1)
+    assert f"color: {colors['on_hover']}" in rule.group(1)
+
+
+@pytest.mark.parametrize("scheme", SCHEMES)
+def test_hovered_button_takes_the_hover_color(qapp, qtbot, scheme):
+    qapp.setStyleSheet(theme.style_sheet(scheme))
+    colors = theme.colors(scheme)
+    button = QPushButton("Save")
+    qtbot.addWidget(button)
+    button.setGeometry(10, 10, 120, 30)
+    button.show()
+    qtbot.waitExposed(button)
+    # Above the text, in the middle of the button.
+    point = QPoint(button.width() // 2, 3)
+    # Moving the pointer to another widget ends a hover left over from a
+    # previous test, since the button itself cannot send its own leave.
+    other = QWidget()
+    qtbot.addWidget(other)
+    other.setGeometry(200, 10, 50, 30)
+    other.show()
+    QTest.mouseMove(other, QPoint(5, 5))
+    normal = button.grab().toImage().pixelColor(point)
+    QTest.mouseMove(button, point)
+    qtbot.waitUntil(button.underMouse, timeout=1000)
+    hovered = button.grab().toImage().pixelColor(point)
+    assert normal.name() == colors["accent"]
+    assert hovered.name() == colors["hover"]
+    assert hovered != normal
 
 
 # Style sheets
