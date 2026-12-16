@@ -1,5 +1,6 @@
 """Fixtures shared by the vault test suites."""
 
+import os
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -13,6 +14,10 @@ from my_secure_passwords.models.sqlite_repository import SqliteRepository
 # The production Argon2id cost takes seconds per call, so tests never use
 # the defaults.
 FAST_KDF = {"memory_kib": 65536, "time_cost": 3}
+
+
+# Tests never use the real screen or clipboard.
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 
 @pytest.fixture
