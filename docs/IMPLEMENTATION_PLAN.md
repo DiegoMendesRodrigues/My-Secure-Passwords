@@ -20,7 +20,7 @@ Base: `CLAUDE.md`. Situação em 16/12/2026: não há código nem repositório G
 - `wrapped_dek` = nonce (12) ‖ AES-256-GCM(KEK, DEK) ‖ tag (16). AAD = `"MSP-DEK\x01"` ‖ `vault_id` ‖ parâmetros do KDF.
 - Senha mestra errada é detectada pela falha da tag ao abrir a DEK.
 
-**Argon2id proposto:** m = 256 MiB, t = 3, p = 4, saída de 32 bytes. O app recusa parâmetros abaixo de m = 64 MiB e t = 3, para que o servidor não possa enfraquecê-los. Ajustar após medir o tempo (meta de 0,5 a 1 s).
+**Argon2id:** m = 256 MiB, t = 10, p = 4 (cerca de 0,5 s na máquina de desenvolvimento), aceitando m de 64 a 512 MiB e t de 3 a 20. O formato definitivo, com os ajustes da revisão da Fase 1, está em `docs/vault-format.md`, que prevalece sobre o resumo abaixo.
 
 **Registro:** nonce (12, novo a cada gravação) ‖ AES-256-GCM(DEK, JSON UTF-8) ‖ tag.
 
@@ -77,7 +77,7 @@ As regras de negócio (2 níveis, exclusão só de categoria vazia, duplicação
 | F6 Idiomas | `tr()`, arquivos `.ts`/`.qm` em en, pt_BR e es, `scripts/i18n.py` | Teste falha se houver texto sem tradução | Haiku |
 | F7 Importar, exportar, backup | `core/io_csv_xlsx.py`, `core/backup.py`, aviso de texto claro com confirmação | Ida e volta preserva as senhas exatamente; fórmulas neutralizadas; backup adulterado é recusado | Sonnet; Haiku no mapeamento de colunas |
 | F8 Serviço PHP | `public/index.php`, `src/`, `sql/schema.mysql.sql`, `bin/invite.php`, `config.example.php` (PSR-12 sugerido) | Testes de contrato passam | Sonnet em autenticação, versão e limite; Haiku no resto |
-| F9 Modo remoto | `models/remote_repository.py`, `core/credential_store.py`, conexão a um cofre existente por URL e token, migração local ⇄ remoto | Contrato passa no remoto; migração testada nos dois sentidos | Sonnet |
+| F9 Modo remoto | `models/remote_repository.py`, `core/credential_store.py`, conexão a um cofre existente por URL e token, migração local ⇄ remoto, aviso se o servidor apresentar parâmetros do Argon2id maiores que os da última abertura | Contrato passa no remoto; migração testada nos dois sentidos | Sonnet |
 | F10 Pacotes | PyInstaller onedir, MSIX (`AppxManifest.xml`, `makeappx`), pacote Linux | CI gera os artefatos em tags e o app empacotado abre | Sonnet no MSIX; Haiku nos scripts |
 | F11 Documentos | READMEs, INSTALLs (com o deploy na Hostinger), política de privacidade, código de conduta, avisos de terceiros, modelo de ameaças, API | Documentos revisados | Haiku |
 | F12 Release | Revisão de segurança, teste da API em ambiente de homologação, publicação na Store | Achados resolvidos | Opus e Sonnet |
