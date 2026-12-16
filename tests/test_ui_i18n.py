@@ -1,0 +1,435 @@
+"""Tests of the translations: language choice, catalogs and texts."""
+
+import re
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import NamedTuple
+
+import pytest
+from PySide6.QtCore import QCoreApplication, QTranslator
+from PySide6.QtWidgets import QLabel
+
+from my_secure_passwords.config import APP_NAME, MIN_MASTER_PASSWORD_LENGTH
+from my_secure_passwords.core import errors
+from my_secure_passwords.core.session import Session
+from my_secure_passwords.core.vault_service import VaultService
+from my_secure_passwords.models.sqlite_repository import SqliteRepository
+from my_secure_passwords.ui import messages, resources_rc  # noqa: F401
+from my_secure_passwords.ui.i18n import install_translators, language_for
+from my_secure_passwords.ui.views.generator_dialog import GeneratorDialog
+from my_secure_passwords.ui.views.main_window import MainWindow
+from my_secure_passwords.ui.views.unlock_dialog import UnlockDialog
+from my_secure_passwords.utils.clipboard import SecretClipboard
+
+ROOT = Path(__file__).resolve().parents[1]
+I18N = ROOT / "assets" / "i18n"
+UI = ROOT / "src" / "my_secure_passwords" / "ui"
+LANGUAGES = ("en", "pt_BR", "es")
+PLACEHOLDER = re.compile(r"\{\d+\}")
+PASSWORD = "correct horse battery"
+
+
+class Entry(NamedTuple):
+    """One message of a .ts file."""
+
+    context: str
+    source: str
+    translation: str
+    kind: str
+
+
+def read_ts(path: Path) -> list[Entry]:
+    """Return every message of a .ts file, in file order."""
+    entries = []
+    for context in ET.parse(path).getroot().iter("context"):
+        name = context.findtext("name")
+        for message in context.iter("message"):
+            translation = message.find("translation")
+            entries.append(
+                Entry(
+                    name,
+                    message.findtext("source"),
+                    translation.text or "",
+                    translation.get("type", ""),
+                )
+            )
+    return entries
+
+
+@pytest.fixture
+def install(qapp):
+    """Install translators through the test, and remove them afterwards."""
+    installed = []
+
+    def run(language):
+        translators = install_translators(qapp, language)
+        installed.extend(translators)
+        return translators
+
+    yield run
+    for translator in installed:
+        qapp.removeTranslator(translator)
+
+
+@pytest.fixture
+def repository(tmp_path: Path):
+    storage = SqliteRepository.create(tmp_path / "vault.msp")
+    yield storage
+    storage.close()
+
+
+@pytest.fixture
+def service(repository, kdf) -> VaultService:
+    return VaultService.create(repository, PASSWORD, kdf)
+
+
+class _FakeBoard:
+    """Stand-in for the system clipboard, which is never touched."""
+
+    def __init__(self) -> None:
+        self.value = ""
+
+    def setMimeData(self, data) -> None:
+        self.value = data.text()
+
+    def setText(self, text: str) -> None:
+        self.value = text
+
+    def text(self) -> str:
+        return self.value
+
+    def clear(self) -> None:
+        self.value = ""
+
+
+# Choosing the language
+
+
+@pytest.mark.parametrize(
+    ("preferences", "expected"),
+    [
+        (["pt-BR"], "pt_BR"),
+        (["pt-PT"], "pt_BR"),
+        (["pt_BR"], "pt_BR"),
+        (["pt"], "pt_BR"),
+        (["es-MX"], "es"),
+        (["en-US"], "en"),
+        (["EN-us"], "en"),
+        (["fr"], "en"),
+        (["fr-FR", "en-GB"], "en"),
+        ([], "en"),
+        (["fr-FR", "es-MX"], "es"),
+        (["de-DE", "pt-BR", "en-US"], "pt_BR"),
+        (["es-MX", "pt-BR"], "es"),
+        (["pt-BR", "es-MX"], "pt_BR"),
+    ],
+)
+def test_language_for_follows_the_preference_order(preferences, expected):
+    assert language_for(preferences) == expected
+
+
+# Installing the translators
+
+
+def test_install_translators_translates_dialogs_and_qt(qapp, install):
+    translators = install("pt_BR")
+
+    assert len(translators) == 2
+    assert (
+        QCoreApplication.translate("UnlockDialog", "Unlock") == "Desbloquear"
+    )
+    assert QCoreApplication.translate("QPlatformTheme", "Save") == "Salvar"
+
+
+def test_install_translators_in_spanish(qapp, install):
+    assert len(install("es")) == 2
+
+    assert (
+        QCoreApplication.translate("UnlockDialog", "Unlock") == "Desbloquear"
+    )
+    assert (
+        QCoreApplication.translate("UnlockDialog", "Open vault")
+        == "Abrir bóveda"
+    )
+
+
+def test_install_translators_installs_nothing_in_english(qapp, install):
+    assert install("en") == []
+
+    assert QCoreApplication.translate("UnlockDialog", "Unlock") == "Unlock"
+    assert QCoreApplication.translate("QPlatformTheme", "Save") == "Save"
+
+
+# Catalogs of the three languages
+
+
+def test_catalogs_have_the_same_texts():
+    texts = {
+        language: [
+            (e.context, e.source) for e in read_ts(I18N / f"{language}.ts")
+        ]
+        for language in LANGUAGES
+    }
+
+    for language, keys in texts.items():
+        assert len(keys) == len(set(keys)), f"duplicate text in {language}"
+    assert set(texts["pt_BR"]) == set(texts["en"])
+    assert set(texts["es"]) == set(texts["en"])
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_catalog_has_no_empty_or_unfinished_translation(language):
+    problems = [
+        entry.source
+        for entry in read_ts(I18N / f"{language}.ts")
+        if entry.kind == "unfinished" or not entry.translation.strip()
+    ]
+
+    assert problems == []
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_catalog_keeps_the_placeholders(language):
+    problems = [
+        (entry.source, entry.translation)
+        for entry in read_ts(I18N / f"{language}.ts")
+        if sorted(PLACEHOLDER.findall(entry.source))
+        != sorted(PLACEHOLDER.findall(entry.translation))
+    ]
+
+    assert problems == []
+
+
+def test_english_catalog_is_the_source_text():
+    problems = [
+        entry.source
+        for entry in read_ts(I18N / "en.ts")
+        if entry.translation != entry.source
+    ]
+
+    assert problems == []
+
+
+def _extract_texts(tmp_path: Path) -> set[tuple[str, str]]:
+    """Run pyside6-lupdate over the interface and return its texts."""
+    output = tmp_path / "extracted.ts"
+    output.write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<!DOCTYPE TS>\n<TS version="2.1" language="pt_BR"></TS>\n',
+        encoding="utf-8",
+    )
+    # The files are listed one by one because lupdate hangs on a folder
+    # on Windows.
+    sources = sorted(
+        path.relative_to(ROOT).as_posix()
+        for path in UI.rglob("*.py")
+        if path.name not in ("__init__.py", "resources_rc.py")
+    )
+    lupdate = Path(sys.executable).with_name("pyside6-lupdate")
+    result = subprocess.run(
+        [
+            str(lupdate),
+            *sources,
+            "-locations",
+            "none",
+            "-target-language",
+            "pt_BR",
+            "-ts",
+            str(output),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    return {(e.context, e.source) for e in read_ts(output)}
+
+
+def test_every_text_of_the_interface_is_in_the_catalogs(tmp_path):
+    extracted = _extract_texts(tmp_path)
+    catalog = {(e.context, e.source) for e in read_ts(I18N / "en.ts")}
+
+    assert extracted, "lupdate found no tr() or translate() texts"
+    assert sorted(extracted - catalog) == []
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_compiled_catalog_matches_the_ts_file(qapp, language):
+    translator = QTranslator()
+    assert translator.load(language, ":/i18n")
+    qapp.installTranslator(translator)
+    try:
+        problems = [
+            (entry.context, entry.source)
+            for entry in read_ts(I18N / f"{language}.ts")
+            if QCoreApplication.translate(entry.context, entry.source)
+            != entry.translation
+        ]
+    finally:
+        qapp.removeTranslator(translator)
+
+    assert problems == [], f"{language}.qm is older than {language}.ts"
+
+
+# Translated texts of the screens and the errors
+
+
+def _create_vault(path, kdf) -> None:
+    repository = SqliteRepository.create(path)
+    try:
+        VaultService.create(repository, PASSWORD, kdf)
+    finally:
+        repository.close()
+
+
+def _menu_texts(dialog: UnlockDialog) -> set[str]:
+    return {action.text() for action in dialog.files_menu.actions()}
+
+
+def test_unlock_dialog_creating_a_vault_is_translated(
+    qtbot, tmp_path, kdf, install
+):
+    install("pt_BR")
+
+    dialog = UnlockDialog(tmp_path / "new.msp", kdf)
+    qtbot.addWidget(dialog)
+
+    labels = {label.text() for label in dialog.findChildren(QLabel)}
+    assert dialog.title.text() == APP_NAME
+    assert dialog.submit.text() == "Criar cofre"
+    assert {"Senha mestra", "Repita a senha"} <= labels
+    assert dialog.warning.text() == (
+        "A senha mestra não pode ser recuperada. Se você esquecê-la, "
+        "o cofre estará perdido. Use pelo menos "
+        f"{MIN_MASTER_PASSWORD_LENGTH} caracteres."
+    )
+
+
+def test_unlock_dialog_opening_a_vault_is_translated(
+    qtbot, tmp_path, kdf, install
+):
+    install("pt_BR")
+    vault = tmp_path / "vault.msp"
+    _create_vault(vault, kdf)
+
+    dialog = UnlockDialog(vault, kdf)
+    qtbot.addWidget(dialog)
+
+    assert dialog.submit.text() == "Desbloquear"
+    assert dialog.cancel.text() == "Cancelar"
+    assert dialog.source_button.toolTip() == ("Escolher onde estão as senhas")
+    assert {
+        "Abrir outro arquivo…",
+        "Novo cofre…",
+        "Usar o serviço web (em breve)",
+    } == _menu_texts(dialog) - {""}
+
+
+def test_unlock_dialog_is_translated_to_spanish(qtbot, tmp_path, kdf, install):
+    install("es")
+    vault = tmp_path / "vault.msp"
+    _create_vault(vault, kdf)
+
+    dialog = UnlockDialog(vault, kdf)
+    qtbot.addWidget(dialog)
+
+    assert dialog.submit.text() == "Desbloquear"
+    assert dialog.cancel.text() == "Cancelar"
+    assert dialog.source_button.toolTip() == (
+        "Elegir dónde están las contraseñas"
+    )
+    assert {
+        "Abrir otro archivo…",
+        "Nueva bóveda…",
+        "Usar el servicio web (próximamente)",
+    } == _menu_texts(dialog) - {""}
+
+
+def test_unlock_dialog_creating_is_translated_to_spanish(
+    qtbot, tmp_path, kdf, install
+):
+    install("es")
+
+    dialog = UnlockDialog(tmp_path / "new.msp", kdf)
+    qtbot.addWidget(dialog)
+
+    labels = {label.text() for label in dialog.findChildren(QLabel)}
+    assert dialog.submit.text() == "Crear bóveda"
+    assert {"Contraseña maestra", "Repita la contraseña"} <= labels
+
+
+def test_main_window_is_translated(qtbot, service, install):
+    install("pt_BR")
+    window = MainWindow(
+        Session(service), SecretClipboard(clipboard=_FakeBoard())
+    )
+    qtbot.addWidget(window)
+
+    assert window.category_tree.headerItem().text(0) == "Categorias"
+    assert window.new_category_action.text() == "Nova categoria"
+    assert window.new_credential_action.text() == "Nova credencial"
+    assert window.lock_action.text() == "Bloquear"
+    assert window.password_action.text() == "Alterar senha mestra"
+    window.wipe()
+
+
+def test_generator_dialog_is_translated(qtbot, install):
+    install("es")
+    dialog = GeneratorDialog()
+    qtbot.addWidget(dialog)
+
+    assert dialog.windowTitle() == "Generar contraseña"
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (
+            errors.UnlockError(),
+            "Senha incorreta, ou o arquivo do cofre foi modificado.",
+        ),
+        (
+            errors.CategoryNotEmptyError(),
+            "Só é possível excluir uma categoria vazia. Remova antes as "
+            "credenciais e subcategorias.",
+        ),
+        (
+            errors.HierarchyError(),
+            "Essa alteração não é compatível com a árvore de categorias.",
+        ),
+        (
+            errors.ConflictError(),
+            "O item foi alterado nesse meio-tempo e foi recarregado.",
+        ),
+        (
+            errors.ValidationError(),
+            "Há um campo vazio, inválido ou longo demais.",
+        ),
+        (
+            errors.VaultFormatError(),
+            "O arquivo não é um cofre compatível.",
+        ),
+        (
+            errors.IntegrityError(),
+            "Os dados do cofre estão danificados ou foram modificados.",
+        ),
+        (errors.VaultError(), "A operação falhou."),
+    ],
+)
+def test_describe_translates_the_errors(install, error, expected):
+    install("pt_BR")
+
+    assert messages.describe(error) == expected
+
+
+def test_describe_keeps_english_without_translators(install):
+    install("en")
+
+    assert (
+        messages.describe(errors.ValidationError())
+        == "A field is empty, invalid or too long."
+    )

@@ -1,0 +1,54 @@
+"""Choose the language of the interface from the one of the system."""
+
+from PySide6.QtCore import QLibraryInfo, QLocale, QTranslator
+from PySide6.QtWidgets import QApplication
+
+from my_secure_passwords.ui import resources_rc  # noqa: F401
+
+DEFAULT_LANGUAGE = "en"
+_BY_PREFIX = {"en": "en", "pt": "pt_BR", "es": "es"}
+
+
+def language_for(preferences: list[str]) -> str:
+    """Return the first supported language of a preference list.
+
+    Args:
+        preferences: Language tags, most wanted first, such as ``pt-BR``.
+    """
+    for tag in preferences:
+        prefix = tag.replace("_", "-").split("-")[0].lower()
+        if prefix in _BY_PREFIX:
+            return _BY_PREFIX[prefix]
+    return DEFAULT_LANGUAGE
+
+
+def install_translators(
+    app: QApplication, language: str | None = None
+) -> list[QTranslator]:
+    """Translate the application and the texts of Qt itself.
+
+    Args:
+        app: The application to translate.
+        language: One of the supported languages; the system one if omitted.
+
+    Returns:
+        The installed translators, which belong to the application.
+    """
+    if language is None:
+        language = language_for(QLocale.system().uiLanguages())
+    if language == DEFAULT_LANGUAGE:
+        return []
+    installed = []
+    for name, folder in (
+        # Buttons such as Save and Cancel and the menus of the text fields.
+        (
+            f"qtbase_{language}",
+            QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath),
+        ),
+        (language, ":/i18n"),
+    ):
+        translator = QTranslator(app)
+        if translator.load(name, folder):
+            app.installTranslator(translator)
+            installed.append(translator)
+    return installed

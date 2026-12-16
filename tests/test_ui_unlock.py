@@ -3,8 +3,9 @@
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QFileDialog, QPushButton
+from PySide6.QtWidgets import QFileDialog, QFrame, QToolButton
 
+from my_secure_passwords.config import APP_NAME, MIN_MASTER_PASSWORD_LENGTH
 from my_secure_passwords.core.errors import (
     AlreadyExistsError,
     UnlockError,
@@ -19,6 +20,21 @@ from my_secure_passwords.ui.views.unlock_dialog import (
 )
 
 PASSWORD = "correct horse battery"
+WARNING = (
+    "The master password cannot be recovered. If you forget it, the vault "
+    f"is lost. Use at least {MIN_MASTER_PASSWORD_LENGTH} characters."
+)
+
+
+@pytest.fixture(autouse=True)
+def no_real_file_dialog(monkeypatch):
+    """Fail loudly if a test opens a real file dialog."""
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("a real file dialog was opened")
+
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", refuse)
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", refuse)
 
 
 @pytest.fixture
@@ -65,12 +81,94 @@ def _type(dialog, password, repeat=None):
     dialog.repeat.setText(password if repeat is None else repeat)
 
 
-def _button(dialog, prefix):
-    """Return the button whose text starts with ``prefix``."""
-    for button in dialog.findChildren(QPushButton):
-        if button.text().startswith(prefix):
-            return button
-    raise AssertionError(f"no button starts with {prefix!r}")
+def _answer_open(monkeypatch, name: str) -> None:
+    """Make the open dialog answer ``name``; an empty name is a cancel."""
+    answer = (name, VAULT_FILTER if name else "")
+    monkeypatch.setattr(
+        QFileDialog, "getOpenFileName", lambda *args, **kwargs: answer
+    )
+
+
+def _answer_save(monkeypatch, name: str) -> None:
+    """Make the save dialog answer ``name``; an empty name is a cancel."""
+    answer = (name, VAULT_FILTER if name else "")
+    monkeypatch.setattr(
+        QFileDialog, "getSaveFileName", lambda *args, **kwargs: answer
+    )
+
+
+def _menu_texts(dialog) -> list[str]:
+    """Return the texts of the files menu, separators as empty strings."""
+    return [action.text() for action in dialog.files_menu.actions()]
+
+
+# Header and file menu
+
+
+def test_header_shows_the_logo_and_the_app_name(qtbot, vault_file, kdf):
+    dialog = UnlockDialog(vault_file, kdf)
+    qtbot.addWidget(dialog)
+    assert dialog.title.objectName() == "appTitle"
+    assert dialog.title.text() == APP_NAME
+    assert not dialog.logo.pixmap().isNull()
+    assert dialog.logo.accessibleName() == APP_NAME
+
+
+def test_header_shows_the_vault_path(qtbot, existing_vault, kdf):
+    dialog = UnlockDialog(existing_vault, kdf)
+    qtbot.addWidget(dialog)
+    assert dialog.file_label.text() == str(existing_vault)
+
+
+def test_separator_line_is_drawn_under_the_header(qtbot, vault_file, kdf):
+    dialog = UnlockDialog(vault_file, kdf)
+    qtbot.addWidget(dialog)
+    separator = dialog.findChild(QFrame, "separator")
+    assert separator is not None
+    assert not separator.isHidden()
+
+
+def test_source_button_is_an_icon_only_menu_button(qtbot, vault_file, kdf):
+    dialog = UnlockDialog(vault_file, kdf)
+    qtbot.addWidget(dialog)
+    button = dialog.source_button
+    assert isinstance(button, QToolButton)
+    assert button.text() == ""
+    assert not button.icon().isNull()
+    assert button.toolTip() == "Choose where the passwords are"
+    assert button.menu() is dialog.files_menu
+    assert button.popupMode() == QToolButton.ToolButtonPopupMode.InstantPopup
+
+
+def test_files_menu_lists_open_new_and_the_disabled_service(
+    qtbot, vault_file, kdf
+):
+    dialog = UnlockDialog(vault_file, kdf)
+    qtbot.addWidget(dialog)
+    actions = dialog.files_menu.actions()
+    assert actions[0] is dialog.open_action
+    assert actions[1] is dialog.new_action
+    assert actions[2].isSeparator()
+    assert actions[3] is dialog.service_action
+    assert _menu_texts(dialog) == [
+        "Open another file…",
+        "New vault…",
+        "",
+        "Use the web service (coming soon)",
+    ]
+
+
+def test_web_service_action_is_disabled(qtbot, vault_file, kdf):
+    dialog = UnlockDialog(vault_file, kdf)
+    qtbot.addWidget(dialog)
+    assert not dialog.service_action.isEnabled()
+
+
+def test_error_row_is_hidden_without_an_error(qtbot, vault_file, kdf):
+    dialog = UnlockDialog(vault_file, kdf)
+    qtbot.addWidget(dialog)
+    assert dialog.error.text() == ""
+    assert dialog.error.isHidden()
 
 
 # Creating a vault
@@ -80,10 +178,22 @@ def test_missing_file_offers_to_create_a_vault(qtbot, vault_file, kdf):
     dialog = UnlockDialog(vault_file, kdf)
     qtbot.addWidget(dialog)
     assert dialog.creating
-    assert dialog.title.text() == "Create your vault"
+    assert dialog.title.text() == APP_NAME
     assert dialog.submit.text() == "Create vault"
     assert not dialog.repeat.isHidden()
     assert not dialog.strength.isHidden()
+    assert not dialog.warning.isHidden()
+    assert dialog.warning.text() == WARNING
+
+
+def test_creation_shows_the_strength_bar_and_repeat_field(
+    qtbot, vault_file, kdf
+):
+    dialog = UnlockDialog(vault_file, kdf)
+    qtbot.addWidget(dialog)
+    _type(dialog, PASSWORD)
+    assert not dialog.strength.isHidden()
+    assert not dialog.repeat.isHidden()
 
 
 def test_short_password_cannot_create(qtbot, vault_file, kdf):
@@ -164,6 +274,7 @@ def test_creation_failure_leaves_no_file(qtbot, vault_file, kdf, monkeypatch):
     dialog.submit.click()
     assert not vault_file.exists()
     assert dialog.error.text() == "The operation failed."
+    assert not dialog.error.isHidden()
     assert dialog.creating
 
 
@@ -201,6 +312,51 @@ def test_failed_creation_does_not_emit_unlocked(
         dialog.submit.click()
 
 
+# Cancel
+
+
+def test_cancel_button_is_labelled_and_never_the_default(
+    qtbot, vault_file, kdf
+):
+    dialog = UnlockDialog(vault_file, kdf)
+    qtbot.addWidget(dialog)
+    assert dialog.cancel.text() == "Cancel"
+    assert not dialog.cancel.autoDefault()
+    assert dialog.submit.isDefault()
+    assert dialog.submit.property("tall") is True
+    assert dialog.cancel.property("tall") is True
+
+
+def test_cancel_rejects_the_dialog(qtbot, vault_file, kdf, opened):
+    dialog = UnlockDialog(vault_file, kdf)
+    qtbot.addWidget(dialog)
+    services = _collect(dialog, opened)
+    with qtbot.waitSignal(dialog.rejected, timeout=1000):
+        dialog.cancel.click()
+    assert services == []
+
+
+def test_cancel_while_creating_writes_nothing(qtbot, vault_file, kdf):
+    dialog = UnlockDialog(vault_file, kdf)
+    qtbot.addWidget(dialog)
+    _type(dialog, PASSWORD)
+    with qtbot.waitSignal(dialog.rejected, timeout=1000):
+        dialog.cancel.click()
+    assert not vault_file.exists()
+
+
+def test_cancel_while_unlocking_leaves_the_vault_untouched(
+    qtbot, existing_vault, kdf
+):
+    before = existing_vault.read_bytes()
+    dialog = UnlockDialog(existing_vault, kdf)
+    qtbot.addWidget(dialog)
+    _type(dialog, "wrong password", repeat="")
+    with qtbot.waitSignal(dialog.rejected, timeout=1000):
+        dialog.cancel.click()
+    assert existing_vault.read_bytes() == before
+
+
 # Unlocking a vault
 
 
@@ -208,10 +364,11 @@ def test_existing_file_offers_to_unlock(qtbot, existing_vault, kdf):
     dialog = UnlockDialog(existing_vault, kdf)
     qtbot.addWidget(dialog)
     assert not dialog.creating
-    assert dialog.title.text() == "Unlock your vault"
+    assert dialog.title.text() == APP_NAME
     assert dialog.submit.text() == "Unlock"
     assert dialog.repeat.isHidden()
     assert dialog.strength.isHidden()
+    assert dialog.warning.isHidden()
 
 
 def test_empty_password_cannot_unlock(qtbot, existing_vault, kdf):
@@ -241,6 +398,7 @@ def test_wrong_password_shows_an_error(qtbot, existing_vault, kdf):
     assert dialog.error.text() == (
         "Wrong password, or the vault file was modified."
     )
+    assert not dialog.error.isHidden()
 
 
 def test_wrong_password_does_not_modify_the_file(qtbot, existing_vault, kdf):
@@ -297,12 +455,8 @@ def test_choosing_an_existing_file_as_new_never_overwrites_it(
     before = existing_vault.read_bytes()
     dialog = UnlockDialog(tmp_path / "new.msp", kdf)
     qtbot.addWidget(dialog)
-    monkeypatch.setattr(
-        QFileDialog,
-        "getSaveFileName",
-        lambda *args, **kwargs: (str(existing_vault), VAULT_FILTER),
-    )
-    _button(dialog, "New vault").click()
+    _answer_save(monkeypatch, str(existing_vault))
+    dialog.new_action.trigger()
     assert dialog.path == existing_vault
     assert not dialog.creating
     assert dialog.submit.text() == "Unlock"
@@ -311,22 +465,96 @@ def test_choosing_an_existing_file_as_new_never_overwrites_it(
     assert existing_vault.read_bytes() == before
 
 
-# Choosing files
+# Switching between opening and creating
 
 
-def test_open_another_file_switches_the_dialog(
+def test_open_another_file_switches_to_unlock_mode(
     qtbot, existing_vault, kdf, monkeypatch, tmp_path
 ):
     dialog = UnlockDialog(tmp_path / "missing.msp", kdf)
     qtbot.addWidget(dialog)
-    monkeypatch.setattr(
-        QFileDialog,
-        "getOpenFileName",
-        lambda *args, **kwargs: (str(existing_vault), VAULT_FILTER),
-    )
-    _button(dialog, "Open another").click()
+    _answer_open(monkeypatch, str(existing_vault))
+    dialog.open_action.trigger()
     assert dialog.path == existing_vault
     assert dialog.file_label.text() == str(existing_vault)
+    assert not dialog.creating
+    assert dialog.submit.text() == "Unlock"
+    assert dialog.repeat.isHidden()
+    assert dialog.strength.isHidden()
+    assert dialog.warning.isHidden()
+
+
+def test_new_vault_switches_to_create_mode(
+    qtbot, existing_vault, kdf, monkeypatch, tmp_path
+):
+    dialog = UnlockDialog(existing_vault, kdf)
+    qtbot.addWidget(dialog)
+    fresh = tmp_path / "fresh.msp"
+    _answer_save(monkeypatch, str(fresh))
+    dialog.new_action.trigger()
+    assert dialog.path == fresh
+    assert dialog.creating
+    assert dialog.submit.text() == "Create vault"
+    assert not dialog.repeat.isHidden()
+    assert not dialog.strength.isHidden()
+    assert not dialog.warning.isHidden()
+
+
+def test_switching_modes_clears_the_typed_passwords(
+    qtbot, existing_vault, kdf, monkeypatch, tmp_path
+):
+    dialog = UnlockDialog(existing_vault, kdf)
+    qtbot.addWidget(dialog)
+    _type(dialog, PASSWORD, repeat="")
+    _answer_save(monkeypatch, str(tmp_path / "fresh.msp"))
+    dialog.new_action.trigger()
+    assert dialog.password.text() == ""
+    assert dialog.repeat.text() == ""
+    assert not dialog.submit.isEnabled()
+
+
+def test_switching_modes_hides_a_previous_error(
+    qtbot, existing_vault, kdf, monkeypatch, tmp_path
+):
+    dialog = UnlockDialog(existing_vault, kdf)
+    qtbot.addWidget(dialog)
+    _type(dialog, "wrong password", repeat="")
+    dialog.submit.click()
+    assert not dialog.error.isHidden()
+    _answer_save(monkeypatch, str(tmp_path / "fresh.msp"))
+    dialog.new_action.trigger()
+    assert dialog.error.text() == ""
+    assert dialog.error.isHidden()
+
+
+def test_switching_back_to_unlock_mode_restores_the_fields(
+    qtbot, existing_vault, kdf, monkeypatch, tmp_path
+):
+    dialog = UnlockDialog(tmp_path / "missing.msp", kdf)
+    qtbot.addWidget(dialog)
+    _answer_open(monkeypatch, str(existing_vault))
+    dialog.open_action.trigger()
+    _answer_save(monkeypatch, str(tmp_path / "fresh.msp"))
+    dialog.new_action.trigger()
+    assert dialog.submit.text() == "Create vault"
+    _answer_open(monkeypatch, str(existing_vault))
+    dialog.open_action.trigger()
+    assert dialog.submit.text() == "Unlock"
+    assert dialog.repeat.isHidden()
+    assert dialog.warning.isHidden()
+
+
+def test_unlocking_after_switching_to_an_existing_vault(
+    qtbot, existing_vault, kdf, monkeypatch, tmp_path, opened
+):
+    dialog = UnlockDialog(tmp_path / "missing.msp", kdf)
+    qtbot.addWidget(dialog)
+    services = _collect(dialog, opened)
+    _answer_open(monkeypatch, str(existing_vault))
+    dialog.open_action.trigger()
+    _type(dialog, PASSWORD, repeat="")
+    dialog.submit.click()
+    assert len(services) == 1
 
 
 def test_cancelled_open_keeps_the_current_file(
@@ -335,11 +563,10 @@ def test_cancelled_open_keeps_the_current_file(
     current = tmp_path / "missing.msp"
     dialog = UnlockDialog(current, kdf)
     qtbot.addWidget(dialog)
-    monkeypatch.setattr(
-        QFileDialog, "getOpenFileName", lambda *args, **kwargs: ("", "")
-    )
-    _button(dialog, "Open another").click()
+    _answer_open(monkeypatch, "")
+    dialog.open_action.trigger()
     assert dialog.path == current
+    assert dialog.creating
 
 
 def test_cancelled_new_file_keeps_the_current_file(
@@ -348,10 +575,8 @@ def test_cancelled_new_file_keeps_the_current_file(
     current = tmp_path / "missing.msp"
     dialog = UnlockDialog(current, kdf)
     qtbot.addWidget(dialog)
-    monkeypatch.setattr(
-        QFileDialog, "getSaveFileName", lambda *args, **kwargs: ("", "")
-    )
-    _button(dialog, "New vault").click()
+    _answer_save(monkeypatch, "")
+    dialog.new_action.trigger()
     assert dialog.path == current
 
 
@@ -360,26 +585,16 @@ def test_new_file_without_extension_gets_the_vault_extension(
 ):
     dialog = UnlockDialog(tmp_path / "missing.msp", kdf)
     qtbot.addWidget(dialog)
-    chosen = str(tmp_path / "passwords")
-    monkeypatch.setattr(
-        QFileDialog,
-        "getSaveFileName",
-        lambda *args, **kwargs: (chosen, VAULT_FILTER),
-    )
-    _button(dialog, "New vault").click()
+    _answer_save(monkeypatch, str(tmp_path / "passwords"))
+    dialog.new_action.trigger()
     assert dialog.path == tmp_path / "passwords.msp"
 
 
 def test_new_file_keeps_its_own_extension(qtbot, kdf, monkeypatch, tmp_path):
     dialog = UnlockDialog(tmp_path / "missing.msp", kdf)
     qtbot.addWidget(dialog)
-    chosen = str(tmp_path / "copy.msp")
-    monkeypatch.setattr(
-        QFileDialog,
-        "getSaveFileName",
-        lambda *args, **kwargs: (chosen, VAULT_FILTER),
-    )
-    _button(dialog, "New vault").click()
+    _answer_save(monkeypatch, str(tmp_path / "copy.msp"))
+    dialog.new_action.trigger()
     assert dialog.path == tmp_path / "copy.msp"
 
 

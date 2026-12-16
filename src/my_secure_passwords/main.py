@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QApplication
 
 from my_secure_passwords.config import APP_NAME
 from my_secure_passwords.ui.app_controller import AppController
+from my_secure_passwords.ui.i18n import install_translators
 from my_secure_passwords.ui.icons import app_icon
 from my_secure_passwords.ui.theme import apply_theme
 
@@ -36,6 +37,7 @@ def run(argv: list[str] | None = None) -> int:
     app.setOrganizationName(APP_NAME)
     # Locking hides the main window before the unlock screen appears.
     app.setQuitOnLastWindowClosed(False)
+    install_translators(app)
     apply_theme(app)
     app.setWindowIcon(app_icon())
     controller = AppController(app)

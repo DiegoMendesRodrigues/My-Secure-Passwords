@@ -21,6 +21,7 @@ def main() -> None:
         ("icons", "icons", "*.svg"),
         ("styles", "styles", "*.[qs][sv][sg]"),
         ("images", "img", "app_icon.png"),
+        ("i18n", "i18n", "*.qm"),
     ):
         lines.append(f'  <qresource prefix="{prefix}">')
         for path in sorted((ASSETS / folder).glob(pattern)):

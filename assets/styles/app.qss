@@ -42,6 +42,12 @@ QComboBox::down-arrow {
     image: url(:/styles/chevron-down.svg); width: 14px; height: 14px;
 }
 QComboBox QAbstractItemView { background: $field; color: $fg; }
+QLabel#appTitle { color: $icon; font-size: 22pt; }
+QFrame#separator {
+    background: $icon; border: none;
+    min-height: 2px; max-height: 2px;
+}
+QToolButton::menu-indicator { image: none; width: 0; }
 QLabel#warning { color: $warning; font-weight: bold; }
 QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }
 QScrollBar:horizontal { background: transparent; height: 10px; margin: 2px; }

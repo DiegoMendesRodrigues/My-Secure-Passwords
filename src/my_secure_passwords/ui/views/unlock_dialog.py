@@ -7,10 +7,14 @@ from PySide6.QtWidgets import (
     QDialog,
     QFileDialog,
     QFormLayout,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QMenu,
     QPushButton,
+    QToolButton,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -23,7 +27,7 @@ from my_secure_passwords.core.vault_format import KdfParams
 from my_secure_passwords.core.vault_service import VaultService
 from my_secure_passwords.models.sqlite_repository import SqliteRepository
 from my_secure_passwords.ui.components.strength_bar import StrengthBar
-from my_secure_passwords.ui.icons import app_icon
+from my_secure_passwords.ui.icons import app_icon, icon
 from my_secure_passwords.ui.messages import describe
 
 VAULT_FILTER = "My Secure Passwords (*.msp)"
@@ -49,8 +53,9 @@ class UnlockDialog(QDialog):
         self._kdf = kdf
         self.path = Path(path)
         self.setWindowTitle(APP_NAME)
-        self.setMinimumWidth(520)
-        self.title = QLabel()
+        self.setMinimumWidth(650)
+        self.title = QLabel(APP_NAME)
+        self.title.setObjectName("appTitle")
         self.file_label = QLabel()
         self.file_label.setWordWrap(True)
         self.file_label.setTextInteractionFlags(
@@ -77,43 +82,90 @@ class UnlockDialog(QDialog):
         self.submit = QPushButton()
         self.submit.setDefault(True)
         self.submit.clicked.connect(lambda *_: self._submit())
-        open_button = QPushButton(self.tr("Open another file…"))
-        new_button = QPushButton(self.tr("New vault…"))
-        files = QHBoxLayout()
-        for button, action in (
-            (open_button, self._choose_existing),
-            (new_button, self._choose_new),
-        ):
-            button.setAutoDefault(False)
-            button.clicked.connect(lambda *_, run=action: run())
-            files.addWidget(button)
-        files.addStretch()
-
-        for button in (
-            self.submit,
-            open_button,
-            new_button,
-        ):
+        self.cancel = QPushButton(self.tr("Cancel"))
+        self.cancel.setAutoDefault(False)
+        self.cancel.clicked.connect(lambda *_: self.reject())
+        for button in (self.submit, self.cancel):
             button.setProperty("tall", True)
+            button.setMinimumWidth(144)
 
-        self._form = QFormLayout(self)
-        self.logo = QLabel()
-        self.logo.setPixmap(
-            app_icon().pixmap(QSize(96, 96), self.devicePixelRatioF())
-        )
-        self.logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.logo.setAccessibleName(APP_NAME)
-        self._form.addRow(self.logo)
-        self._form.addRow(self.title)
-        self._form.addRow(self.file_label)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        layout.addLayout(self._header())
+        separator = QFrame()
+        separator.setObjectName("separator")
+        layout.addWidget(separator)
+
+        body = QVBoxLayout()
+        body.setContentsMargins(16, 20, 16, 16)
+        body.setSpacing(16)
+        layout.addLayout(body)
+        self._form = QFormLayout()
         self._form.addRow(self.tr("Master password"), self.password)
         self._form.addRow("", self.strength)
         self._form.addRow(self.tr("Repeat password"), self.repeat)
         self._form.addRow(self.warning)
         self._form.addRow(self.error)
-        self._form.addRow(self.submit)
-        self._form.addRow(files)
+        body.addLayout(self._form)
+        buttons = QHBoxLayout()
+        buttons.setSpacing(16)
+        buttons.addStretch()
+        buttons.addWidget(self.submit)
+        buttons.addWidget(self.cancel)
+        body.addLayout(buttons)
         self.set_path(self.path)
+
+    def _header(self) -> QHBoxLayout:
+        """Build the icon, the name and the file in use."""
+        self.logo = QLabel()
+        self.logo.setPixmap(
+            app_icon().pixmap(QSize(88, 88), self.devicePixelRatioF())
+        )
+        self.logo.setAccessibleName(APP_NAME)
+
+        self.files_menu = QMenu(self)
+        self.open_action = self.files_menu.addAction(
+            self.tr("Open another file…")
+        )
+        self.open_action.triggered.connect(lambda *_: self._choose_existing())
+        self.new_action = self.files_menu.addAction(self.tr("New vault…"))
+        self.new_action.triggered.connect(lambda *_: self._choose_new())
+        self.files_menu.addSeparator()
+        # The remote mode does not exist yet.
+        self.service_action = self.files_menu.addAction(
+            self.tr("Use the web service (coming soon)")
+        )
+        self.service_action.setEnabled(False)
+
+        self.source_button = QToolButton()
+        self.source_button.setIcon(icon("folder-open", "#ffffff"))
+        self.source_button.setIconSize(QSize(20, 20))
+        self.source_button.setFixedSize(36, 32)
+        tip = self.tr("Choose where the passwords are")
+        self.source_button.setToolTip(tip)
+        self.source_button.setAccessibleName(tip)
+        self.source_button.setMenu(self.files_menu)
+        self.source_button.setPopupMode(
+            QToolButton.ToolButtonPopupMode.InstantPopup
+        )
+
+        location = QHBoxLayout()
+        location.setSpacing(12)
+        location.addWidget(self.file_label, 1)
+        location.addWidget(self.source_button)
+        names = QVBoxLayout()
+        names.setSpacing(2)
+        names.addStretch()
+        names.addWidget(self.title)
+        names.addLayout(location)
+        names.addStretch()
+        header = QHBoxLayout()
+        header.setContentsMargins(24, 18, 24, 18)
+        header.setSpacing(20)
+        header.addWidget(self.logo)
+        header.addLayout(names, 1)
+        return header
 
     @property
     def creating(self) -> bool:
@@ -124,22 +176,24 @@ class UnlockDialog(QDialog):
         """Switch to another vault file."""
         self.path = Path(path)
         creating = self.creating
-        self.title.setText(
-            self.tr("Create your vault")
-            if creating
-            else self.tr("Unlock your vault")
-        )
         self.file_label.setText(str(self.path))
         self.submit.setText(
             self.tr("Create vault") if creating else self.tr("Unlock")
         )
         for widget in (self.strength, self.repeat, self.warning):
             self._form.setRowVisible(widget, creating)
+        self._show_error("")
         self.password.clear()
         self.repeat.clear()
-        self.error.clear()
         self.password.setFocus()
         self._validate()
+        if self.isVisible():
+            self.adjustSize()
+
+    def _show_error(self, text: str) -> None:
+        """Show a message, or hide the row when there is none."""
+        self.error.setText(text)
+        self._form.setRowVisible(self.error, bool(text))
 
     def _validate(self) -> None:
         text = self.password.text()
@@ -155,12 +209,12 @@ class UnlockDialog(QDialog):
     def _submit(self) -> None:
         if not self.submit.isEnabled():
             return
-        self.error.clear()
+        self._show_error("")
         self.setCursor(Qt.CursorShape.WaitCursor)
         try:
             repository, service = self._open(self.password.text())
         except (VaultError, OSError) as error:
-            self.error.setText(describe(error))
+            self._show_error(describe(error))
             self.password.selectAll()
             return
         finally:

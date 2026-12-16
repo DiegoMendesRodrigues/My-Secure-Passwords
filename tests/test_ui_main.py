@@ -22,8 +22,10 @@ def isolated_start(monkeypatch, tmp_path, vault_path):
     """Keep the registry and the Documents folder away from the tests.
 
     The event loop is replaced, so ``run`` returns once the unlock screen
-    is shown.
+    is shown. The translators are not installed: they would stay on the
+    shared application and translate the texts of the other tests.
     """
+    monkeypatch.setattr(entry, "install_translators", lambda app: [])
     settings = QSettings(
         str(tmp_path / "settings.ini"), QSettings.Format.IniFormat
     )

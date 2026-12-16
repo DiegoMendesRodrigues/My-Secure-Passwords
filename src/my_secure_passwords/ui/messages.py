@@ -7,25 +7,34 @@ from my_secure_passwords.core import errors
 
 def describe(error: Exception) -> str:
     """Return a translated explanation of an error."""
-
-    def tr(text: str) -> str:
-        return QCoreApplication.translate("Errors", text)
-
     if isinstance(error, errors.UnlockError):
-        return tr("Wrong password, or the vault file was modified.")
+        return QCoreApplication.translate(
+            "Errors", "Wrong password, or the vault file was modified."
+        )
     if isinstance(error, errors.CategoryNotEmptyError):
-        return tr(
+        return QCoreApplication.translate(
+            "Errors",
             "Only an empty category can be deleted. Remove its credentials "
-            "and subcategories first."
+            "and subcategories first.",
         )
     if isinstance(error, errors.HierarchyError):
-        return tr("This change does not fit the category tree.")
+        return QCoreApplication.translate(
+            "Errors", "This change does not fit the category tree."
+        )
     if isinstance(error, errors.ConflictError):
-        return tr("The item changed in the meantime. It was reloaded.")
+        return QCoreApplication.translate(
+            "Errors", "The item changed in the meantime. It was reloaded."
+        )
     if isinstance(error, errors.ValidationError):
-        return tr("A field is empty, invalid or too long.")
+        return QCoreApplication.translate(
+            "Errors", "A field is empty, invalid or too long."
+        )
     if isinstance(error, errors.VaultFormatError):
-        return tr("The file is not a supported vault.")
+        return QCoreApplication.translate(
+            "Errors", "The file is not a supported vault."
+        )
     if isinstance(error, errors.IntegrityError):
-        return tr("The vault data is damaged or was modified.")
-    return tr("The operation failed.")
+        return QCoreApplication.translate(
+            "Errors", "The vault data is damaged or was modified."
+        )
+    return QCoreApplication.translate("Errors", "The operation failed.")
