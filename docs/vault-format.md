@@ -73,6 +73,9 @@ Authenticated data (60 bytes: the 58 below followed by `blob_version` and
 - `type`: 1 = category, 2 = credential.
 - `has_parent`: 0 or 1. When 0, `parent_id` is 16 zero bytes.
 
+`depth` is the level of a category (0 for a root, 1 for a subcategory) and
+is always 0 for a credential.
+
 `depth` and `version` are stored in clear and are not authenticated. The
 application checks `depth` against the decrypted hierarchy.
 

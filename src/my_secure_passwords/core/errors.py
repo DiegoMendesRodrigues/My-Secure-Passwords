@@ -23,3 +23,31 @@ class UnlockError(VaultError):
 
 class IntegrityError(VaultError):
     """A record failed authentication or has an unreadable payload."""
+
+
+class ConflictError(VaultError):
+    """The stored version differs from the one the caller based on."""
+
+
+class NotFoundError(VaultError):
+    """The requested vault or record does not exist."""
+
+
+class AlreadyExistsError(VaultError):
+    """A vault already exists where a new one should be created."""
+
+
+class HierarchyError(VaultError):
+    """The change would break the category tree."""
+
+
+class CategoryNotEmptyError(HierarchyError):
+    """A category with credentials or subcategories cannot be deleted."""
+
+
+class ValidationError(VaultError):
+    """A field value is not acceptable."""
+
+
+class LockedError(VaultError):
+    """The operation needs an unlocked vault."""

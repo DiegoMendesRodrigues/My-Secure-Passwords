@@ -1,0 +1,53 @@
+"""Fixtures shared by the vault test suites."""
+
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+
+from my_secure_passwords.core import crypto
+from my_secure_passwords.core.repository import VaultRepository
+from my_secure_passwords.core.vault_format import KdfParams, VaultHeader
+from my_secure_passwords.models.sqlite_repository import SqliteRepository
+
+# The production Argon2id cost takes seconds per call, so tests never use
+# the defaults.
+FAST_KDF = {"memory_kib": 65536, "time_cost": 3}
+
+
+@pytest.fixture
+def kdf() -> KdfParams:
+    """Return reduced Argon2id parameters with a fresh salt."""
+    return crypto.new_kdf_params(**FAST_KDF)
+
+
+@pytest.fixture
+def vault_path(tmp_path: Path) -> Path:
+    """Return the path of the vault file used by a test."""
+    return tmp_path / "vault.db"
+
+
+@pytest.fixture
+def repository(vault_path: Path) -> Iterator[VaultRepository]:
+    """Yield an empty repository.
+
+    Contract tests depend only on this fixture, so the web service can
+    be added here later as another parameter.
+    """
+    storage = SqliteRepository.create(vault_path)
+    yield storage
+    storage.close()
+
+
+@pytest.fixture
+def header(kdf: KdfParams) -> VaultHeader:
+    """Return the header of a new vault."""
+    header, _dek = crypto.create_vault("first password", kdf)
+    return header
+
+
+@pytest.fixture
+def other_header(kdf: KdfParams) -> VaultHeader:
+    """Return the header of another new vault."""
+    header, _dek = crypto.create_vault("second password", kdf)
+    return header
