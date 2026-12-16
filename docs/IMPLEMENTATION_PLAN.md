@@ -1,0 +1,103 @@
+# Plano de implementação: My Secure Passwords
+
+Base: `CLAUDE.md`. Situação em 16/12/2026: não há código nem repositório Git.
+
+## Ambiente
+
+- Máquina de desenvolvimento: Python 3.15.2, PHP 8.4.28, Git 2.56, gh 2.106, sem Composer.
+- Segundo a consulta ao PyPI, PySide6, argon2-cffi, cryptography, SQLAlchemy, PyInstaller, zxcvbn, openpyxl e keyring suportam o Python 3.15.
+- CI testa Python 3.12 (mínimo da especificação) e 3.15. Os pacotes finais são gerados com 3.15.
+- Antes de publicar, confirmar no painel da Hostinger que o site usa PHP 8.3 ou 8.4.
+
+## Formato criptográfico (fechar na Fase 1)
+
+**Identificadores:** UUID v4 gerado pelo cliente (16 bytes), para registros e para o cofre (`vault_id`). O AAD precisa do id antes da gravação.
+
+**Cabeçalho do cofre** (binário, ordem fixa):
+
+- `magic` = `MSPV`, `format_version` (u16) = 1, `vault_id`.
+- `kdf_id` = 1 (Argon2id), `m_kib` (u32), `t` (u32), `p` (u8), `salt` (16 bytes).
+- `wrapped_dek` = nonce (12) ‖ AES-256-GCM(KEK, DEK) ‖ tag (16). AAD = `"MSP-DEK\x01"` ‖ `vault_id` ‖ parâmetros do KDF.
+- Senha mestra errada é detectada pela falha da tag ao abrir a DEK.
+
+**Argon2id proposto:** m = 256 MiB, t = 3, p = 4, saída de 32 bytes. O app recusa parâmetros abaixo de m = 64 MiB e t = 3, para que o servidor não possa enfraquecê-los. Ajustar após medir o tempo (meta de 0,5 a 1 s).
+
+**Registro:** nonce (12, novo a cada gravação) ‖ AES-256-GCM(DEK, JSON UTF-8) ‖ tag.
+
+- Categoria: `{v, name, icon}`. Credencial: `{v, name, description, url, username, password, icon}`.
+- AAD de tamanho fixo: `"MSP-REC\x01"` ‖ `vault_id` ‖ tipo (1 = categoria, 2 = credencial) ‖ `id` ‖ indicador de pai ‖ `parent_id` (zeros se nulo).
+- O `vault_id` no AAD impede copiar um registro de outro cofre.
+- `depth` e `version` ficam fora do AAD. O cliente confere `depth` contra a hierarquia decifrada.
+
+**Backup cifrado** (`.mspbackup`): `magic` `MSPB`, versão, cabeçalho do cofre, data e os registros ainda cifrados, compactados e cifrados de novo com uma chave derivada da DEK (HKDF-SHA256). O cabeçalho do backup inteiro é o AAD. A restauração pede a senha mestra da época do backup.
+
+Vetores de teste em `tests/vectors/`, formato documentado em `docs/vault-format.md`.
+
+## Interface de repositório
+
+`core/repository.py` define o protocolo `VaultRepository`, implementado por `SqliteRepository` (SQLAlchemy) e `RemoteRepository` (HTTPS):
+
+- `get_header()`, `put_header(header, expected_version)`
+- `list_records()`, `get(id)`, `upsert(record, expected_version)`, `delete(id, expected_version)`, `close()`
+- Erros: `ConflictError`, `NotFoundError`, `AuthError`, `RateLimitedError`, `IntegrityError`.
+
+As regras de negócio (2 níveis, exclusão só de categoria vazia, duplicação) ficam em `core/vault_service.py`. A mesma suíte de testes roda contra as duas implementações.
+
+## Contrato HTTP
+
+`POST https://<host>/api/v1/<ação>`, JSON na ida e na volta, token no cabeçalho `X-MSP-Token`.
+
+| Ação | Entrada | Saída |
+|---|---|---|
+| `vault.create` | código de convite, SHA-256 do token, cabeçalho | `vault_id` |
+| `vault.header.get` | | cabeçalho, versão |
+| `vault.header.put` | cabeçalho, versão esperada | nova versão |
+| `records.list` | cursor, limite (até 500) | itens, próximo cursor |
+| `records.put` | registro, versão esperada (0 = criar) | nova versão |
+| `records.delete` | id, versão esperada | ok |
+| `token.rotate` | SHA-256 do novo token | ok |
+| `vault.revoke` | | ok |
+
+- Respostas: 400 (validação), 401 (token), 404, 409 (conflito, com a versão atual), 413 (registro acima de 64 KiB), 429 (com `Retry-After`).
+- O serviço também valida a hierarquia e a exclusão, pois esses campos estão em claro.
+- Limite de tentativas por IP e por token em tabela MySQL.
+- Convites de uso único com validade, gerados por `bin/invite.php` via SSH.
+- Em `public_html` ficam só `index.php` e `.htaccess` (HTTPS e HSTS). Código e `config.php` ficam fora.
+
+## Fases
+
+| Fase | Entregas | Pronto quando | Modelo |
+|---|---|---|---|
+| F0 Base | Git, estrutura de pastas, `pyproject.toml`, `requirements.txt`, `.gitignore`, `LICENSE.md`, `main.py` mínimo, CI (Windows e Ubuntu 22.04), repositório no GitHub | CI verde e o app abre uma janela vazia | Haiku |
+| F1 Criptografia | `core/crypto.py`, `core/vault_format.py`, documento do formato | Vetores passam; alterar tipo, id, pai ou cofre faz a abertura falhar; piso do Argon2id aplicado | Sonnet, revisão do Opus |
+| F2 Domínio e SQLite | `models/`, `core/repository.py`, `models/sqlite_repository.py`, `core/vault_service.py` (CRUD, mover, duplicar, trocar senha mestra) | Suíte de contrato e regras de hierarquia passam | Sonnet; Haiku nos modelos e fixtures |
+| F3 Gerador e força | `core/password_generator.py`, `core/strength.py` (nota 0 a 10 a partir de `guesses_log10` do zxcvbn) | Testes de limites (8 e 32), classes de caracteres e faixas de nota | Haiku; Sonnet define a fórmula |
+| F4 Sessão | `core/session.py` (bloqueio após 3 min), `utils/clipboard.py` (limpa em 30 s se o conteúdo ainda for o copiado, e fica fora do histórico da área de transferência do Windows) | Testes com relógio simulado | Sonnet |
+| F5 Interface | Desbloqueio e criação do cofre (com aviso de que não há recuperação de senha), janela principal, diálogos, menus, duplo clique, barra de força, 50 ícones Lucide, temas claro e escuro | Testes pytest-qt cobrem os fluxos e a troca de tema | Sonnet na janela e viewmodels; Haiku em QSS, `.qrc` e diálogos simples |
+| F6 Idiomas | `tr()`, arquivos `.ts`/`.qm` em en, pt_BR e es, `scripts/i18n.py` | Teste falha se houver texto sem tradução | Haiku |
+| F7 Importar, exportar, backup | `core/io_csv_xlsx.py`, `core/backup.py`, aviso de texto claro com confirmação | Ida e volta preserva as senhas exatamente; fórmulas neutralizadas; backup adulterado é recusado | Sonnet; Haiku no mapeamento de colunas |
+| F8 Serviço PHP | `public/index.php`, `src/`, `sql/schema.mysql.sql`, `bin/invite.php`, `config.example.php` (PSR-12 sugerido) | Testes de contrato passam | Sonnet em autenticação, versão e limite; Haiku no resto |
+| F9 Modo remoto | `models/remote_repository.py`, `core/credential_store.py`, conexão a um cofre existente por URL e token, migração local ⇄ remoto | Contrato passa no remoto; migração testada nos dois sentidos | Sonnet |
+| F10 Pacotes | PyInstaller onedir, MSIX (`AppxManifest.xml`, `makeappx`), pacote Linux | CI gera os artefatos em tags e o app empacotado abre | Sonnet no MSIX; Haiku nos scripts |
+| F11 Documentos | READMEs, INSTALLs (com o deploy na Hostinger), política de privacidade, código de conduta, avisos de terceiros, modelo de ameaças, API | Documentos revisados | Haiku |
+| F12 Release | Revisão de segurança, teste da API em ambiente de homologação, publicação na Store | Achados resolvidos | Opus e Sonnet |
+
+**CSV e fórmulas:** células iniciadas por `=`, `+`, `-`, `@`, tabulação ou retorno são prefixadas com `'` na exportação em CSV. Na importação de um arquivo gerado pelo app, o prefixo é removido, porque uma senha pode começar com esses caracteres. No XLSX, gravar como texto, sem prefixo e nunca como fórmula.
+
+**Migração local ⇄ remoto:** copia o cabeçalho e os registros sem recifrar, confere quantidade e hash de cada um e só então troca o modo. O arquivo local é renomeado, não apagado.
+
+## Decisões pendentes
+
+| Tema | Recomendação |
+|---|---|
+| Pacote Linux (não definido) | AppImage primeiro; `.deb` e `.rpm` se houver demanda |
+| Testes do PHP sem Composer | pytest contra `php -S`, com SQLite no teste, e uma rodada no MySQL de homologação |
+| Cliente HTTP do app | `httpx` (dependência nova); alternativa: `urllib` |
+| "Caracteres latinos" no gerador | Opção desmarcada por padrão, pois muitos sites rejeitam acentos |
+| Perda do token remoto | Mostrar o token uma vez na criação para o usuário guardar |
+| Linux sem Secret Service | Mostrar erro claro; não gravar o token em texto claro |
+
+## Limitações e riscos
+
+- O AAD não detecta um servidor que devolva uma versão antiga de um registro ou omita registros. Documentar no modelo de ameaças; um índice cifrado de todos os registros resolveria no futuro.
+- A revisão da Store e falsos positivos de antivírus podem atrasar a publicação.

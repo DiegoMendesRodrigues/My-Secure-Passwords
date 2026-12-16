@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "my_secure_passwords"
+version = "0.1.0"
+description = "Desktop password manager with encrypted local vault and optional web sync."
+requires-python = ">=3.12,<3.16"
+license = "GPL-3.0-only"
+license-files = ["LICENSE.md"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+]
+dependencies = [
+    "PySide6>=6.8",
+    "SQLAlchemy>=2.0",
+    "cryptography>=43",
+    "argon2-cffi>=23.1",
+    "zxcvbn>=4.4",
+    "openpyxl>=3.1",
+    "keyring>=25",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-qt>=4.4",
+    "ruff>=0.6",
+    "pyinstaller>=6",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+# Only the desktop package is distributed; the PHP service is not a Python package.
+include = ["my_secure_passwords", "my_secure_passwords.*"]
+
+[tool.ruff]
+line-length = 79
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["src/my_secure_passwords_server"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+qt_api = "pyside6"
