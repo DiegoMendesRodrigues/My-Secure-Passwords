@@ -18,7 +18,12 @@ MAX_LENGTH = 32
 ASCII_UPPERCASE = string.ascii_uppercase
 ASCII_LOWERCASE = string.ascii_lowercase
 DIGITS = string.digits
-SYMBOLS = string.punctuation
+# Quotes, accent marks, comma and period are never used on their own,
+# and passwords have no spaces.
+EXCLUDED_CHARACTERS = "'\"`´^~¨,. "
+SYMBOLS = "".join(
+    c for c in string.punctuation if c not in EXCLUDED_CHARACTERS
+)
 
 # Accented Latin letters, both cases, in precomposed (NFC) form so that
 # every character is a single code point.

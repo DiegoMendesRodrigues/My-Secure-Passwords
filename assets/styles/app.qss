@@ -1,0 +1,58 @@
+/* No rule matches QMenu: context menus keep the look of the system. */
+QMainWindow, QDialog { background: $bg; color: $fg; font-size: 10pt; }
+QLabel, QCheckBox { color: $fg; font-size: 10pt; }
+QToolBar { background: $panel; border: none; spacing: 4px; padding: 4px; }
+QToolButton, QPushButton {
+    background: $accent; color: $on_accent; border: none;
+    border-radius: 5px; padding: 3px 10px;
+}
+/* 4 px taller than the other buttons. */
+QPushButton[tall="true"], QToolButton[tall="true"] {
+    padding-top: 5px; padding-bottom: 5px;
+}
+QToolButton:hover, QPushButton:hover { background: $hover; }
+QToolButton:disabled, QPushButton:disabled {
+    background: $border; color: $muted;
+}
+QLineEdit, QPlainTextEdit, QSpinBox, QComboBox, QTreeWidget, QListWidget {
+    background: $field; color: $fg; border: 1px solid $border;
+    border-radius: 6px;
+    padding: 4px; selection-background-color: $accent;
+    selection-color: $on_accent;
+}
+QLineEdit:focus, QPlainTextEdit:focus, QSpinBox:focus, QComboBox:focus {
+    border: 1px solid $highlight;
+}
+QTreeWidget::item { padding: 4px 2px; }
+QTreeWidget, QListWidget { outline: 0; }
+QTreeWidget::item:selected, QListWidget::item:selected {
+    background: $tint; color: $fg;
+}
+QHeaderView::section {
+    background: $panel; color: $fg; border: none; padding: 6px;
+    font-weight: bold;
+}
+QComboBox { padding-right: 30px; }
+QComboBox::drop-down {
+    subcontrol-origin: border; subcontrol-position: center right;
+    width: 24px; border: none; background: $accent;
+    border-top-right-radius: 5px; border-bottom-right-radius: 5px;
+}
+QComboBox::down-arrow {
+    image: url(:/styles/chevron-down.svg); width: 14px; height: 14px;
+}
+QComboBox QAbstractItemView { background: $field; color: $fg; }
+QLabel#warning { color: $warning; font-weight: bold; }
+QScrollBar:vertical { background: transparent; width: 10px; margin: 2px; }
+QScrollBar:horizontal { background: transparent; height: 10px; margin: 2px; }
+QScrollBar::handle { background: $border; border-radius: 3px; }
+QScrollBar::handle:vertical { min-height: 24px; }
+QScrollBar::handle:horizontal { min-width: 24px; }
+QScrollBar::handle:hover { background: $muted; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+QWidget#spacer { background: transparent; }
+QToolTip {
+    background: $panel; color: $fg; border: 1px solid $border;
+    padding: 4px;
+}

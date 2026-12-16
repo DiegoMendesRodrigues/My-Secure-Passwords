@@ -5,6 +5,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from PySide6.QtWidgets import QApplication
 
 from my_secure_passwords.core import crypto
 from my_secure_passwords.core.repository import VaultRepository
@@ -18,6 +19,21 @@ FAST_KDF = {"memory_kib": 65536, "time_cost": 3}
 
 # Tests never use the real screen or clipboard.
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+
+@pytest.fixture(autouse=True)
+def restore_theme() -> Iterator[None]:
+    """Put back the application style sheet after each test.
+
+    Tests that apply the theme change the application style sheet; this
+    fixture keeps one test from leaking into the next.
+    """
+    app = QApplication.instance()
+    style = app.styleSheet() if app is not None else ""
+    yield
+    app = QApplication.instance()
+    if app is not None:
+        app.setStyleSheet(style)
 
 
 @pytest.fixture

@@ -1,32 +1,26 @@
-"""Application entry point.
+"""Application entry point."""
 
-Window creation is separated from the event loop so tests can build the
-main window without starting the loop.
-"""
-
+import ctypes
 import sys
 
-from PySide6.QtWidgets import QApplication, QMainWindow
+from PySide6.QtWidgets import QApplication
 
 from my_secure_passwords.config import APP_NAME
+from my_secure_passwords.ui.app_controller import AppController
+from my_secure_passwords.ui.icons import app_icon
+from my_secure_passwords.ui.theme import apply_theme
 
 
-def create_main_window() -> QMainWindow:
-    """Create the main window without showing it.
-
-    Requires a QApplication instance to exist.
-
-    Returns:
-        An empty QMainWindow titled with the application name.
-    """
-    window = QMainWindow()
-    window.setWindowTitle(APP_NAME)
-    window.resize(960, 600)
-    return window
+def _identify_on_windows() -> None:
+    """Make the taskbar show our icon instead of the one of Python."""
+    if sys.platform == "win32":
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
+            "DiegoMendesRodrigues.MySecurePasswords"
+        )
 
 
 def run(argv: list[str] | None = None) -> int:
-    """Start the Qt event loop and show the main window.
+    """Start the Qt event loop with the unlock screen.
 
     Args:
         argv: Command-line arguments; defaults to ``sys.argv``.
@@ -34,12 +28,18 @@ def run(argv: list[str] | None = None) -> int:
     Returns:
         The exit code returned by the Qt event loop.
     """
+    _identify_on_windows()
     app = QApplication.instance()
     if app is None:
         app = QApplication(sys.argv if argv is None else argv)
     app.setApplicationName(APP_NAME)
-    window = create_main_window()
-    window.show()
+    app.setOrganizationName(APP_NAME)
+    # Locking hides the main window before the unlock screen appears.
+    app.setQuitOnLastWindowClosed(False)
+    apply_theme(app)
+    app.setWindowIcon(app_icon())
+    controller = AppController(app)
+    controller.start()
     return app.exec()
 
 

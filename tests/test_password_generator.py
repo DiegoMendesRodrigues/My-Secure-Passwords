@@ -201,3 +201,45 @@ def test_seeding_random_does_not_make_passwords_repeat():
 def test_generated_passwords_are_distinct():
     passwords = {generate_password() for _ in range(200)}
     assert len(passwords) == 200
+
+
+# Excluded characters
+
+FORBIDDEN = frozenset("'\"`´^~¨,. ")
+SAMPLES = 300
+
+
+def test_forbidden_characters_are_not_symbols():
+    assert FORBIDDEN.isdisjoint(SYMBOLS)
+    assert " " not in SYMBOLS
+
+
+@pytest.mark.parametrize("combo", list(_all_combinations()))
+def test_no_combination_generates_forbidden_characters(combo):
+    options = _options_for(combo, length=32)
+    for _ in range(SAMPLES):
+        found = FORBIDDEN & set(generate_password(options))
+        assert found == set(), combo
+
+
+@pytest.mark.parametrize("length", [pg.MIN_LENGTH, pg.MAX_LENGTH])
+def test_symbols_only_passwords_never_contain_forbidden_characters(length):
+    options = GeneratorOptions(
+        length=length,
+        uppercase=False,
+        lowercase=False,
+        digits=False,
+        symbols=True,
+        latin=False,
+    )
+    for _ in range(SAMPLES * 4):
+        found = FORBIDDEN & set(generate_password(options))
+        assert found == set()
+
+
+def test_passwords_never_contain_whitespace():
+    for _ in range(SAMPLES):
+        password = generate_password(
+            GeneratorOptions(length=pg.MAX_LENGTH, latin=True)
+        )
+        assert not any(char.isspace() for char in password)

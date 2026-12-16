@@ -42,7 +42,10 @@ include = ["my_secure_passwords", "my_secure_passwords.*"]
 line-length = 79
 target-version = "py312"
 src = ["src", "tests"]
-extend-exclude = ["src/my_secure_passwords_server"]
+extend-exclude = [
+    "src/my_secure_passwords_server",
+    "src/my_secure_passwords/ui/resources_rc.py",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]

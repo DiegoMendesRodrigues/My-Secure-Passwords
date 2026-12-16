@@ -163,6 +163,14 @@ class VaultService:
         ]
         return sorted(result, key=lambda item: sort_key(item.name))
 
+    def has_children(self, category_id: uuid.UUID) -> bool:
+        """Tell whether a category holds credentials or subcategories."""
+        self._key()
+        return any(
+            record.parent_id == category_id
+            for record in self._repository.list_records()
+        )
+
     # Categories
 
     def add_category(

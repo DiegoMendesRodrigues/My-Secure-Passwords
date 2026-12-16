@@ -326,6 +326,56 @@ def test_category_with_subcategory_cannot_be_deleted(vault: VaultService):
     assert vault.categories() == []
 
 
+# Emptiness of categories
+
+
+def test_new_category_has_no_children(vault: VaultService):
+    category = vault.add_category("Bank", "bank")
+    assert vault.has_children(category.id) is False
+
+
+def test_category_with_credential_has_children(vault: VaultService):
+    category = vault.add_category("Bank", "bank")
+    vault.add_credential(category.id, "Mail", "mail")
+    assert vault.has_children(category.id) is True
+
+
+def test_category_with_subcategory_has_children(vault: VaultService):
+    parent = vault.add_category("Bank", "bank")
+    vault.add_category("Child", "bank", parent_id=parent.id)
+    assert vault.has_children(parent.id) is True
+
+
+def test_empty_subcategory_has_no_children(vault: VaultService):
+    parent = vault.add_category("Bank", "bank")
+    child = vault.add_category("Child", "bank", parent_id=parent.id)
+    assert vault.has_children(child.id) is False
+
+
+def test_children_of_other_categories_are_ignored(vault: VaultService):
+    first = vault.add_category("First", "bank")
+    second = vault.add_category("Second", "bank")
+    vault.add_credential(second.id, "Mail", "mail")
+    assert vault.has_children(first.id) is False
+    assert vault.has_children(second.id) is True
+
+
+def test_deleting_the_last_credential_empties_the_category(
+    vault: VaultService,
+):
+    category = vault.add_category("Bank", "bank")
+    credential = vault.add_credential(category.id, "Mail", "mail")
+    vault.delete_credential(credential)
+    assert vault.has_children(category.id) is False
+
+
+def test_has_children_needs_an_unlocked_vault(vault: VaultService):
+    category = vault.add_category("Bank", "bank")
+    vault.lock()
+    with pytest.raises(LockedError):
+        vault.has_children(category.id)
+
+
 # Master password
 
 
