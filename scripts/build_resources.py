@@ -4,8 +4,9 @@ Run from the project root after changing anything in ``assets``:
 ``python scripts/build_resources.py``.
 """
 
+import shutil
 import subprocess
-import sys
+import sysconfig
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
@@ -31,8 +32,9 @@ def main() -> None:
         lines.append("  </qresource>")
     lines.append("</RCC>")
     QRC.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-    rcc = Path(sys.executable).with_name("pyside6-rcc")
-    subprocess.run([str(rcc), str(QRC), "-o", str(OUTPUT)], check=True)
+    scripts = sysconfig.get_path("scripts")
+    rcc = shutil.which("pyside6-rcc", path=scripts)
+    subprocess.run([rcc, str(QRC), "-o", str(OUTPUT)], check=True)
 
 
 if __name__ == "__main__":

@@ -5,8 +5,10 @@ Run from the project root after adding or changing a ``tr()`` text:
 in ``assets/i18n/*.ts`` and run the script again.
 """
 
+import shutil
 import subprocess
 import sys
+import sysconfig
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -33,8 +35,8 @@ def sources() -> list[str]:
 
 def tool(name: str, *arguments: str) -> None:
     """Run a Qt tool installed with PySide6."""
-    program = Path(sys.executable).with_name(name)
-    subprocess.run([str(program), *arguments], check=True, cwd=ROOT)
+    program = shutil.which(name, path=sysconfig.get_path("scripts"))
+    subprocess.run([program, *arguments], check=True, cwd=ROOT)
 
 
 def declare_language(path: Path, language: str) -> None:

@@ -1,8 +1,9 @@
 """Tests of the translations: language choice, catalogs and texts."""
 
 import re
+import shutil
 import subprocess
-import sys
+import sysconfig
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import NamedTuple
@@ -227,10 +228,12 @@ def _extract_texts(tmp_path: Path) -> set[tuple[str, str]]:
         for path in UI.rglob("*.py")
         if path.name not in ("__init__.py", "resources_rc.py")
     )
-    lupdate = Path(sys.executable).with_name("pyside6-lupdate")
+    lupdate = shutil.which(
+        "pyside6-lupdate", path=sysconfig.get_path("scripts")
+    )
     result = subprocess.run(
         [
-            str(lupdate),
+            lupdate,
             *sources,
             "-locations",
             "none",
