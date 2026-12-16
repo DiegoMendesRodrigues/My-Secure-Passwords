@@ -23,3 +23,6 @@ htmlcov/
 # Local configuration and data (never commit secrets or local vaults)
 config.php
 *.db
+
+# Local assistant instructions
+CLAUDE.md
