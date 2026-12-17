@@ -878,6 +878,34 @@ El informe se guarda en la bóveda, solo con nombres y cantidades. ¿Continuar?<
     </message>
 </context>
 <context>
+    <name>ManualDialog</name>
+    <message>
+        <source>User manual</source>
+        <extracomment>A blue rule that separates the areas of the manual.</extracomment>
+        <translation>Manual del usuario</translation>
+    </message>
+    <message>
+        <source>Contents</source>
+        <translation>Índice</translation>
+    </message>
+    <message>
+        <source>Search the manual (Ctrl+F)</source>
+        <translation>Buscar en el manual (Ctrl+F)</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>Anterior</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Siguiente</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+</context>
+<context>
     <name>PreferencesDialog</name>
     <message>
         <source>Preferences</source>

@@ -878,6 +878,34 @@ The report is saved in the vault, with names and counts only. Continue?</transla
     </message>
 </context>
 <context>
+    <name>ManualDialog</name>
+    <message>
+        <source>User manual</source>
+        <extracomment>A blue rule that separates the areas of the manual.</extracomment>
+        <translation>User manual</translation>
+    </message>
+    <message>
+        <source>Contents</source>
+        <translation>Contents</translation>
+    </message>
+    <message>
+        <source>Search the manual (Ctrl+F)</source>
+        <translation>Search the manual (Ctrl+F)</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>Previous</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Next</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Close</translation>
+    </message>
+</context>
+<context>
     <name>PreferencesDialog</name>
     <message>
         <source>Preferences</source>

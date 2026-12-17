@@ -93,6 +93,7 @@ from my_secure_passwords.ui.views.category_dialog import CategoryDialog
 from my_secure_passwords.ui.views.credential_dialog import CredentialDialog
 from my_secure_passwords.ui.views.help_dialogs import (
     AboutDialog,
+    ManualDialog,
     ShortcutsDialog,
 )
 from my_secure_passwords.ui.views.password_dialog import ChangePasswordDialog
@@ -383,8 +384,9 @@ class MainWindow(QMainWindow):
         )
         self.ssh_agent_action.setCheckable(True)
         help_menu = self.menuBar().addMenu(self.tr("Help"))
-        self.manual_action = help_menu.addAction(self.tr("User manual"))
-        self.manual_action.setEnabled(False)
+        self.manual_action = help_menu.addAction(
+            self.tr("User manual"), self.show_manual
+        )
         self.shortcuts_action = help_menu.addAction(
             self.tr("Keyboard shortcuts"), self.show_shortcuts
         )
@@ -750,6 +752,10 @@ class MainWindow(QMainWindow):
         bar = self.menuBar()
         rect = bar.actionGeometry(menu.menuAction())
         menu.popup(bar.mapToGlobal(rect.bottomLeft()))
+
+    def show_manual(self) -> None:
+        """Show the user manual."""
+        ManualDialog(self).exec()
 
     def show_shortcuts(self) -> None:
         """Show the list of keyboard shortcuts."""

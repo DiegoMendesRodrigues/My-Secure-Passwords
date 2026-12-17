@@ -317,9 +317,9 @@ def test_help_menu_items_and_separator(make_window):
     ]
 
 
-def test_user_manual_is_disabled_and_bound_to_f1(make_window):
+def test_user_manual_is_enabled_and_bound_to_f1(make_window):
     window = make_window()
-    assert not window.manual_action.isEnabled()
+    assert window.manual_action.isEnabled()
     assert window.manual_action.shortcut().toString() == "F1"
 
 

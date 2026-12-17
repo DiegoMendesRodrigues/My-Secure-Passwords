@@ -1,0 +1,260 @@
+<html>
+<head><meta charset="utf-8"><title>My Secure Passwords - Manual del usuario</title></head>
+<body>
+
+<h1>My Secure Passwords - Manual del usuario</h1>
+<p>My Secure Passwords guarda sus contraseñas, tarjetas, documentos, notas, licencias y claves de servidor en una única bóveda cifrada que solo usted puede abrir. Este manual explica cada parte de la aplicación, paso a paso.</p>
+
+<h2><a name="intro">1. Qué hace la aplicación</a></h2>
+<p>Todo lo que guarda se cifra con <b>AES-256</b> antes de escribirse en cualquier lugar. Abre la bóveda con una única <b>contraseña maestra</b>. La contraseña maestra nunca se guarda: ni en un archivo, ni en el servicio web, ni en el portapapeles. <b>Si la olvida, nadie puede recuperar sus datos</b>, así que elija una que pueda recordar y guarde una copia de seguridad de la bóveda.</p>
+<p>Funciones principales:</p>
+<ul>
+<li>Credenciales con nombre, descripción, dirección, usuario, contraseña y, opcionalmente, una fecha de caducidad y hasta tres archivos adjuntos;</li>
+<li>Seis tipos de información con 34 estructuras de credencial (accesos a sitios web, tarjetas, cuentas bancarias, pasaportes, notas, licencias, servidores, claves SSH...), cada una con sus propios campos;</li>
+<li>Categorías (con un nivel de subcategorías) y una papelera que le protege de eliminar algo por error;</li>
+<li>Un generador de contraseñas, con medidor de seguridad;</li>
+<li>Una auditoría de seguridad y una comprobación de filtraciones de sus contraseñas;</li>
+<li>Un agente SSH y una terminal SSH integrados en la aplicación;</li>
+<li>Importación y exportación de listas, copias de seguridad cifradas y un servicio web opcional para mantener la bóveda en línea;</li>
+<li>Temas claro y oscuro, cuatro colores, e inglés, portugués y español.</li>
+</ul>
+
+<h2><a name="start">2. Primeros pasos</a></h2>
+<h3>2.1 Crear su bóveda</h3>
+<p>La primera vez que abre la aplicación todavía no hay ninguna bóveda. La ventana de inicio muestra la ruta donde se creará la bóveda (por defecto <i>Documentos\My Secure Passwords\vault.msp</i>). Escriba la contraseña maestra dos veces. La barra debajo del primer campo indica su fortaleza: busque el color verde. La contraseña maestra necesita al menos 8 caracteres, pero una frase larga es mucho mejor. Después pulse <b>Crear bóveda</b>.</p>
+<p align="center"><img src="create_vault.png" width="650"></p>
+<p align="center"><i>Creación de una bóveda: contraseña maestra, repetición y barra de fortaleza.</i></p>
+<p><b>Advertencia:</b> la contraseña maestra no se puede recuperar. Anótela y guárdela en un lugar seguro.</p>
+
+<h3>2.2 Desbloquear la bóveda</h3>
+<p>En las siguientes veces, la aplicación vuelve a abrir la última bóveda que utilizó. Escriba la contraseña maestra y pulse <b>Desbloquear</b>. <b>Cancelar</b> cierra la aplicación.</p>
+<p align="center"><img src="unlock.png" width="650"></p>
+<p align="center"><i>La ventana de desbloqueo.</i></p>
+
+<h3>2.3 Otras bóvedas, copias de seguridad y el servicio web</h3>
+<p>El botón con icono de carpeta, junto a la ruta, le permite:</p>
+<ul>
+<li><b>Abrir otro archivo…</b>: usar un archivo de bóveda situado en otro lugar;</li>
+<li><b>Nueva bóveda…</b>: crear un archivo de bóveda adicional;</li>
+<li><b>Restaurar una copia de seguridad…</b>: crear un archivo de bóveda nuevo a partir de una copia de seguridad (una bóveda existente nunca se sobrescribe);</li>
+<li><b>Usar el servicio web…</b>: guardar la bóveda en un servicio web (vea el capítulo 14).</li>
+</ul>
+<p>La bóveda es un único archivo. Haga copias (o use <i>Archivo &gt; Hacer copia de seguridad de la bóveda…</i>) para que un disco dañado no se lleve sus contraseñas.</p>
+
+<h2><a name="main">3. La ventana principal</a></h2>
+<p>A la izquierda están las <b>categorías</b>; a la derecha, las <b>credenciales</b> de la categoría seleccionada. El cuadro de búsqueda, encima de las credenciales, busca en todas las categorías.</p>
+<p align="center"><img src="main.png" width="980"></p>
+<p align="center"><i>La ventana principal.</i></p>
+<p>La barra de herramientas tiene solo iconos; mantenga el puntero sobre uno para ver su nombre. A la izquierda: <b>Nueva categoría</b> y <b>Nueva credencial</b>. A la derecha: <b>Papelera</b> y <b>Bloquear</b>. El elemento seleccionado se muestra en negrita. Pulse <b>Tab</b> y <b>Mayús+Tab</b> para cambiar entre las dos listas, y <b>Intro</b> para editar el elemento seleccionado.</p>
+
+<h3>Los menús</h3>
+<table border="1" cellspacing="0" cellpadding="6">
+<tr><td valign="top"><img src="menu_file.png" width="263"></td>
+<td valign="top"><b>Archivo</b> (Alt+F): importar y exportar credenciales, hacer copia de seguridad de la bóveda, mover la bóveda al servicio web o a un archivo local, la papelera y las preferencias.</td></tr>
+<tr><td valign="top"><img src="menu_tools.png" width="264"></td>
+<td valign="top"><b>Herramientas</b> (Ctrl+T): la auditoría de seguridad, la comprobación de filtraciones, los informes de filtraciones guardados y el interruptor del agente SSH.</td></tr>
+<tr><td valign="top"><img src="menu_help.png" width="177"></td>
+<td valign="top"><b>Ayuda</b> (Alt+H): este manual (F1), los atajos de teclado y la ventana Acerca de.</td></tr>
+</table>
+<p>Al minimizar la ventana (botón o Ctrl+M), la aplicación pasa a la bandeja del sistema. Haga clic en su icono para restaurarla. El menú de la bandeja tiene <b>Restaurar</b>, <b>Bloquear</b> y <b>Salir</b>.</p>
+
+<h2><a name="categories">4. Categorías</a></h2>
+<p>Las categorías organizan sus credenciales. Una categoría puede contener subcategorías, pero solo <b>un nivel</b> de profundidad (una raíz y un subnivel). Las categorías se muestran en orden alfabético, sin distinguir mayúsculas ni acentos.</p>
+<ul>
+<li><b>Crear:</b> el botón <i>Nueva categoría</i>, Ctrl+Mayús+N, o haga clic derecho en el área de categorías y elija <b>Nueva categoría</b>.</li>
+<li><b>Editar:</b> haga doble clic, pulse Intro o haga clic derecho &gt; <b>Editar</b>. Puede cambiar el nombre, el icono (120 iconos para elegir) y la categoría superior.</li>
+<li><b>Duplicar:</b> clic derecho &gt; <b>Duplicar</b>. Solo se copian el nombre y el icono.</li>
+<li><b>Eliminar:</b> clic derecho &gt; <b>Eliminar</b>. Una categoría solo se puede eliminar cuando no tiene credenciales ni subcategorías; si no, la opción está desactivada. La categoría pasa a la papelera.</li>
+</ul>
+<p align="center"><img src="category.png" width="420"></p>
+<p align="center"><i>La ventana de categoría.</i></p>
+<p align="center"><img src="menu_category.png" width="110"></p>
+<p align="center"><i>El menú de una categoría.</i></p>
+
+<h2><a name="credentials">5. Credenciales</a></h2>
+<h3>5.1 Crear una credencial</h3>
+<p>Seleccione una categoría y pulse <b>Nueva credencial</b> (Ctrl+N), o haga clic derecho en el área de credenciales. Rellene el formulario de arriba abajo:</p>
+<ol>
+<li><b>Tipo de información</b> y <b>Estructura de credencial</b> (ambos obligatorios): elija qué va a guardar. Los campos de abajo cambian según la estructura;</li>
+<li><b>Nombre</b> (obligatorio) y <b>Categoría</b>;</li>
+<li><b>Descripción</b>;</li>
+<li>Los <b>campos de la estructura</b>;</li>
+<li><b>Adjuntos</b>, <b>Caducidad</b> e <b>Icono</b>.</li>
+</ol>
+<p>Pulse <b>Guardar</b> (Ctrl+S) para almacenarla, o <b>Cancelar</b> (Esc) para salir sin guardar.</p>
+<p align="center"><img src="credential_new.png" width="820"></p>
+<p align="center"><i>Una credencial nueva: primero el tipo de información y la estructura.</i></p>
+
+<h3>5.2 Tipos de información y estructuras</h3>
+<table border="1" cellspacing="0" cellpadding="6">
+<tr><td><b>Tipo de información</b></td><td><b>Estructuras de credencial</b></td></tr>
+<tr><td>Credenciales de acceso</td><td>Usuario y contraseña de sitios web; correos electrónicos y cuentas en línea; passkeys; contraseñas de aplicaciones y servicios</td></tr>
+<tr><td>Información financiera</td><td>Tarjetas de crédito y débito; cuentas bancarias; datos de sucursales y cuentas; PIN bancarios; carteras de criptomonedas y frases de recuperación</td></tr>
+<tr><td>Documentos e identificación personal</td><td>Pasaportes; documentos de identidad y licencias de conducir; datos personales y direcciones; documentos escaneados; registros médicos; información de seguros</td></tr>
+<tr><td>Notas seguras</td><td>Información confidencial; códigos de recuperación; preguntas y respuestas de seguridad; procedimientos; información de emergencia; otros datos</td></tr>
+<tr><td>Licencias y suscripciones</td><td>Claves de licencia de software; números de serie; versiones de productos; correos de registro; enlaces de descarga y activación; programas de fidelidad y membresías</td></tr>
+<tr><td>Infraestructura y desarrollo de TI</td><td>Servidores y accesos administrativos; credenciales de bases de datos; claves SSH; claves de API y tokens; proveedores de nube; routers y redes Wi-Fi; acceso a servicios de correo electrónico</td></tr>
+</table>
+<p>La estructura de cada credencial aparece en la lista, a la derecha del nombre. Las credenciales creadas antes de que existieran las estructuras son <b>Usuario y contraseña de sitios web</b>.</p>
+
+<h3>5.3 Accesos a sitios web</h3>
+<p>El campo <b>Sitio web</b> empieza con <i>https://</i>. Los campos <b>Usuario</b> y <b>Contraseña</b> son obligatorios. Junto a la contraseña hay tres botones: mostrar la contraseña (ojo), generar una contraseña (engranaje, vea el capítulo 6) y copiar. La barra debajo de la contraseña muestra su fortaleza de 0 a 10.</p>
+<p align="center"><img src="credential_web.png" width="820"></p>
+<p align="center"><i>Un acceso a un sitio web.</i></p>
+
+<h3>5.4 Tarjetas y otras estructuras</h3>
+<p>Cada estructura tiene sus propios campos. Por ejemplo, una tarjeta tiene titular, número, fecha de caducidad, código de seguridad, PIN y banco. Los campos secretos (como el código y el PIN) están ocultos hasta que pulsa el botón del ojo. Junto a cada campo hay un botón para copiar. Los campos marcados con * son obligatorios.</p>
+<p align="center"><img src="credential_card.png" width="820"></p>
+<p align="center"><i>Una tarjeta de crédito.</i></p>
+
+<h3>5.5 Adjuntos</h3>
+<p>Cada credencial puede tener hasta <b>3 archivos de hasta 3 MB cada uno</b> (por ejemplo, un documento escaneado). En el campo <b>Adjuntos</b>, use <b>Añadir…</b> para elegir un archivo, <b>Ver</b> para verlo dentro de la aplicación (imagen o texto), <b>Abrir</b> para abrirlo en el equipo y <b>Quitar</b> para eliminarlo de la credencial (la aplicación pide confirmación antes). Un archivo que abre es una copia temporal descifrada; se borra al bloquear la bóveda o al cerrar la aplicación. Los programas y los scripts nunca se abren.</p>
+
+<h3>5.6 Caducidad</h3>
+<p>Marque <b>Caduca el</b> y elija una fecha y hora. Una credencial vencida aparece en <span style="color:#c0392b">rojo</span> en la lista, y la auditoría de seguridad le avisa antes de que venza.</p>
+
+<h3>5.7 Trabajar con una credencial</h3>
+<p>Haga clic derecho en una credencial para ver su menú. Haga doble clic en ella (o pulse Intro) para editarla.</p>
+<p align="center"><img src="menu_credential.png" width="119"></p>
+<p align="center"><i>El menú de una credencial.</i></p>
+<ul>
+<li><b>Copiar usuario</b> (Ctrl+B) y <b>Copiar contraseña</b> (Ctrl+C): aparece un pequeño globo <i>Copiado</i>. El portapapeles se borra después de 30 segundos;</li>
+<li><b>Abrir URL</b> (Ctrl+U): abre la dirección en su navegador. Solo se abren direcciones http y https;</li>
+<li><b>Auto-Type</b> (Ctrl+Mayús+T): vea el capítulo 12;</li>
+<li><b>Conectar con SSH</b> (Ctrl+Mayús+H): para credenciales de claves SSH, vea el capítulo 11;</li>
+<li><b>Editar</b>, <b>Duplicar</b> (copia también los adjuntos) y <b>Eliminar</b> (la mueve a la papelera, tras preguntar).</li>
+</ul>
+
+<h2><a name="generator">6. El generador de contraseñas</a></h2>
+<p>Pulse el botón de engranaje junto a una contraseña. Elija la <b>longitud</b> (de 8 a 32) y los tipos de caracteres: mayúsculas, minúsculas, números, caracteres especiales y caracteres latinos (acentuados). La contraseña generada nunca tiene espacios ni los caracteres aislados <b>' " ` &acute; ^ ~ &uml; , .</b>. Pulse <b>Generar otra</b> para obtener una nueva. La barra muestra la fortaleza de 0 (rojo) a 10 (verde). Acepte para usarla.</p>
+<p align="center"><img src="generator.png" width="420"></p>
+<p align="center"><i>El generador de contraseñas.</i></p>
+
+<h2><a name="search">7. Búsqueda y orden</a></h2>
+<p>Pulse Ctrl+F o haga clic en el cuadro de búsqueda y escriba: la aplicación busca en el nombre, la descripción, la URL, el usuario y la estructura de cada credencial, en todas las categorías (nunca en la contraseña). Haga clic en el título de una columna para ordenar por ella. La lista siempre se muestra sin distinguir mayúsculas ni acentos.</p>
+
+<h2><a name="trash">8. La papelera</a></h2>
+<p>Al eliminar una categoría o una credencial, solo se mueve a la papelera (<i>Archivo &gt; Papelera…</i> o el botón de la papelera). No hay eliminación automática. En la papelera puede <b>Restaurar</b> elementos (restaurar una credencial también restaura su categoría, si esta también está en la papelera), <b>Eliminar definitivamente</b> los seleccionados, o <b>Vaciar la papelera</b>. La eliminación definitiva siempre pide confirmación y no se puede deshacer.</p>
+<p align="center"><img src="trash.png" width="560"></p>
+<p align="center"><i>La papelera.</i></p>
+
+<h2><a name="audit">9. Auditoría de seguridad</a></h2>
+<p><i>Herramientas &gt; Auditoría de seguridad…</i> revisa las contraseñas de sus credenciales y da una puntuación general de 0 a 100:</p>
+<ul>
+<li>Contraseñas <b>débiles</b> (fortaleza inferior a 5);</li>
+<li>Contraseñas <b>repetidas</b>, mostradas en grupos;</li>
+<li>Contraseñas <b>antiguas</b> (sin cambiar desde hace más de 365 días);</li>
+<li>Credenciales <b>vencidas</b> y las que están <b>a punto de vencer</b> (30 días).</li>
+</ul>
+<p>Las credenciales de la papelera no se incluyen. No se guarda nada y ninguna contraseña aparece en el informe. Haga doble clic en una credencial para editarla y solucionar el problema.</p>
+<p align="center"><img src="audit.png" width="620"></p>
+<p align="center"><i>La auditoría de seguridad.</i></p>
+
+<h2><a name="leaks">10. Comprobación de filtraciones</a></h2>
+<p><i>Herramientas &gt; Comprobar filtraciones…</i> compara sus contraseñas con la lista de Have I Been Pwned, que contiene contraseñas que han aparecido en filtraciones de datos. Sus contraseñas siguen siendo privadas: solo se envían los <b>primeros 5 caracteres de un hash unidireccional</b> de cada contraseña, y la comparación se hace en su equipo. La aplicación le pide su aprobación cada vez que se ejecuta.</p>
+<p>El resultado es un informe con las credenciales cuya contraseña se encontró y cuántas veces apareció. El <b>informe se guarda en la bóveda</b> (cifrado, solo con nombres y recuentos, nunca una contraseña) para que pueda volver a leerlo más tarde en <i>Herramientas &gt; Informes de filtraciones guardados…</i>, donde puede abrir o eliminar cada uno. Cambie las contraseñas que aparecen en un informe y no las vuelva a usar nunca.</p>
+<p align="center"><img src="breach_report.png" width="620"></p>
+<p align="center"><i>Un informe de comprobación de filtraciones.</i></p>
+<p align="center"><img src="breach_history.png" width="560"></p>
+<p align="center"><i>Los informes de filtraciones guardados.</i></p>
+
+<h2><a name="ssh">11. Claves SSH, terminal y agente</a></h2>
+<h3>11.1 La credencial de claves SSH</h3>
+<p>Elija el tipo de información <i>Infraestructura y desarrollo de TI</i> y la estructura <b>Claves SSH</b>. Rellene el <b>servidor o dirección</b> y el <b>puerto</b> (vacío significa 22), el <b>usuario</b> y la <b>contraseña o frase de contraseña</b>. La <b>clave privada</b> es opcional.</p>
+<ul>
+<li>Con una clave privada, la clave se usa para iniciar sesión, y el campo Contraseña es su frase de contraseña (nunca se envía al servidor);</li>
+<li>Sin clave, la contraseña inicia la sesión.</li>
+</ul>
+<p align="center"><img src="credential_ssh.png" width="820"></p>
+<p align="center"><i>Una credencial de claves SSH.</i></p>
+
+<h3>11.2 La terminal SSH</h3>
+<p>Haga clic derecho en la credencial y elija <b>Conectar con SSH</b> (Ctrl+Mayús+H). Se abre una ventana de terminal, muestra el comando que ejecuta (<i>$ ssh usuario@servidor</i>), se conecta y le da la shell del servidor. Puede abrir una ventana por cada servidor. Copie con <b>Ctrl+Mayús+C</b>, pegue con <b>Ctrl+Mayús+V</b> y desplácese con la rueda del ratón.</p>
+<p>La primera vez que se conecta a un servidor, la aplicación muestra su <b>huella de la clave</b>. Compruébela con el administrador del servidor si le es posible, y acepte solo si es correcta. Las claves aceptadas se recuerdan. Si la clave de un servidor conocido cambia, la aplicación le avisa de un posible ataque y continúa solo si lo confirma. Bloquear la bóveda cierra todas las terminales.</p>
+<p align="center"><img src="ssh_host_key.png" width="512"></p>
+<p align="center"><i>La primera conexión a un servidor.</i></p>
+<p align="center"><img src="ssh_terminal.png" width="760"></p>
+<p align="center"><i>La terminal SSH.</i></p>
+
+<h3>11.3 El agente SSH</h3>
+<p>El agente SSH permite que otros programas, como <b>ssh</b> y <b>git</b>, inicien sesión con las claves privadas de sus credenciales de claves SSH, sin que las claves salgan nunca de la aplicación ni se guarden en un archivo. Está <b>desactivado por defecto</b>. Actívelo en <i>Herramientas &gt; Agente SSH</i> o en las preferencias. Solo funciona mientras la bóveda está desbloqueada; una línea de estado muestra <i>Agente SSH activo</i>.</p>
+<p>Indique al cliente SSH la dirección del agente que aparece en las preferencias:</p>
+<ul>
+<li><b>Windows:</b> añada <i>IdentityAgent \\.\pipe\msp-ssh-agent</i> al archivo <i>~/.ssh/config</i>;</li>
+<li><b>Linux:</b> defina la variable <i>SSH_AUTH_SOCK</i> con la ruta mostrada.</li>
+</ul>
+<p>Cada vez que un programa pida firmar, la aplicación le preguntará: <b>Permitir una vez</b>, <b>Permitir durante N minutos</b> (elige N en las preferencias) o <b>Denegar</b>. Bloquear la bóveda o cerrar la aplicación detiene el agente y olvida las claves.</p>
+<p align="center"><img src="ssh_agent_question.png" width="474"></p>
+<p align="center"><i>La pregunta antes de cada firma.</i></p>
+
+<h2><a name="autotype">12. Auto-Type</a></h2>
+<p>Auto-Type escribe el usuario y la contraseña en otra ventana sin usar el portapapeles. Seleccione una credencial con usuario y contraseña y pulse <b>Ctrl+Mayús+T</b> (o elija <b>Auto-Type</b> en su menú). Después de confirmar, la aplicación se minimiza y, <b>pasados 6 segundos</b>, escribe el usuario, un Tab y la contraseña en el lugar donde esté el foco. <b>No</b> pulsa Intro. Use esos 6 segundos para hacer clic en la ventana y el campo correctos. En Windows funciona tal cual; en Linux con X11 necesita el programa <i>xdotool</i>; no funciona en Wayland.</p>
+
+<h2><a name="transfer">13. Importar, exportar y copia de seguridad</a></h2>
+<h3>13.1 Importar</h3>
+<p><i>Archivo &gt; Importar credenciales…</i> lee listas CSV y XLSX y las exportaciones de otros gestores de contraseñas: XML genérico, KeePass (XML y CSV de la versión 1.x, XML de la 2.x), XML de KeePassX, nPassword, 1Password (1pux y CSV), 1Password Pro, LastPass CSV, Passphrase Keeper y CodeWallet. El formato se reconoce por el contenido. Cualquier otro CSV pasa por una ventana en la que indica qué columna corresponde a cada campo.</p>
+<p align="center"><img src="import_mapping.png" width="560"></p>
+<p align="center"><i>Elección de las columnas del archivo.</i></p>
+<p>Cada fila necesita un nombre, un usuario y una contraseña (la URL es opcional). Las filas que no los tengan se omiten y se listan. Las filas que ya existen en la bóveda (misma categoría, nombre, URL, usuario y contraseña) también se omiten, así que importar el mismo archivo dos veces no duplica nada. Las categorías que no existen se crean, y las filas sin categoría van a <b>Importadas</b>. Al final se guarda un informe de texto (sin contraseñas) en la misma carpeta del archivo.</p>
+<h3>13.2 Exportar</h3>
+<p><i>Archivo &gt; Exportar credenciales…</i> genera un CSV o un XLSX. Estos archivos <b>no están cifrados</b>: la aplicación se lo advierte y pide confirmación. Elimine el archivo en cuanto ya no lo necesite.</p>
+<h3>13.3 Copia de seguridad y restauración</h3>
+<p><i>Archivo &gt; Hacer copia de seguridad de la bóveda…</i> crea una copia cifrada (<i>.mspbackup</i>) de toda la bóveda. Está protegida con la contraseña maestra que tenga <b>en el momento de la copia</b>. Para restaurarla, use <i>Restaurar una copia de seguridad…</i> en la ventana de inicio; se crea un archivo de bóveda nuevo y nunca se sobrescribe uno existente.</p>
+
+<h2><a name="web">14. El servicio web</a></h2>
+<p>En lugar de un archivo en su equipo, la bóveda puede estar en un servicio web. Todo permanece en el servicio (no hay copia local) y el servicio solo guarda datos cifrados: nunca recibe su contraseña maestra ni sus claves.</p>
+<p>En la ventana de inicio elija <b>Usar el servicio web…</b>. Escriba la <b>dirección</b> del servicio (debe ser https; http solo se acepta para su propio equipo) y, según el caso, el <b>token de acceso</b> de una bóveda existente o un <b>código de invitación</b> para crear una nueva (el administrador del servicio se lo facilita). Al crear una bóveda, la aplicación genera el token de acceso, lo guarda en el almacén seguro de su sistema (Administrador de credenciales de Windows o Secret Service de Linux) y lo muestra <b>una sola vez</b>: guarde una copia.</p>
+<p align="center"><img src="web_service.png" width="560"></p>
+<p align="center"><i>Conexión con el servicio web.</i></p>
+<p>Use <i>Archivo &gt; Mover la bóveda al servicio web…</i> o <i>Mover la bóveda a un archivo local…</i> para trasladar una bóveda de un lugar a otro. La copia mantiene la misma contraseña maestra y se verifica registro por registro. El archivo local antiguo se renombra, nunca se elimina, y la copia en el servicio no se borra al volver a un archivo.</p>
+
+<h2><a name="settings">15. Preferencias, atajos y ayuda</a></h2>
+<h3>15.1 Preferencias</h3>
+<p><i>Archivo &gt; Preferencias…</i> define el <b>tema</b> (seguir el sistema, claro u oscuro), el <b>color</b> (azul, verde, rojo o gris oscuro), el <b>idioma</b> (seguir el sistema, inglés, portugués o español), la protección del proceso (bloquea la captura de pantalla y la lectura de la memoria), el agente SSH y el tiempo durante el que se permite una clave, y abre el cambio de la contraseña maestra. Cambiar el idioma reconstruye la ventana sin bloquear la bóveda.</p>
+<p align="center"><img src="preferences.png" width="512"></p>
+<p align="center"><i>Las preferencias.</i></p>
+<h3>15.2 Cambiar la contraseña maestra</h3>
+<p>Use <b>Cambiar la contraseña maestra…</b> en las preferencias. Escriba la contraseña actual y la nueva dos veces. Solo se vuelve a cifrar la clave que protege sus datos, por eso es rápido, y el contenido de la bóveda no cambia.</p>
+<p align="center"><img src="change_password.png" width="420"></p>
+<p align="center"><i>Cambio de la contraseña maestra.</i></p>
+<h3>15.3 Atajos de teclado</h3>
+<p><i>Ayuda &gt; Atajos de teclado</i> los muestra todos, y allí mismo puede cambiarlos.</p>
+<p align="center"><img src="shortcuts.png" width="500"></p>
+<p align="center"><i>Los atajos de teclado.</i></p>
+<table border="1" cellspacing="0" cellpadding="4">
+<tr><td>Ctrl+L</td><td>Bloquear</td><td>Ctrl+N</td><td>Nueva credencial</td></tr>
+<tr><td>Ctrl+Mayús+N</td><td>Nueva categoría</td><td>Ctrl+B</td><td>Copiar usuario</td></tr>
+<tr><td>Ctrl+C</td><td>Copiar contraseña</td><td>Ctrl+U</td><td>Abrir URL</td></tr>
+<tr><td>Ctrl+Mayús+T</td><td>Auto-Type</td><td>Ctrl+Mayús+H</td><td>Conectar con SSH</td></tr>
+<tr><td>Ctrl+F</td><td>Buscar</td><td>Ctrl+M</td><td>Minimizar</td></tr>
+<tr><td>Alt+F</td><td>Menú Archivo</td><td>Ctrl+T</td><td>Menú Herramientas</td></tr>
+<tr><td>Alt+H</td><td>Menú Ayuda</td><td>F1</td><td>Este manual</td></tr>
+<tr><td>Ctrl+S</td><td>Guardar (en los formularios)</td><td>Esc</td><td>Cancelar (en los formularios)</td></tr>
+</table>
+<h3>15.4 Acerca de</h3>
+<p><i>Ayuda &gt; Acerca de</i> muestra el nombre, la versión, la licencia (GPL-3.0), el sitio web, el repositorio y el correo electrónico de la aplicación.</p>
+<p align="center"><img src="about.png" width="420"></p>
+<p align="center"><i>La ventana Acerca de.</i></p>
+
+<h2><a name="security">16. Cómo se protegen sus datos</a></h2>
+<ul>
+<li><b>Cifrado:</b> la contraseña maestra pasa por <b>Argon2id</b> para obtener una clave; esa clave protege una clave de datos aleatoria; la clave de datos cifra cada registro con <b>AES-256-GCM</b>. Los registros no se pueden intercambiar, reescribir ni mover sin que la aplicación lo detecte;</li>
+<li><b>Bloqueo automático</b> tras 3 minutos sin actividad; al bloquear se elimina de la ventana y de la memoria todo lo que estaba descifrado;</li>
+<li><b>Portapapeles:</b> las contraseñas copiadas se borran después de 30 segundos;</li>
+<li><b>Protección del proceso</b> (activada por defecto): las ventanas quedan fuera de las capturas de pantalla y de la compartición de pantalla, y otros programas no pueden leer la memoria de la aplicación. Puede desactivarla en las preferencias;</li>
+<li>La contraseña maestra nunca se guarda; el token de acceso del servicio web vive en el almacén seguro del sistema;</li>
+<li><b>Eliminar siempre pide confirmación.</b></li>
+</ul>
+<p>Buenos hábitos: use una contraseña maestra larga que no utilice en ningún otro lugar, guarde una copia de seguridad cifrada en otro sitio, ejecute de vez en cuando la auditoría de seguridad y la comprobación de filtraciones, y bloquee la bóveda cuando se aleje del equipo (Ctrl+L).</p>
+
+<h2><a name="faq">17. Preguntas y problemas</a></h2>
+<p><b>Olvidé la contraseña maestra.</b> No se puede recuperar. Si tiene una copia de seguridad hecha con una contraseña que recuerde, restáurela.</p>
+<p><b>La bóveda dice que los datos están dañados.</b> Es posible que el archivo esté corrupto. Restaure la copia de seguridad más reciente.</p>
+<p><b>Auto-Type no hace nada.</b> Asegúrese de que la ventana correcta tiene el foco cuando terminen los 6 segundos. En Linux instale <i>xdotool</i> y use una sesión X11.</p>
+<p><b>La terminal SSH dice que el inicio de sesión fue rechazado.</b> Compruebe el usuario, la contraseña o la clave de la credencial, y el servidor y el puerto.</p>
+<p><b>El agente SSH no pudo iniciarse.</b> Otro programa u otra copia de la aplicación está usando la dirección del agente.</p>
+<p><b>No puedo conectarme al servicio web.</b> Compruebe la dirección (https), el token de acceso y su red.</p>
+<p>Para más ayuda, escriba a <i>support@mysecurepasswords.aplicativoia.online</i> o visite <i>https://mysecurepasswords.aplicativoia.online/</i>.</p>
+
+</body>
+</html>

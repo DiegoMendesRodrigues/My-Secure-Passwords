@@ -10,6 +10,12 @@ _BY_PREFIX = {"en": "en", "pt": "pt_BR", "es": "es"}
 #: Languages the user can choose, by code.
 LANGUAGES = ("en", "pt_BR", "es")
 _installed: list[QTranslator] = []
+_current = [DEFAULT_LANGUAGE]
+
+
+def current_language() -> str:
+    """Return the language the interface was last translated to."""
+    return _current[0]
 
 
 def language_for(preferences: list[str]) -> str:
@@ -42,6 +48,7 @@ def install_translators(
     for old in _installed:
         app.removeTranslator(old)
     _installed.clear()
+    _current[0] = language
     if language == DEFAULT_LANGUAGE:
         return []
     installed = []

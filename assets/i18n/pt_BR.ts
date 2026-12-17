@@ -878,6 +878,34 @@ O relatório é salvo no cofre, somente com nomes e quantidades. Continuar?</tra
     </message>
 </context>
 <context>
+    <name>ManualDialog</name>
+    <message>
+        <source>User manual</source>
+        <extracomment>A blue rule that separates the areas of the manual.</extracomment>
+        <translation>Manual do usuário</translation>
+    </message>
+    <message>
+        <source>Contents</source>
+        <translation>Sumário</translation>
+    </message>
+    <message>
+        <source>Search the manual (Ctrl+F)</source>
+        <translation>Procurar no manual (Ctrl+F)</translation>
+    </message>
+    <message>
+        <source>Previous</source>
+        <translation>Anterior</translation>
+    </message>
+    <message>
+        <source>Next</source>
+        <translation>Próxima</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fechar</translation>
+    </message>
+</context>
+<context>
     <name>PreferencesDialog</name>
     <message>
         <source>Preferences</source>

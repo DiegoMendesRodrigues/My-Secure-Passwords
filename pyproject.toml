@@ -41,6 +41,10 @@ where = ["src"]
 # Only the desktop package is distributed; the PHP service is not a Python package.
 include = ["my_secure_passwords", "my_secure_passwords.*"]
 
+[tool.setuptools.package-data]
+# The user manual (pages and pictures) shown by Help > User manual.
+my_secure_passwords = ["manual/*/*.html", "manual/*/*.png"]
+
 [tool.ruff]
 line-length = 79
 target-version = "py312"
