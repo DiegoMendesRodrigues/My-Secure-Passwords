@@ -131,6 +131,88 @@
     </message>
 </context>
 <context>
+    <name>BreachHistoryDialog</name>
+    <message>
+        <source>Saved leak reports</source>
+        <translation>Saved leak reports</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Date</translation>
+    </message>
+    <message>
+        <source>Passwords checked</source>
+        <translation>Passwords checked</translation>
+    </message>
+    <message>
+        <source>Found in leaks</source>
+        <translation>Found in leaks</translation>
+    </message>
+    <message>
+        <source>There are no saved reports yet.</source>
+        <translation>There are no saved reports yet.</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Open</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Close</translation>
+    </message>
+    <message>
+        <source>Delete this report for good?</source>
+        <translation>Delete this report for good?</translation>
+    </message>
+</context>
+<context>
+    <name>BreachReportDialog</name>
+    <message>
+        <source>Leak check report</source>
+        <translation>Leak check report</translation>
+    </message>
+    <message>
+        <source>Checked on {0}.</source>
+        <translation>Checked on {0}.</translation>
+    </message>
+    <message>
+        <source>Credential</source>
+        <translation>Credential</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>User name</translation>
+    </message>
+    <message>
+        <source>Found in leaks</source>
+        <translation>Found in leaks</translation>
+    </message>
+    <message>
+        <source>Change the passwords listed here, and never use them again. The report is saved in the vault; no password is in it.</source>
+        <translation>Change the passwords listed here, and never use them again. The report is saved in the vault; no password is in it.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Close</translation>
+    </message>
+    <message>
+        <source>{0} of {1} passwords were found in known leaks.</source>
+        <translation>{0} of {1} passwords were found in known leaks.</translation>
+    </message>
+    <message>
+        <source>None of the {0} passwords was found in known leaks.</source>
+        <translation>None of the {0} passwords was found in known leaks.</translation>
+    </message>
+    <message>
+        <source>{0} times</source>
+        <translation>{0} times</translation>
+    </message>
+</context>
+<context>
     <name>CategoryDialog</name>
     <message>
         <source>Edit category</source>
@@ -340,6 +422,10 @@
     <message>
         <source>A decrypted copy of the file goes to a temporary folder and is removed when you lock the vault or close the application. Open it?</source>
         <translation>A decrypted copy of the file goes to a temporary folder and is removed when you lock the vault or close the application. Open it?</translation>
+    </message>
+    <message>
+        <source>Remove "{0}" from the credential?</source>
+        <translation>Remove "{0}" from the credential?</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -633,6 +719,14 @@
         <translation>Tools</translation>
     </message>
     <message>
+        <source>Leak check…</source>
+        <translation>Leak check…</translation>
+    </message>
+    <message>
+        <source>Saved leak reports…</source>
+        <translation>Saved leak reports…</translation>
+    </message>
+    <message>
         <source>Help</source>
         <translation>Help</translation>
     </message>
@@ -655,6 +749,30 @@
     <message>
         <source>Checking the passwords…</source>
         <translation>Checking the passwords…</translation>
+    </message>
+    <message>
+        <source>The passwords will be compared with the Have I Been Pwned list of leaked passwords (api.pwnedpasswords.com).
+
+Only the first 5 characters of a one-way hash of each password are sent. The passwords themselves, and the rest of the hashes, never leave this computer.
+
+The report is saved in the vault, with names and counts only. Continue?</source>
+        <translation>The passwords will be compared with the Have I Been Pwned list of leaked passwords (api.pwnedpasswords.com).
+
+Only the first 5 characters of a one-way hash of each password are sent. The passwords themselves, and the rest of the hashes, never leave this computer.
+
+The report is saved in the vault, with names and counts only. Continue?</translation>
+    </message>
+    <message>
+        <source>Reading the passwords…</source>
+        <translation>Reading the passwords…</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>The leak service could not be reached. Check the connection and try again.</source>
+        <translation>The leak service could not be reached. Check the connection and try again.</translation>
     </message>
     <message>
         <source>Restore</source>

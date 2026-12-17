@@ -92,6 +92,21 @@ class Attachment:
 
 
 @dataclass(frozen=True)
+class Report:
+    """A saved report, such as the result of a leak check.
+
+    The ``data`` hold names and counts, never a password.
+    """
+
+    id: uuid.UUID
+    kind: str
+    created_at: str
+    data: dict = field(default_factory=dict, repr=False)
+    version: int = 0
+    updated_at: datetime | None = None
+
+
+@dataclass(frozen=True)
 class Credential:
     """A decrypted credential.
 

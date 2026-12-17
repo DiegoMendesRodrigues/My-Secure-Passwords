@@ -187,7 +187,7 @@ def test_null_parent_differs_from_zero_uuid():
 def test_record_aad_rejects_unknown_type():
     """Only the three documented record types can be encoded."""
     with pytest.raises(ValueError):
-        record_aad(VAULT_ID, 4, RECORD_ID, None)
+        record_aad(VAULT_ID, 5, RECORD_ID, None)
 
 
 @pytest.mark.parametrize(

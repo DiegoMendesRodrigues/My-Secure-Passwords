@@ -317,6 +317,10 @@ class SqliteRepository:
         expected_depth = int(is_category and record.parent_id is not None)
         if record.depth != expected_depth:
             raise HierarchyError("wrong depth")
+        if record.type == RecordType.REPORT:
+            if record.parent_id is not None:
+                raise HierarchyError("a report has no parent")
+            return
         if record.type == RecordType.ATTACHMENT:
             self._check_attachment(connection, record)
             return

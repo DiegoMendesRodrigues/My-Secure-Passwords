@@ -18,6 +18,9 @@ in an encrypted vault file that only your master password opens.
   subscriptions, IT infrastructure) with 34 credential structures, each
   with its own fields (cards, bank accounts, passports, SSH keys, API keys,
   recovery codes and more).
+- Leak check (Tools menu): compares the passwords with the Have I Been
+  Pwned list sending only a 5-character hash prefix, after your approval,
+  and saves the report in the vault to be read again later
 - Security audit (Tools menu): weak, reused, old and expired passwords with
   an overall score from 0 to 100; nothing is saved.
 - Auto-Type of the user name and password into another window (Windows and
@@ -25,7 +28,8 @@ in an encrypted vault file that only your master password opens.
 - Up to 3 attachments of 3 MB per credential, encrypted like everything
   else; view, open and remove them.
 - Optional expiry date (expired credentials show in red) and a trash with
-  restore, delete for good and empty (*File > Trash*).
+  restore, delete for good and empty (*File > Trash*); every deletion asks
+  for confirmation.
 - Password generator (8 to 32 characters) and a strength score from 0 to 10.
 - Copy buttons with a short confirmation; the clipboard is cleared after
   30 seconds and, on Windows, kept out of the clipboard history.

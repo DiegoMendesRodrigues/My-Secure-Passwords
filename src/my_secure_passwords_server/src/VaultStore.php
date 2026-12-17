@@ -16,6 +16,7 @@ final class VaultStore
     private const CATEGORY = 1;
     private const CREDENTIAL = 2;
     private const ATTACHMENT = 3;
+    private const REPORT = 4;
     private const MAX_ATTACHMENTS = 3;
     private const PAGE_BYTES = 4194304;
 
@@ -241,6 +242,12 @@ final class VaultStore
     private function checkPlace(string $vaultId, array $record): void
     {
         $isCategory = $record['type'] === self::CATEGORY;
+        if ($record['type'] === self::REPORT) {
+            if ($record['depth'] !== 0 || $record['parent_id'] !== null) {
+                throw ApiError::hierarchy('a report has no parent');
+            }
+            return;
+        }
         if ($record['type'] === self::ATTACHMENT) {
             $this->checkAttachment($vaultId, $record);
             return;

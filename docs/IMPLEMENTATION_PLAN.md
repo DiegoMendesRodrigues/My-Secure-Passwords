@@ -14,8 +14,10 @@ Base: `CLAUDE.md`.
 | F14 | Implementada (120 ícones, expiração com linha vermelha, lixeira); falta o commit |
 | F15 | Implementada (anexos: registro tipo 3, servidor, tela, cópia temporária); falta o commit |
 | F16 | Concluída e commitada localmente (Auto-Type e proteção do processo) |
-| F17 | Implementada (tipo de informação e estrutura de credencial com campos próprios, formulário em 2 colunas); falta o commit |
-| F18 | Implementada (auditoria de segurança: senhas fracas, repetidas, antigas e vencidas, com nota geral); falta o commit |
+| F17 | Concluída e commitada (tipo de informação e estrutura de credencial com campos próprios, formulário em 2 colunas) |
+| F18 | Concluída e commitada (auditoria de segurança, menu Ferramentas) |
+| F19 | Implementada (verificação de vazamentos com relatório guardado no cofre, registro tipo 4; o serviço na Hostinger já foi atualizado em 17/12/2026); falta o commit |
+| F20 | Retirada do plano, não será executada |
 | F16 (detalhe) | Pedida em 17/12/2026; decisões: anexos em registros próprios, lixeira manual, Auto-Type em Windows e Linux X11 |
 
 Decisões tomadas durante a F5 e a F6, que valem sobre o texto original das fases:
@@ -145,7 +147,7 @@ As regras de negócio (2 níveis, exclusão só de categoria vazia, duplicação
 
 ## Plano das fases 18 a 21 (pedido em 17/12/2026; nada implementado)
 
-Ordem sugerida: F18, F19, F20, F21. Cada fase segue o fluxo de sempre (código, traduções, documentos, testes pelo Haiku, suíte, conferência do desenvolvedor, só então commit).
+Ordem sugerida: F18, F19, F21. A F20 (gerador de frases-senha) foi retirada do plano em 17/12/2026 e não será executada; a F21 mantém o seu número. Cada fase segue o fluxo de sempre (código, traduções, documentos, testes pelo Haiku, suíte, conferência do desenvolvedor, só então commit).
 
 ### F18 Auditoria de segurança
 
@@ -163,19 +165,10 @@ Ordem sugerida: F18, F19, F20, F21. Cada fase segue o fluxo de sempre (código, 
 
 - **Como consulta:** API de intervalos (k-anonymity) do Have I Been Pwned, `GET https://api.pwnedpasswords.com/range/<5 primeiros caracteres do SHA-1>` com o cabeçalho `Add-Padding: true`. Só os 5 caracteres vão pela rede; a comparação do resto do hash é local. A senha, o hash completo, o nome e a URL da credencial nunca saem do computador.
 - **Aprovação a cada execução:** uma janela antes de cada verificação diz o que será feito (quantas consultas, que só 5 caracteres de um hash de cada senha são enviados, o endereço consultado) e pede confirmação; sem "lembrar a escolha" e sem verificação automática ou agendada. Cancelar não faz nenhuma requisição.
-- **Resultados nunca no cadastro:** ficam só em memória, na janela do relatório (nome da credencial e quantas vezes a senha apareceu), e somem ao fechá-la ou ao bloquear o cofre. Nada vai para o registro cifrado, para a configuração nem para o disco (sem cache de respostas); nada em log.
+- **Relatório guardado (decisão de 17/12/2026):** cada verificação é gravada no cofre como um registro cifrado próprio (tipo 4, sem pai), para o usuário consultar depois em Ferramentas > Relatórios de vazamentos salvos…, onde ele abre ou exclui cada relatório (com confirmação). O relatório tem só nomes, usuários, estrutura e a quantidade de vezes (nunca senha nem hash) e não faz parte do cadastro das credenciais. O serviço web aceita o tipo 4 (tamanho como o dos anexos) e continua sem ver o conteúdo.
 - **Cuidados:** HTTPS com verificação de certificado, tempo limite, cabeçalho `User-Agent` genérico (sem nome do usuário nem versão que o identifique), no máximo uma consulta por prefixo distinto, em ordem aleatória e com pequeno intervalo; cliente `httpx` já usado pelo modo remoto. Funciona nos dois modos de armazenamento, sempre direto do aplicativo ao HIBP (nunca pelo serviço web do projeto). Erro de rede mostra mensagem clara e não marca nada como "seguro".
-- **Código:** `core/breach.py` (hash, prefixo, leitura da resposta, comparação; cliente injetável para os testes), `ui/views/breach_dialog.py` (aprovação e relatório); item em Arquivo > Verificar vazamentos de senhas. Testes com cliente falso: nunca fazem rede real; verificar que só o prefixo de 5 caracteres aparece na requisição.
+- **Código:** `core/breach.py` (hash, prefixo, leitura da resposta, comparação; busca injetável para os testes), `ui/views/breach_dialogs.py` (relatório e lista dos salvos); `VaultService.save_report/reports/delete_report`; itens "Verificar vazamentos…" e "Relatórios de vazamentos salvos…" no menu Ferramentas.
 - **Documentos:** política de privacidade (a fase 11 já a prevê) descreve a consulta externa e o que é enviado.
-
-### F20 Gerador de frases-senha
-
-- **Uso:** no gerador atual (`GeneratorDialog`), um seletor "Senha" ou "Frase-senha"; a frase gerada vai para o campo de senha como a senha de hoje.
-- **Opções:** de 4 a 10 palavras (padrão 5), separador (hífen padrão, ou sublinhado, ou nenhum; nunca espaço, para respeitar a regra de senhas sem espaços), primeira letra maiúscula, número no final; palavras sorteadas com `secrets` (CSPRNG), sem repetição na mesma frase.
-- **Força:** mostrar a entropia em bits (palavras x log2(tamanho da lista), mais o número) em vez de depender só da nota do zxcvbn, que subestima frases longas; a barra de 0 a 10 continua, derivada da entropia para esse modo.
-- **Listas de palavras:** arquivos de texto em `assets/` (um por idioma) lidos em tempo de execução, não código. Lista longa do EFF (7776 palavras, licença CC BY 3.0) para o inglês; português e espanhol exigem uma lista com licença compatível com a GPL-3.0. Cada lista entra em `THIRD-PARTY-NOTICES.txt` com a atribuição.
-- **Código:** `core/passphrase.py` (sorteio e entropia, sem GUI), `ui/views/generator_dialog.py`. Atualizar o `CLAUDE.md` (a regra de 8 a 32 caracteres vale para senhas, não para frases-senha).
-- **Testes:** tamanho, separador sem espaço, palavras distintas, entropia, lista sem duplicatas e sem palavras vazias.
 
 ### F21 Agente SSH integrado
 
@@ -193,7 +186,6 @@ Ordem sugerida: F18, F19, F20, F21. Cada fase segue o fluxo de sempre (código, 
 | F18 limites | Fraca abaixo de 5? Antiga após 365 dias? | Sim, ajustáveis na tela |
 | F18 data da senha | Criar `password_changed_at` no registro? | Sim (chave opcional, formato 1) |
 | F19 envio | Aceitar só o prefixo de 5 caracteres e o cabeçalho `Add-Padding`? | Sim, sem outra opção |
-| F20 listas | Qual lista em português e espanhol, com licença livre? Baixar o arquivo exige autorização expressa | EFF para o inglês agora; pt e es depois de escolher uma fonte |
 | F21 canal no Windows | Pipe próprio e `IdentityAgent`, em vez de substituir o agente do Windows? | Sim |
 | F21 Pageant (PuTTY) | Atender também o protocolo do Pageant? | Fora do escopo desta fase |
 

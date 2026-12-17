@@ -31,6 +31,7 @@ from my_secure_passwords.models.entities import Attachment, Credential
 from my_secure_passwords.models.sqlite_repository import SqliteRepository
 from my_secure_passwords.ui import app_controller
 from my_secure_passwords.ui.app_controller import AppController
+from my_secure_passwords.ui.i18n import install_translators
 from my_secure_passwords.ui.icons import ICON_NAMES
 from my_secure_passwords.ui.views import credential_dialog, main_window
 from my_secure_passwords.ui.views.attachment_viewer import (
@@ -296,7 +297,8 @@ def test_attach_path_refuses_a_file_that_cannot_be_read(
 # Dialog: changes to the files
 
 
-def test_removing_a_stored_file_marks_it_as_removed(qtbot):
+def test_removing_a_stored_file_marks_it_as_removed(qtbot, messages):
+    messages["answer"] = QMessageBox.StandardButton.Yes
     stored = _attachment("a.txt")
     dialog = _dialog(qtbot, [stored, _attachment("b.txt")])
     _select(dialog, 0)
@@ -305,7 +307,8 @@ def test_removing_a_stored_file_marks_it_as_removed(qtbot):
     assert dialog.attachment_changes() == ([], [stored])
 
 
-def test_removing_a_new_file_discards_it(qtbot, tmp_path: Path):
+def test_removing_a_new_file_discards_it(qtbot, tmp_path: Path, messages):
+    messages["answer"] = QMessageBox.StandardButton.Yes
     path = tmp_path / "new.txt"
     path.write_bytes(b"data")
     dialog = _dialog(qtbot)
@@ -313,6 +316,68 @@ def test_removing_a_new_file_discards_it(qtbot, tmp_path: Path):
     _select(dialog, 0)
     dialog.remove_attachment()
     assert dialog.attachment_changes() == ([], [])
+
+
+def test_removing_asks_first_and_no_keeps_a_stored_file(qtbot, messages):
+    messages["answer"] = QMessageBox.StandardButton.No
+    stored = _attachment("a.txt")
+    dialog = _dialog(qtbot, [stored])
+    _select(dialog, 0)
+    dialog.remove_attachment()
+    assert len(messages["question"]) == 1
+    assert dialog._removed == []
+    assert dialog._added == []
+    assert dialog.attachment_list.topLevelItemCount() == 1
+    assert dialog.attachment_changes() == ([], [])
+
+
+def test_removing_asks_first_and_no_keeps_a_new_file(
+    qtbot, tmp_path: Path, messages
+):
+    messages["answer"] = QMessageBox.StandardButton.No
+    path = tmp_path / "new.txt"
+    path.write_bytes(b"data")
+    dialog = _dialog(qtbot)
+    dialog.attach_path(path)
+    _select(dialog, 0)
+    dialog.remove_attachment()
+    assert len(messages["question"]) == 1
+    assert len(dialog._added) == 1
+    assert dialog.attachment_list.topLevelItemCount() == 1
+
+
+def test_removing_question_names_the_file(qtbot, messages):
+    dialog = _dialog(qtbot, [_attachment("contract.pdf")])
+    _select(dialog, 0)
+    dialog.remove_attachment()
+    [text] = messages["question"]
+    assert text == 'Remove "contract.pdf" from the credential?'
+
+
+@pytest.mark.parametrize("language", ["pt_BR", "es"])
+def test_removing_question_is_translated_with_the_name(
+    qtbot, messages, qapp, language
+):
+    translators = install_translators(qapp, language)
+    try:
+        dialog = _dialog(qtbot, [_attachment("contrato.pdf")])
+        _select(dialog, 0)
+        dialog.remove_attachment()
+    finally:
+        for translator in translators:
+            qapp.removeTranslator(translator)
+    [text] = messages["question"]
+    assert "contrato.pdf" in text
+    assert text != 'Remove "contrato.pdf" from the credential?'
+    source = 'Remove "{0}" from the credential?'
+    catalog = {
+        entry.source: entry
+        for entry in read_ts(I18N / f"{language}.ts")
+        if entry.context == "CredentialDialog"
+    }
+    assert source in catalog, f"{source!r} is missing from {language}"
+    assert catalog[source].kind != "unfinished"
+    assert catalog[source].translation.strip()
 
 
 def test_removing_a_file_when_nothing_is_selected_changes_nothing(qtbot):

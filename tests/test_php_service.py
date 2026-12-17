@@ -459,7 +459,7 @@ def test_token_already_in_use_conflicts_and_keeps_the_invite(
 @pytest.mark.parametrize(
     "change",
     [
-        {"type": 4},
+        {"type": 5},
         {"type": "1"},
         {"type": None},
         {"depth": 2},

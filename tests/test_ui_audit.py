@@ -297,9 +297,12 @@ def _recorded_exec(monkeypatch, choose=None):
     return shown
 
 
-def test_tools_menu_has_only_the_security_audit_item(window):
+def test_tools_menu_starts_with_the_security_audit_item(window):
     assert window.audit_action.text() == "Security audit…"
-    assert window.tools_menu.actions() == [window.audit_action]
+    actions = window.tools_menu.actions()
+    assert actions[0] is window.audit_action
+    assert actions[1].isSeparator()
+    assert actions[2:] == [window.breach_action, window.breach_reports_action]
 
 
 def test_file_menu_does_not_have_the_security_audit_item(window):

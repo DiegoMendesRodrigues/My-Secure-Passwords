@@ -29,8 +29,6 @@ QTreeWidget::item { padding: 4px 2px; }
 QTreeWidget, QListWidget { outline: 0; }
 QTreeWidget::item:selected, QListWidget::item:selected {
     background: $tint;
-}
-#categoryTree::item:selected, #attachmentList::item:selected {
     color: $selected_text;
 }
 QHeaderView::section {

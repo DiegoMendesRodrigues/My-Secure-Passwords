@@ -70,6 +70,9 @@ The plaintext is a UTF-8 JSON object without extra spaces:
   that does not know a `kind` treats the credential as a web login and keeps
   the keys it does not know.
 - Category: also the optional `deleted_at`.
+- Report (saved leak check): `v`, `kind` (`breach`), `created_at` and `data`
+  (`source`, `checked` and `found`: the id, name, user name, structure and
+  count of each credential; never a password or a hash).
 - Attachment: `v`, `name` (file name without a path) and `data` (the file as
   base64). At most 3 per credential and 3 MiB per file, so the record is
   limited to about 4 MiB.
@@ -84,10 +87,11 @@ Authenticated data (60 bytes: the 58 below followed by `blob_version` and
 "MSP-REC" 0x01 | vault_id (16) | type (1) | id (16) | has_parent (1) | parent_id (16)
 ```
 
-- `type`: 1 = category, 2 = credential, 3 = attachment. The parent of an
-  attachment is its credential (depth 0); the vault format number stays 1,
-  but a reader that does not know type 3 cannot open a vault that has
-  attachments.
+- `type`: 1 = category, 2 = credential, 3 = attachment, 4 = report. The
+  parent of an attachment is its credential (depth 0); a report has no
+  parent (depth 0). The vault format number stays 1, but a reader that does
+  not know types 3 and 4 cannot open a vault that has attachments or
+  reports.
 - `has_parent`: 0 or 1. When 0, `parent_id` is 16 zero bytes.
 
 `depth` is the level of a category (0 for a root, 1 for a subcategory) and

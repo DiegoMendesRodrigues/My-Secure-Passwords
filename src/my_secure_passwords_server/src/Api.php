@@ -271,11 +271,11 @@ final class Api
         }
         $types = $input['types'] ?? null;
         if ($types !== null) {
-            if (!is_array($types) || $types === [] || count($types) > 3) {
+            if (!is_array($types) || $types === [] || count($types) > 4) {
                 throw ApiError::badRequest('types is not valid');
             }
             foreach ($types as $type) {
-                if ($type !== 1 && $type !== 2 && $type !== 3) {
+                if (!in_array($type, [1, 2, 3, 4], true)) {
                     throw ApiError::badRequest('types is not valid');
                 }
             }
@@ -309,7 +309,7 @@ final class Api
         $type = $raw['type'] ?? null;
         $depth = $raw['depth'] ?? null;
         $parent = $raw['parent_id'] ?? null;
-        if (($type !== 1 && $type !== 2 && $type !== 3)
+        if (!in_array($type, [1, 2, 3, 4], true)
             || ($depth !== 0 && $depth !== 1)
             || ($parent !== null
                 && (!is_string($parent)
@@ -321,7 +321,7 @@ final class Api
         if ($blob === '') {
             throw ApiError::badRequest('blob is empty');
         }
-        $maxBlob = $type === 3
+        $maxBlob = $type === 3 || $type === 4
             ? $this->config->maxAttachmentBytes()
             : $this->config->maxBlobBytes();
         if (strlen($blob) > $maxBlob) {

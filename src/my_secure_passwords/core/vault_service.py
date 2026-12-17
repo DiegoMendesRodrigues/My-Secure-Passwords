@@ -33,6 +33,7 @@ from my_secure_passwords.models.entities import (
     Category,
     Credential,
     EncryptedRecord,
+    Report,
     format_time,
     parse_time,
 )
@@ -42,6 +43,7 @@ DEFAULT_CATEGORY_ICON = "folder"
 DEFAULT_CREDENTIAL_ICON = "key-round"
 # The web service refuses larger records, so both storages do.
 MAX_BLOB_SIZE = 64 * 1024
+MAX_REPORT_BLOB = 256 * 1024
 
 _CATEGORY_FIELDS = ("name", "icon")
 _CREDENTIAL_FIELDS = (
@@ -217,10 +219,16 @@ class VaultService:
         """
         count = len(self.categories(include_deleted=True))
         for record in self._repository.list_records(
-            types=(RecordType.CREDENTIAL, RecordType.ATTACHMENT)
+            types=(
+                RecordType.CREDENTIAL,
+                RecordType.ATTACHMENT,
+                RecordType.REPORT,
+            )
         ):
             if record.type == RecordType.CREDENTIAL:
                 self._open_credential(record)
+            elif record.type == RecordType.REPORT:
+                self._open_report(record)
             else:
                 self._open_attachment(record)
             count += 1
@@ -621,6 +629,103 @@ class VaultService:
             data,
             stored.version,
             stored.updated_at,
+        )
+
+    # Reports
+
+    def save_report(self, kind: str, data: dict) -> Report:
+        """Store a report in the vault, encrypted like everything else.
+
+        Reports are records of their own: they are never part of a
+        credential. They stay in the vault until the user deletes them.
+
+        Raises:
+            ValidationError: The report has no kind, or is not valid or
+                too large.
+        """
+        key = self._key()
+        if not kind:
+            raise ValidationError("a report needs a kind")
+        report_id = uuid.uuid4()
+        created_at = _now()
+        try:
+            blob = crypto.seal_record(
+                key,
+                self._vault_id,
+                RecordType.REPORT,
+                report_id,
+                None,
+                {
+                    "v": PAYLOAD_VERSION,
+                    "kind": kind,
+                    "created_at": created_at,
+                    "data": data,
+                },
+            )
+        except (UnicodeEncodeError, TypeError):
+            raise ValidationError("the report is not valid") from None
+        if len(blob) > MAX_REPORT_BLOB:
+            raise ValidationError("the report is too large")
+        stored = self._repository.upsert(
+            EncryptedRecord(report_id, RecordType.REPORT, None, 0, blob), 0
+        )
+        return Report(
+            report_id,
+            kind,
+            created_at,
+            dict(data),
+            stored.version,
+            stored.updated_at,
+        )
+
+    def reports(self, kind: str | None = None) -> list[Report]:
+        """Return the saved reports, the newest first."""
+        self._key()
+        found = [
+            self._open_report(record)
+            for record in self._repository.list_records(
+                types=(RecordType.REPORT,)
+            )
+        ]
+        return sorted(
+            (item for item in found if kind is None or item.kind == kind),
+            key=lambda item: item.created_at,
+            reverse=True,
+        )
+
+    def delete_report(self, report: Report) -> None:
+        """Delete a report for good."""
+        self._key()
+        self._repository.delete(report.id, report.version)
+
+    def _open_report(self, record: EncryptedRecord) -> Report:
+        """Decrypt a report."""
+        if record.parent_id is not None or record.type != RecordType.REPORT:
+            raise IntegrityError(f"record {record.id} is not a report")
+        payload = crypto.open_record(
+            self._key(),
+            self._vault_id,
+            record.type,
+            record.id,
+            record.parent_id,
+            record.blob,
+        )
+        kind, created_at = payload.get("kind"), payload.get("created_at")
+        data = payload.get("data")
+        if (
+            payload.get("v") != PAYLOAD_VERSION
+            or not isinstance(kind, str)
+            or not isinstance(created_at, str)
+            or not isinstance(data, dict)
+        ):
+            raise IntegrityError(f"record {record.id} is unreadable")
+        return Report(
+            record.id,
+            kind,
+            created_at,
+            data,
+            record.version,
+            record.updated_at,
         )
 
     def delete_attachment(self, attachment: Attachment) -> None:

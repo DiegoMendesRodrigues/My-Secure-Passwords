@@ -17,6 +17,9 @@ arquivo de cofre cifrado, que só a sua senha mestra abre.
   assinaturas, infraestrutura de TI) com 34 estruturas de credencial, cada
   uma com seus próprios campos (cartões, contas bancárias, passaportes,
   chaves SSH, chaves de API, códigos de recuperação e mais).
+- Verificação de vazamentos (menu Ferramentas): compara as senhas com a lista
+  do Have I Been Pwned enviando só 5 caracteres de um hash, com a sua
+  aprovação, e guarda o relatório no cofre para consulta futura
 - Auditoria de segurança (menu Ferramentas): senhas fracas, repetidas, antigas e
   vencidas, com uma nota geral de 0 a 100; nada é gravado.
 - Auto-Type do usuário e da senha em outra janela (Windows e Linux X11) e
@@ -24,7 +27,7 @@ arquivo de cofre cifrado, que só a sua senha mestra abre.
 - Até 3 anexos de 3 MB por credencial, cifrados como o resto; ver, abrir e
   remover.
 - Data de expiração opcional (credenciais vencidas aparecem em vermelho) e
-  lixeira com restaurar, excluir de vez e esvaziar (*Arquivo > Lixeira*).
+  lixeira com restaurar, excluir de vez e esvaziar (*Arquivo > Lixeira*); toda exclusão pede confirmação.
 - Gerador de senhas (8 a 32 caracteres) e nota de força de 0 a 10.
 - Botões de copiar com confirmação rápida; a área de transferência é limpa
   após 30 segundos e, no Windows, fica fora do histórico.

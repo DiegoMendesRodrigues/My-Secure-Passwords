@@ -673,7 +673,17 @@ class CredentialDialog(QDialog):
     def remove_attachment(self) -> None:
         """Take the selected file out of the credential."""
         row = self.attachment_list.currentIndex().row()
-        if not 0 <= row < len(self._files()):
+        files = self._files()
+        if not 0 <= row < len(files):
+            return
+        answer = QMessageBox.question(
+            self,
+            APP_NAME,
+            self.tr('Remove "{0}" from the credential?').format(
+                files[row][0]
+            ),
+        )
+        if answer != QMessageBox.StandardButton.Yes:
             return
         if row < len(self._stored):
             self._removed.append(self._stored.pop(row))

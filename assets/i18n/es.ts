@@ -131,6 +131,88 @@
     </message>
 </context>
 <context>
+    <name>BreachHistoryDialog</name>
+    <message>
+        <source>Saved leak reports</source>
+        <translation>Informes de filtraciones guardados</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Fecha</translation>
+    </message>
+    <message>
+        <source>Passwords checked</source>
+        <translation>Contraseñas comprobadas</translation>
+    </message>
+    <message>
+        <source>Found in leaks</source>
+        <translation>Encontradas en filtraciones</translation>
+    </message>
+    <message>
+        <source>There are no saved reports yet.</source>
+        <translation>Aún no hay informes guardados.</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Abrir</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Eliminar</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
+        <source>Delete this report for good?</source>
+        <translation>¿Eliminar este informe definitivamente?</translation>
+    </message>
+</context>
+<context>
+    <name>BreachReportDialog</name>
+    <message>
+        <source>Leak check report</source>
+        <translation>Informe de la comprobación de filtraciones</translation>
+    </message>
+    <message>
+        <source>Checked on {0}.</source>
+        <translation>Comprobado el {0}.</translation>
+    </message>
+    <message>
+        <source>Credential</source>
+        <translation>Credencial</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>Usuario</translation>
+    </message>
+    <message>
+        <source>Found in leaks</source>
+        <translation>Encontradas en filtraciones</translation>
+    </message>
+    <message>
+        <source>Change the passwords listed here, and never use them again. The report is saved in the vault; no password is in it.</source>
+        <translation>Cambie las contraseñas listadas aquí y no las vuelva a usar. El informe se guarda en la bóveda; no contiene ninguna contraseña.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
+        <source>{0} of {1} passwords were found in known leaks.</source>
+        <translation>{0} de {1} contraseñas se encontraron en filtraciones conocidas.</translation>
+    </message>
+    <message>
+        <source>None of the {0} passwords was found in known leaks.</source>
+        <translation>Ninguna de las {0} contraseñas se encontró en filtraciones conocidas.</translation>
+    </message>
+    <message>
+        <source>{0} times</source>
+        <translation>{0} veces</translation>
+    </message>
+</context>
+<context>
     <name>CategoryDialog</name>
     <message>
         <source>Edit category</source>
@@ -340,6 +422,10 @@
     <message>
         <source>A decrypted copy of the file goes to a temporary folder and is removed when you lock the vault or close the application. Open it?</source>
         <translation>Una copia descifrada del archivo va a una carpeta temporal y se elimina al bloquear la bóveda o cerrar la aplicación. ¿Abrirlo?</translation>
+    </message>
+    <message>
+        <source>Remove &quot;{0}&quot; from the credential?</source>
+        <translation>¿Quitar &quot;{0}&quot; de la credencial?</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -633,6 +719,14 @@
         <translation>Herramientas</translation>
     </message>
     <message>
+        <source>Leak check…</source>
+        <translation>Comprobar filtraciones…</translation>
+    </message>
+    <message>
+        <source>Saved leak reports…</source>
+        <translation>Informes de filtraciones guardados…</translation>
+    </message>
+    <message>
         <source>Help</source>
         <translation>Ayuda</translation>
     </message>
@@ -655,6 +749,30 @@
     <message>
         <source>Checking the passwords…</source>
         <translation>Comprobando las contraseñas…</translation>
+    </message>
+    <message>
+        <source>The passwords will be compared with the Have I Been Pwned list of leaked passwords (api.pwnedpasswords.com).
+
+Only the first 5 characters of a one-way hash of each password are sent. The passwords themselves, and the rest of the hashes, never leave this computer.
+
+The report is saved in the vault, with names and counts only. Continue?</source>
+        <translation>Las contraseñas se compararán con la lista de contraseñas filtradas de Have I Been Pwned (api.pwnedpasswords.com).
+
+Solo se envían los primeros 5 caracteres de un hash irreversible de cada contraseña. Las contraseñas en sí, y el resto de los hashes, nunca salen de este equipo.
+
+El informe se guarda en la bóveda, solo con nombres y cantidades. ¿Continuar?</translation>
+    </message>
+    <message>
+        <source>Reading the passwords…</source>
+        <translation>Leyendo las contraseñas…</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>The leak service could not be reached. Check the connection and try again.</source>
+        <translation>No se pudo acceder al servicio de filtraciones. Compruebe la conexión e inténtelo de nuevo.</translation>
     </message>
     <message>
         <source>Restore</source>

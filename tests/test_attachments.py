@@ -575,7 +575,7 @@ def test_list_filters_by_parent(php_service: PhpService):
 
 @pytest.mark.parametrize(
     "types",
-    [[], [4], [0], ["3"], "3", [1, 2, 3, 1]],
+    [[], [5], [0], ["3"], "3", [1, 2, 3, 4, 1]],
 )
 def test_list_refuses_invalid_types(php_service: PhpService, types):
     token = _new_vault(php_service)

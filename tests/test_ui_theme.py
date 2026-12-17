@@ -391,3 +391,21 @@ def test_old_palette_preference_does_not_change_the_theme(
     assert theme.colors() == expected_colors
     scheme = qapp.styleHints().colorScheme()
     assert qapp.styleSheet() == theme.style_sheet(scheme)
+
+
+# Selected items of the lists and trees
+
+
+@pytest.mark.parametrize(
+    ("scheme", "text"),
+    [(Qt.ColorScheme.Light, "#000000"), (Qt.ColorScheme.Dark, "#ffffff")],
+)
+def test_selected_item_text_uses_the_selected_text_color(qapp, scheme, text):
+    sheet = _rules(theme.style_sheet(scheme))
+    rule = re.search(
+        r"QTreeWidget::item:selected, QListWidget::item:selected \{([^}]*)\}",
+        sheet,
+    )
+    assert rule, "missing QTreeWidget/QListWidget selected item rule"
+    assert f"color: {text}" in rule.group(1)
+    assert theme.colors(scheme)["selected_text"] == text

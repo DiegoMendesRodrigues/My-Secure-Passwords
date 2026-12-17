@@ -55,6 +55,7 @@ class RecordType(enum.IntEnum):
     CATEGORY = 1
     CREDENTIAL = 2
     ATTACHMENT = 3
+    REPORT = 4
 
 
 @dataclass(frozen=True)

@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMenu,
     QMessageBox,
+    QProgressDialog,
     QSizePolicy,
     QSplitter,
     QStyledItemDelegate,
@@ -45,7 +46,7 @@ from PySide6.QtWidgets import (
 )
 
 from my_secure_passwords.config import APP_NAME
-from my_secure_passwords.core import audit, structures
+from my_secure_passwords.core import audit, breach, structures
 from my_secure_passwords.core.credential_store import (
     CredentialStore,
     KeyringCredentialStore,
@@ -74,6 +75,10 @@ from my_secure_passwords.ui.shortcuts import shortcuts
 from my_secure_passwords.ui.theme import colors, theme
 from my_secure_passwords.ui.views import transfer, web_service
 from my_secure_passwords.ui.views.audit_dialog import AuditDialog
+from my_secure_passwords.ui.views.breach_dialogs import (
+    BreachHistoryDialog,
+    BreachReportDialog,
+)
 from my_secure_passwords.ui.views.category_dialog import CategoryDialog
 from my_secure_passwords.ui.views.credential_dialog import CredentialDialog
 from my_secure_passwords.ui.views.help_dialogs import (
@@ -90,7 +95,7 @@ from my_secure_passwords.utils.urls import web_url
 _ROLE = Qt.ItemDataRole.UserRole
 _CATEGORY_COLUMN = 4
 # Time to switch to the target window before Auto-Type starts typing.
-AUTOTYPE_DELAY_MS = 3000
+AUTOTYPE_DELAY_MS = 6000
 
 
 class _ExpiryDelegate(QStyledItemDelegate):
@@ -339,6 +344,13 @@ class MainWindow(QMainWindow):
         self.audit_action = tools_menu.addAction(
             self.tr("Security audit…"), self.show_audit
         )
+        tools_menu.addSeparator()
+        self.breach_action = tools_menu.addAction(
+            self.tr("Leak check…"), self.run_breach_check
+        )
+        self.breach_reports_action = tools_menu.addAction(
+            self.tr("Saved leak reports…"), self.show_breach_reports
+        )
         help_menu = self.menuBar().addMenu(self.tr("Help"))
         self.manual_action = help_menu.addAction(self.tr("User manual"))
         self.manual_action.setEnabled(False)
@@ -377,6 +389,8 @@ class MainWindow(QMainWindow):
             self.preferences_action: "settings",
             self.trash_action: "trash",
             self.audit_action: "shield-check",
+            self.breach_action: "shield",
+            self.breach_reports_action: "folder-open",
             self.import_action: "file-down",
             self.export_action: "file-up",
             self.backup_action: "hard-drive-download",
@@ -500,6 +514,129 @@ class MainWindow(QMainWindow):
                 if credential.id == chosen:
                     self._edit_credential_dialog(credential)
                     break
+
+    def run_breach_check(self) -> None:
+        """Compare the passwords with the known leaks and save the report.
+
+        The user approves every run: a 5-character fragment of the hash of
+        each password is sent to the leak service. The passwords and the
+        whole hashes never leave the computer.
+        """
+        service = self._session.service
+        if service is None:
+            return
+        answer = QMessageBox.question(
+            self,
+            APP_NAME,
+            self.tr(
+                "The passwords will be compared with the Have I Been Pwned "
+                "list of leaked passwords (api.pwnedpasswords.com).\n\n"
+                "Only the first 5 characters of a one-way hash of each "
+                "password are sent. The passwords themselves, and the rest "
+                "of the hashes, never leave this computer.\n\n"
+                "The report is saved in the vault, with names and counts "
+                "only. Continue?"
+            ),
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        try:
+            with busy(self, self.tr("Reading the passwords…")) as notice:
+                credentials = notice.run(service.all_credentials)
+        except VaultError as error:
+            self._report(error)
+            return
+        progress = QProgressDialog(
+            self.tr("Checking the passwords…"),
+            self.tr("Cancel"),
+            0,
+            len([item for item in credentials if audit.audits(item)]),
+            self,
+        )
+        progress.setWindowTitle(APP_NAME)
+        progress.setWindowModality(Qt.WindowModality.WindowModal)
+        progress.setMinimumDuration(0)
+        progress.setAutoClose(False)
+        progress.setAutoReset(False)
+
+        def step(done: int, total: int) -> None:
+            progress.setMaximum(total)
+            progress.setValue(done)
+            QApplication.processEvents()
+
+        try:
+            report = breach.check(
+                credentials,
+                breach.http_fetch(),
+                step,
+                progress.wasCanceled,
+            )
+        except breach.BreachCancelled:
+            return
+        except breach.BreachError:
+            self.warn(
+                self.tr(
+                    "The leak service could not be reached. Check the "
+                    "connection and try again."
+                )
+            )
+            return
+        finally:
+            progress.close()
+            progress.deleteLater()
+        try:
+            saved = service.save_report(breach.REPORT_KIND, report.to_data())
+        except VaultError as error:
+            self._report(error)
+            return
+        self._show_breach_report(report, saved.created_at, credentials)
+
+    def _show_breach_report(
+        self,
+        report: breach.BreachReport,
+        created_at: str,
+        credentials: list[Credential] | None = None,
+    ) -> None:
+        """Show a leak report and edit the credential picked in it."""
+        dialog = BreachReportDialog(report, created_at, self)
+        dialog.exec()
+        chosen = dialog.chosen
+        dialog.deleteLater()
+        self._edit_chosen(chosen, credentials)
+
+    def _edit_chosen(
+        self,
+        chosen: uuid.UUID | None,
+        credentials: list[Credential] | None = None,
+    ) -> None:
+        """Edit the credential chosen in a report, if it still exists."""
+        service = self._session.service
+        if chosen is None or service is None:
+            return
+        try:
+            pool = credentials or service.all_credentials()
+        except VaultError as error:
+            self._report(error)
+            return
+        for credential in pool:
+            if credential.id == chosen:
+                self._edit_credential_dialog(credential)
+                return
+
+    def show_breach_reports(self) -> None:
+        """List the saved leak reports."""
+        service = self._session.service
+        if service is None:
+            return
+        try:
+            dialog = BreachHistoryDialog(service, self)
+        except VaultError as error:
+            self._report(error)
+            return
+        dialog.exec()
+        chosen = dialog.chosen
+        dialog.deleteLater()
+        self._edit_chosen(chosen)
 
     def show_preferences(self) -> None:
         """Open the preferences and apply what the user changes."""

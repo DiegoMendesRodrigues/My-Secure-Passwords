@@ -206,11 +206,31 @@ def test_menu_bar_is_file_then_tools_then_help(make_window):
     assert bar[2].menu() is window.help_menu
 
 
-def test_tools_menu_has_only_the_security_audit_item(make_window):
+def test_tools_menu_has_the_audit_and_the_leak_check_items(make_window):
     window = make_window()
 
-    assert _menu_texts(window.tools_menu) == ["Security audit…"]
-    assert window.tools_menu.actions() == [window.audit_action]
+    assert _menu_texts(window.tools_menu) == [
+        "Security audit…",
+        "-",
+        "Leak check…",
+        "Saved leak reports…",
+    ]
+    assert window.tools_menu.actions() == [
+        window.audit_action,
+        window.tools_menu.actions()[1],
+        window.breach_action,
+        window.breach_reports_action,
+    ]
+
+
+def test_tools_menu_has_a_separator_after_the_security_audit(make_window):
+    window = make_window()
+    actions = window.tools_menu.actions()
+
+    assert actions[0] is window.audit_action
+    assert actions[1].isSeparator()
+    assert not actions[2].isSeparator()
+    assert actions[2] is window.breach_action
 
 
 def test_file_menu_does_not_have_the_security_audit_item(make_window):

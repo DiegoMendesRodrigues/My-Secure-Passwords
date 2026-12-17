@@ -518,9 +518,9 @@ def test_confirmed_autotype_minimizes_then_types_after_the_delay(
 
     window.autotype()
 
-    assert "after 3 seconds" in messages["question"][0]
+    assert "after 6 seconds" in messages["question"][0]
     assert len(minimized.calls) == 1
-    assert [milliseconds for milliseconds, _ in timers] == [3000]
+    assert [milliseconds for milliseconds, _ in timers] == [6000]
     assert typed == []
 
     timers[0][1]()
