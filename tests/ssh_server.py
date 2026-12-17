@@ -153,12 +153,19 @@ def start(
     listener.listen(5)
     log: dict = {"typed": b"", "server": None, "auth": []}
 
+    # A timeout lets the loop notice a closed listener and let go of the
+    # port (on Linux a blocked accept keeps the port bound after close).
+    listener.settimeout(0.1)
+
     def accept_loop() -> None:
         while True:
             try:
                 client, _address = listener.accept()
+            except TimeoutError:
+                continue
             except OSError:
                 return
+            client.settimeout(None)
             threading.Thread(
                 target=_handle,
                 args=(client, host_key, password, pubkey, log),
