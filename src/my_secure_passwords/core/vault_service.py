@@ -136,6 +136,11 @@ class VaultService:
         return service
 
     @property
+    def repository(self) -> VaultRepository:
+        """The storage of the vault."""
+        return self._repository
+
+    @property
     def is_locked(self) -> bool:
         """Tell whether the data key was dropped."""
         return self._dek is None

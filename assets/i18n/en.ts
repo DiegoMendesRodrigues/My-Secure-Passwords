@@ -52,6 +52,45 @@
     </message>
 </context>
 <context>
+    <name>ConnectDialog</name>
+    <message>
+        <source>Web service</source>
+        <translation>Web service</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;What is the web service?&lt;/b&gt;&lt;br&gt;It keeps your vault on a server instead of a file on this computer, so you can open it from several computers. The server only stores encrypted data: it never receives your master password.&lt;br&gt;&lt;br&gt;&lt;b&gt;How to use it&lt;/b&gt;&lt;br&gt;1. Type the &lt;b&gt;service address&lt;/b&gt; (https://), given by whoever runs the service.&lt;br&gt;2. &lt;b&gt;Vault that already exists&lt;/b&gt;: type its access token. It is saved in the credential vault of this computer, so you only type it once; the program remembers the service and opens it next time.&lt;br&gt;3. &lt;b&gt;New vault&lt;/b&gt;: check the box and type the invite code from the administrator. The program creates the access token, saves it and shows it once, so keep a copy.&lt;br&gt;4. Click Continue, then type your master password on the unlock screen. For a new vault, choose it there; it cannot be recovered.</source>
+        <translation>&lt;b&gt;What is the web service?&lt;/b&gt;&lt;br&gt;It keeps your vault on a server instead of a file on this computer, so you can open it from several computers. The server only stores encrypted data: it never receives your master password.&lt;br&gt;&lt;br&gt;&lt;b&gt;How to use it&lt;/b&gt;&lt;br&gt;1. Type the &lt;b&gt;service address&lt;/b&gt; (https://), given by whoever runs the service.&lt;br&gt;2. &lt;b&gt;Vault that already exists&lt;/b&gt;: type its access token. It is saved in the credential vault of this computer, so you only type it once; the program remembers the service and opens it next time.&lt;br&gt;3. &lt;b&gt;New vault&lt;/b&gt;: check the box and type the invite code from the administrator. The program creates the access token, saves it and shows it once, so keep a copy.&lt;br&gt;4. Click Continue, then type your master password on the unlock screen. For a new vault, choose it there; it cannot be recovered.</translation>
+    </message>
+    <message>
+        <source>Create a new vault on the service</source>
+        <translation>Create a new vault on the service</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continue</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Service address</source>
+        <translation>Service address</translation>
+    </message>
+    <message>
+        <source>Access token</source>
+        <translation>Access token</translation>
+    </message>
+    <message>
+        <source>Invite code</source>
+        <translation>Invite code</translation>
+    </message>
+    <message>
+        <source>The address must start with https://</source>
+        <translation>The address must start with https://</translation>
+    </message>
+</context>
+<context>
     <name>CredentialDialog</name>
     <message>
         <source>Edit credential</source>
@@ -139,6 +178,22 @@
     <message>
         <source>A field is empty, invalid or too long.</source>
         <translation>A field is empty, invalid or too long.</translation>
+    </message>
+    <message>
+        <source>The web service refused the access token or the invite code.</source>
+        <translation>The web service refused the access token or the invite code.</translation>
+    </message>
+    <message>
+        <source>Too many attempts. Wait a while and try again.</source>
+        <translation>Too many attempts. Wait a while and try again.</translation>
+    </message>
+    <message>
+        <source>The web service cannot be reached or answered wrongly.</source>
+        <translation>The web service cannot be reached or answered wrongly.</translation>
+    </message>
+    <message>
+        <source>The credential store of the system is not available, so the access token cannot be kept safely.</source>
+        <translation>The credential store of the system is not available, so the access token cannot be kept safely.</translation>
     </message>
     <message>
         <source>The file is not a supported backup.</source>
@@ -329,6 +384,14 @@
         <translation>Back up the vault…</translation>
     </message>
     <message>
+        <source>Move the vault to a local file…</source>
+        <translation>Move the vault to a local file…</translation>
+    </message>
+    <message>
+        <source>Move the vault to the web service…</source>
+        <translation>Move the vault to the web service…</translation>
+    </message>
+    <message>
         <source>Edit</source>
         <translation>Edit</translation>
     </message>
@@ -363,6 +426,25 @@
     <message>
         <source>Delete "{0}"? This cannot be undone.</source>
         <translation>Delete "{0}"? This cannot be undone.</translation>
+    </message>
+</context>
+<context>
+    <name>TokenDialog</name>
+    <message>
+        <source>Access token</source>
+        <translation>Access token</translation>
+    </message>
+    <message>
+        <source>This is the access token of your vault on the web service. It is saved in the credential vault of this computer. Keep a copy: you need it, with your master password, to open the vault on another computer. It is shown only now.</source>
+        <translation>This is the access token of your vault on the web service. It is saved in the credential vault of this computer. Keep a copy: you need it, with your master password, to open the vault on another computer. It is shown only now.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <source>I saved it</source>
+        <translation>I saved it</translation>
     </message>
 </context>
 <context>
@@ -523,10 +605,6 @@ To restore it you will need the master password you have now.</translation>
         <translation>Restore a backup…</translation>
     </message>
     <message>
-        <source>Use the web service (coming soon)</source>
-        <translation>Use the web service (coming soon)</translation>
-    </message>
-    <message>
         <source>Choose where the passwords are</source>
         <translation>Choose where the passwords are</translation>
     </message>
@@ -539,6 +617,10 @@ To restore it you will need the master password you have now.</translation>
         <translation>Repeat password</translation>
     </message>
     <message>
+        <source>Use the web service…</source>
+        <translation>Use the web service…</translation>
+    </message>
+    <message>
         <source>Create vault</source>
         <translation>Create vault</translation>
     </message>
@@ -547,12 +629,39 @@ To restore it you will need the master password you have now.</translation>
         <translation>Unlock</translation>
     </message>
     <message>
+        <source>The web service now asks for a costlier key derivation (more memory, time or threads) than the last time this vault was opened. The administrator may have changed it, or someone may be tampering with the service. Continue?</source>
+        <translation>The web service now asks for a costlier key derivation (more memory, time or threads) than the last time this vault was opened. The administrator may have changed it, or someone may be tampering with the service. Continue?</translation>
+    </message>
+    <message>
         <source>Open vault</source>
         <translation>Open vault</translation>
     </message>
     <message>
         <source>New vault</source>
         <translation>New vault</translation>
+    </message>
+</context>
+<context>
+    <name>WebService</name>
+    <message>
+        <source>The vault will be copied to the web service, which will keep it from now on. The local file is renamed, not deleted. Continue?</source>
+        <translation>The vault will be copied to the web service, which will keep it from now on. The local file is renamed, not deleted. Continue?</translation>
+    </message>
+    <message>
+        <source>{0} records were copied and checked. The vault is now on the web service; unlock it again with the same master password.</source>
+        <translation>{0} records were copied and checked. The vault is now on the web service; unlock it again with the same master password.</translation>
+    </message>
+    <message>
+        <source>Move the vault to a local file</source>
+        <translation>Move the vault to a local file</translation>
+    </message>
+    <message>
+        <source>Choose a file name that does not exist yet. An existing vault is never overwritten.</source>
+        <translation>Choose a file name that does not exist yet. An existing vault is never overwritten.</translation>
+    </message>
+    <message>
+        <source>{0} records were copied and checked to {1}. The copy on the web service was not deleted. Unlock the vault again with the same master password.</source>
+        <translation>{0} records were copied and checked to {1}. The copy on the web service was not deleted. Unlock the vault again with the same master password.</translation>
     </message>
 </context>
 </TS>

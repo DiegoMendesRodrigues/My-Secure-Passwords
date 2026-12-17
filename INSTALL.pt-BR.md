@@ -40,3 +40,8 @@ manualmente no Linux.
 | Gerar de novo o ícone do app | `python scripts/make_app_icon.py` |
 
 Faça o commit de `ui/resources_rc.py` depois de recompilar os recursos.
+
+Os testes do serviço web (`src/my_secure_passwords_server`) executam o código
+PHP com SQLite; precisam do PHP 8.3 ou superior com a extensão `pdo_sqlite` no
+`PATH` e são pulados sem ele. Para instalar o próprio serviço, veja
+[docs/INSTALL-SERVER.pt-BR.md](docs/INSTALL-SERVER.pt-BR.md).

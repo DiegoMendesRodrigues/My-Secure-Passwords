@@ -28,6 +28,13 @@ jobs:
           python-version: ${{ matrix.python }}
           cache: pip
 
+      - name: Set up PHP (to test the web service)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_sqlite, sqlite3, mbstring
+          tools: none
+
       - name: Install Qt system libraries (Ubuntu)
         if: runner.os == 'Linux'
         run: |

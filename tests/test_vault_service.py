@@ -1,11 +1,14 @@
 """Tests for the business rules of ``VaultService``.
 
-The service runs on the SQLite repository from ``conftest.py``. Raw SQL
-is used only to simulate changes made outside the application.
+Most tests run on every storage from the ``repository`` fixture. Tests that
+change the stored data without the application use the local SQLite file,
+and the remote tests change it through the protocol, as a malicious server
+would. Raw SQL is used only on the local file and on the service database.
 """
 
 import dataclasses
 import sqlite3
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -24,6 +27,11 @@ from my_secure_passwords.core.errors import (
 from my_secure_passwords.core.repository import VaultRepository
 from my_secure_passwords.core.vault_format import KdfParams
 from my_secure_passwords.core.vault_service import MAX_BLOB_SIZE, VaultService
+from my_secure_passwords.models.remote_repository import (
+    RemoteRepository,
+    new_token,
+)
+from my_secure_passwords.models.sqlite_repository import SqliteRepository
 
 PASSWORD = "correct horse battery staple"
 NEW_PASSWORD = "another horse battery staple"
@@ -43,6 +51,36 @@ def tamper(path: Path, statement: str, *params: object) -> None:
 def vault(repository: VaultRepository, kdf: KdfParams) -> VaultService:
     """Return a new unlocked vault."""
     return VaultService.create(repository, PASSWORD, kdf)
+
+
+@pytest.fixture
+def sqlite_repository(vault_path: Path) -> Iterator[SqliteRepository]:
+    """Yield an empty local vault file, for the tests that edit it raw."""
+    storage = SqliteRepository.create(vault_path)
+    yield storage
+    storage.close()
+
+
+@pytest.fixture
+def sqlite_vault(sqlite_repository: SqliteRepository, kdf: KdfParams):
+    """Return a new unlocked vault on the local file."""
+    return VaultService.create(sqlite_repository, PASSWORD, kdf)
+
+
+@pytest.fixture
+def remote_repository(php_service) -> Iterator[RemoteRepository]:
+    """Yield an empty vault on the web service, with its own token."""
+    storage = RemoteRepository.create(
+        php_service.url, php_service.invite(), new_token()
+    )
+    yield storage
+    storage.close()
+
+
+@pytest.fixture
+def remote_vault(remote_repository: RemoteRepository, kdf: KdfParams):
+    """Return a new unlocked vault on the web service."""
+    return VaultService.create(remote_repository, PASSWORD, kdf)
 
 
 # Create and unlock
@@ -517,15 +555,17 @@ def test_record_just_under_64_kib_is_accepted(vault: VaultService):
     assert len(stored.password) == MAX_BLOB_SIZE - 1000
 
 
-# Tampering with the database
+# Tampering with the database (local file, edited raw)
 
 
 def test_tampered_blob_is_detected(
-    vault: VaultService, repository: VaultRepository, vault_path: Path
+    sqlite_vault: VaultService,
+    sqlite_repository: SqliteRepository,
+    vault_path: Path,
 ):
-    category = vault.add_category("Bank", "bank")
-    credential = vault.add_credential(category.id, "Main", "key")
-    blob = bytearray(repository.get(credential.id).blob)
+    category = sqlite_vault.add_category("Bank", "bank")
+    credential = sqlite_vault.add_credential(category.id, "Main", "key")
+    blob = bytearray(sqlite_repository.get(credential.id).blob)
     blob[-1] ^= 0x01
 
     tamper(
@@ -536,17 +576,23 @@ def test_tampered_blob_is_detected(
     )
 
     with pytest.raises(IntegrityError):
-        vault.credentials(category.id)
+        sqlite_vault.credentials(category.id)
 
 
 def test_swapped_blobs_are_detected(
-    vault: VaultService, repository: VaultRepository, vault_path: Path
+    sqlite_vault: VaultService,
+    sqlite_repository: SqliteRepository,
+    vault_path: Path,
 ):
-    category = vault.add_category("Bank", "bank")
-    first = vault.add_credential(category.id, "First", "key", password="a")
-    second = vault.add_credential(category.id, "Second", "key", password="b")
-    first_blob = repository.get(first.id).blob
-    second_blob = repository.get(second.id).blob
+    category = sqlite_vault.add_category("Bank", "bank")
+    first = sqlite_vault.add_credential(
+        category.id, "First", "key", password="a"
+    )
+    second = sqlite_vault.add_credential(
+        category.id, "Second", "key", password="b"
+    )
+    first_blob = sqlite_repository.get(first.id).blob
+    second_blob = sqlite_repository.get(second.id).blob
 
     tamper(
         vault_path,
@@ -562,13 +608,15 @@ def test_swapped_blobs_are_detected(
     )
 
     with pytest.raises(IntegrityError):
-        vault.credentials(category.id)
+        sqlite_vault.credentials(category.id)
 
 
-def test_tampered_parent_is_detected(vault: VaultService, vault_path: Path):
-    bank = vault.add_category("Bank", "bank")
-    shop = vault.add_category("Shop", "bag")
-    credential = vault.add_credential(bank.id, "Main", "key")
+def test_tampered_parent_is_detected(
+    sqlite_vault: VaultService, vault_path: Path
+):
+    bank = sqlite_vault.add_category("Bank", "bank")
+    shop = sqlite_vault.add_category("Shop", "bag")
+    credential = sqlite_vault.add_credential(bank.id, "Main", "key")
 
     tamper(
         vault_path,
@@ -578,12 +626,14 @@ def test_tampered_parent_is_detected(vault: VaultService, vault_path: Path):
     )
 
     with pytest.raises(IntegrityError):
-        vault.credentials(shop.id)
-    assert vault.credentials(bank.id) == []
+        sqlite_vault.credentials(shop.id)
+    assert sqlite_vault.credentials(bank.id) == []
 
 
-def test_tampered_depth_is_detected(vault: VaultService, vault_path: Path):
-    bank = vault.add_category("Bank", "bank")
+def test_tampered_depth_is_detected(
+    sqlite_vault: VaultService, vault_path: Path
+):
+    bank = sqlite_vault.add_category("Bank", "bank")
 
     tamper(
         vault_path,
@@ -592,15 +642,98 @@ def test_tampered_depth_is_detected(vault: VaultService, vault_path: Path):
     )
 
     with pytest.raises(IntegrityError):
-        vault.categories()
+        sqlite_vault.categories()
+
+
+# Tampering through the protocol (a malicious or faulty web service)
+
+
+def test_remote_tampered_blob_is_detected(
+    remote_vault: VaultService, remote_repository: RemoteRepository
+):
+    category = remote_vault.add_category("Bank", "bank")
+    credential = remote_vault.add_credential(category.id, "Main", "key")
+    stored = remote_repository.get(credential.id)
+    blob = bytearray(stored.blob)
+    blob[-1] ^= 0x01
+
+    remote_repository.upsert(
+        dataclasses.replace(stored, blob=bytes(blob)), stored.version
+    )
+
+    with pytest.raises(IntegrityError):
+        remote_vault.credentials(category.id)
+
+
+def test_remote_swapped_blobs_are_detected(
+    remote_vault: VaultService, remote_repository: RemoteRepository
+):
+    category = remote_vault.add_category("Bank", "bank")
+    first = remote_vault.add_credential(
+        category.id, "First", "key", password="a"
+    )
+    second = remote_vault.add_credential(
+        category.id, "Second", "key", password="b"
+    )
+    first_stored = remote_repository.get(first.id)
+    second_stored = remote_repository.get(second.id)
+
+    remote_repository.upsert(
+        dataclasses.replace(first_stored, blob=second_stored.blob),
+        first_stored.version,
+    )
+    remote_repository.upsert(
+        dataclasses.replace(second_stored, blob=first_stored.blob),
+        second_stored.version,
+    )
+
+    with pytest.raises(IntegrityError):
+        remote_vault.credentials(category.id)
+
+
+def test_remote_tampered_parent_is_detected(
+    remote_vault: VaultService, remote_repository: RemoteRepository
+):
+    bank = remote_vault.add_category("Bank", "bank")
+    shop = remote_vault.add_category("Shop", "bag")
+    credential = remote_vault.add_credential(bank.id, "Main", "key")
+    stored = remote_repository.get(credential.id)
+
+    # The service accepts a credential moved to another category, but the
+    # blob was sealed for the old parent, so it fails to open there.
+    remote_repository.upsert(
+        dataclasses.replace(stored, parent_id=shop.id), stored.version
+    )
+
+    with pytest.raises(IntegrityError):
+        remote_vault.credentials(shop.id)
+    assert remote_vault.credentials(bank.id) == []
+
+
+def test_remote_wrong_depth_is_refused_by_the_service(
+    remote_vault: VaultService, remote_repository: RemoteRepository
+):
+    bank = remote_vault.add_category("Bank", "bank")
+    stored = remote_repository.get(bank.id)
+
+    with pytest.raises(HierarchyError):
+        remote_repository.upsert(
+            dataclasses.replace(stored, depth=1), stored.version
+        )
+    assert remote_repository.get(bank.id) == stored
+    assert [category.name for category in remote_vault.categories()] == [
+        "Bank"
+    ]
 
 
 # Data at rest
 
 
-def test_file_holds_no_plain_text(vault: VaultService, vault_path: Path):
-    category = vault.add_category("Banco Secreto Zeta", "bank")
-    vault.add_credential(
+def test_file_holds_no_plain_text(
+    sqlite_vault: VaultService, vault_path: Path
+):
+    category = sqlite_vault.add_category("Banco Secreto Zeta", "bank")
+    sqlite_vault.add_credential(
         category.id,
         "Conta Principal Ômega",
         "key",
@@ -622,6 +755,49 @@ def test_file_holds_no_plain_text(vault: VaultService, vault_path: Path):
         "Senha#Unica-987",
     ]:
         assert text.encode("utf-8") not in data
+
+
+def test_service_database_holds_no_plain_text(
+    remote_vault: VaultService, php_service
+):
+    category = remote_vault.add_category("Remoto Secreto Kappa", "bank")
+    remote_vault.add_credential(
+        category.id,
+        "Conta Remota Lambda",
+        "key",
+        description="descricao-remota-qwe",
+        url="https://site-remoto.example/login",
+        username="usuario-remoto-rty",
+        password="Senha#Remota-654",
+    )
+
+    connection = sqlite3.connect(php_service.db_path)
+    try:
+        blobs = [
+            bytes(row[0])
+            for row in connection.execute("SELECT blob_data FROM records")
+        ]
+        stored_hashes = [
+            row[0]
+            for row in connection.execute("SELECT token_hash FROM vaults")
+        ]
+    finally:
+        connection.close()
+    data = php_service.db_path.read_bytes()
+
+    assert blobs
+    for text in [
+        "Remoto Secreto Kappa",
+        "Conta Remota Lambda",
+        "descricao-remota-qwe",
+        "https://site-remoto.example/login",
+        "usuario-remoto-rty",
+        "Senha#Remota-654",
+    ]:
+        assert text.encode("utf-8") not in data
+        assert all(text.encode("utf-8") not in blob for blob in blobs)
+    assert stored_hashes
+    assert all(len(value) == 64 for value in stored_hashes)
 
 
 def test_repr_hides_secrets(vault: VaultService):

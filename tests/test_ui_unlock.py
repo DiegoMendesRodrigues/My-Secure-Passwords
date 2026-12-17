@@ -3,17 +3,26 @@
 from pathlib import Path
 
 import pytest
+from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QFileDialog, QFrame, QToolButton
 
 from my_secure_passwords.config import APP_NAME, MIN_MASTER_PASSWORD_LENGTH
+from my_secure_passwords.core.credential_store import MemoryCredentialStore
 from my_secure_passwords.core.errors import (
     AlreadyExistsError,
+    AuthError,
+    NotFoundError,
+    RemoteError,
+    SecretStoreError,
     UnlockError,
     ValidationError,
+    VaultError,
 )
 from my_secure_passwords.core.vault_format import KdfParams
 from my_secure_passwords.core.vault_service import VaultService
 from my_secure_passwords.models.sqlite_repository import SqliteRepository
+from my_secure_passwords.ui.views import unlock_dialog as unlock_view
+from my_secure_passwords.ui.views import web_service
 from my_secure_passwords.ui.views.unlock_dialog import (
     VAULT_FILTER,
     UnlockDialog,
@@ -140,7 +149,7 @@ def test_source_button_is_an_icon_only_menu_button(qtbot, vault_file, kdf):
     assert button.popupMode() == QToolButton.ToolButtonPopupMode.InstantPopup
 
 
-def test_files_menu_lists_open_new_and_the_disabled_service(
+def test_files_menu_lists_open_new_restore_and_the_service(
     qtbot, vault_file, kdf
 ):
     dialog = UnlockDialog(vault_file, kdf)
@@ -156,7 +165,7 @@ def test_files_menu_lists_open_new_and_the_disabled_service(
         "New vault…",
         "Restore a backup…",
         "",
-        "Use the web service (coming soon)",
+        "Use the web service…",
     ]
 
 
@@ -172,10 +181,25 @@ def test_files_menu_actions_have_icons(qtbot, vault_file, kdf):
         assert not action.icon().isNull()
 
 
-def test_web_service_action_is_disabled(qtbot, vault_file, kdf):
-    dialog = UnlockDialog(vault_file, kdf)
+def test_web_service_action_is_enabled_and_opens_the_connection(
+    qtbot, vault_file, kdf, monkeypatch
+):
+    calls = []
+
+    def connect(parent, store, url=""):
+        calls.append((parent, store, url))
+        return None
+
+    monkeypatch.setattr(web_service, "connect_to_service", connect)
+    store = MemoryCredentialStore()
+    dialog = UnlockDialog(vault_file, kdf, secrets=store)
     qtbot.addWidget(dialog)
-    assert not dialog.service_action.isEnabled()
+    assert dialog.service_action.isEnabled()
+
+    dialog.service_action.trigger()
+
+    assert calls == [(dialog, store, "")]
+    assert dialog.remote_url is None
 
 
 def test_error_row_is_hidden_without_an_error(qtbot, vault_file, kdf):
@@ -620,3 +644,206 @@ def test_switching_file_clears_the_typed_passwords(qtbot, kdf, tmp_path):
     assert dialog.password.text() == ""
     assert dialog.repeat.text() == ""
     assert not dialog.submit.isEnabled()
+
+
+# Remembering the web service
+
+REMOTE = "https://vault.example"
+TOKEN = "saved-access-token"
+
+
+class _Stub:
+    """Stand-in for the connection the unlock screen uses to probe a vault.
+
+    ``error`` is raised by the header request when it is set; ``tokens``
+    keeps the token of each connection and ``closed`` counts the closes.
+    """
+
+    def __init__(self) -> None:
+        self.error: Exception | None = None
+        self.tokens: list[str] = []
+        self.closed = 0
+
+
+class _BrokenStore:
+    """A credential store that cannot be read."""
+
+    def get(self, account: str) -> str | None:
+        raise SecretStoreError("the credential store failed")
+
+
+@pytest.fixture
+def stub(monkeypatch, header) -> _Stub:
+    """Replace the web service connection, so nothing goes to the network."""
+    answers = _Stub()
+
+    class StubRepository:
+        def __init__(self, url, token, client=None):
+            answers.tokens.append(token)
+
+        def get_header(self):
+            if answers.error is not None:
+                raise answers.error
+            return header, 1
+
+        def close(self):
+            answers.closed += 1
+
+    monkeypatch.setattr(unlock_view, "RemoteRepository", StubRepository)
+    return answers
+
+
+@pytest.fixture
+def settings(tmp_path: Path) -> QSettings:
+    """Return settings stored in a temporary file, never the registry."""
+    return QSettings(
+        str(tmp_path / "settings.ini"), QSettings.Format.IniFormat
+    )
+
+
+@pytest.fixture
+def saved() -> MemoryCredentialStore:
+    """Return a credential store that holds the token of ``REMOTE``."""
+    store = MemoryCredentialStore()
+    store.set(REMOTE, TOKEN)
+    return store
+
+
+def _remembered(qtbot, vault_file, kdf, settings, secrets) -> UnlockDialog:
+    """Return the unlock screen opened on the remembered service."""
+    dialog = UnlockDialog(
+        vault_file,
+        kdf,
+        remote_url=REMOTE,
+        settings=settings,
+        secrets=secrets,
+    )
+    qtbot.addWidget(dialog)
+    return dialog
+
+
+@pytest.mark.parametrize("empty", [True, False], ids=["empty", "with-data"])
+def test_chosen_service_is_remembered_before_unlocking(
+    qtbot, vault_file, kdf, settings, monkeypatch, empty
+):
+    monkeypatch.setattr(
+        web_service,
+        "connect_to_service",
+        lambda *args, **kwargs: (REMOTE, empty),
+    )
+    dialog = UnlockDialog(
+        vault_file,
+        kdf,
+        settings=settings,
+        secrets=MemoryCredentialStore(),
+    )
+    qtbot.addWidget(dialog)
+    with qtbot.assertNotEmitted(dialog.unlocked):
+        dialog.service_action.trigger()
+
+    assert settings.value("vault/mode") == "remote"
+    assert settings.value("vault/remote_url") == REMOTE
+    assert dialog.remote_url == REMOTE
+    assert dialog.creating is empty
+
+
+def test_cancelled_service_choice_writes_no_settings(
+    qtbot, vault_file, kdf, settings, monkeypatch
+):
+    monkeypatch.setattr(
+        web_service, "connect_to_service", lambda *args, **kwargs: None
+    )
+    dialog = UnlockDialog(
+        vault_file,
+        kdf,
+        settings=settings,
+        secrets=MemoryCredentialStore(),
+    )
+    qtbot.addWidget(dialog)
+
+    dialog.service_action.trigger()
+
+    assert dialog.remote_url is None
+    assert not settings.contains("vault/mode")
+    assert not settings.contains("vault/remote_url")
+
+
+def test_service_without_a_vault_header_opens_for_creating(
+    qtbot, vault_file, kdf, settings, saved, stub
+):
+    stub.error = NotFoundError("no vault yet")
+
+    dialog = _remembered(qtbot, vault_file, kdf, settings, saved)
+
+    assert dialog.creating
+    assert dialog.submit.text() == "Create vault"
+    assert not dialog.repeat.isHidden()
+    assert not dialog.strength.isHidden()
+    assert not dialog.warning.isHidden()
+    assert stub.closed == 1
+
+
+def test_service_with_a_vault_opens_for_unlocking(
+    qtbot, vault_file, kdf, settings, saved, stub
+):
+    dialog = _remembered(qtbot, vault_file, kdf, settings, saved)
+
+    assert not dialog.creating
+    assert dialog.submit.text() == "Unlock"
+    assert dialog.repeat.isHidden()
+    assert stub.closed == 1
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        RemoteError("the web service cannot be reached"),
+        AuthError("the web service refused the access token"),
+        VaultError("unexpected answer"),
+        RuntimeError("unexpected failure"),
+    ],
+    ids=["offline", "refused", "vault-error", "unexpected"],
+)
+def test_unreachable_service_opens_for_unlocking_without_raising(
+    qtbot, vault_file, kdf, settings, saved, stub, error
+):
+    stub.error = error
+
+    dialog = _remembered(qtbot, vault_file, kdf, settings, saved)
+
+    assert not dialog.creating
+    assert dialog.submit.text() == "Unlock"
+    assert dialog.repeat.isHidden()
+    assert dialog.error.isHidden()
+    assert stub.closed == 1
+
+
+def test_probe_sends_the_saved_token(
+    qtbot, vault_file, kdf, settings, saved, stub
+):
+    _remembered(qtbot, vault_file, kdf, settings, saved)
+
+    assert stub.tokens == [TOKEN]
+
+
+def test_probe_without_saved_token_sends_an_empty_token(
+    qtbot, vault_file, kdf, settings, stub
+):
+    stub.error = AuthError("the web service refused the access token")
+
+    dialog = _remembered(
+        qtbot, vault_file, kdf, settings, MemoryCredentialStore()
+    )
+
+    assert stub.tokens == [""]
+    assert dialog.submit.text() == "Unlock"
+
+
+def test_unreadable_credential_store_opens_for_unlocking(
+    qtbot, vault_file, kdf, settings, stub
+):
+    dialog = _remembered(qtbot, vault_file, kdf, settings, _BrokenStore())
+
+    assert stub.tokens == []
+    assert stub.closed == 0
+    assert dialog.submit.text() == "Unlock"

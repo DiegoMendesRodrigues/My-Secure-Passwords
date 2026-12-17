@@ -29,6 +29,11 @@ from my_secure_passwords.ui.views.import_dialog import ImportMappingDialog
 BACKUP_FILTER = f"{APP_NAME} (*{FILE_EXTENSION})"
 
 
+def default_folder() -> Path:
+    """Return where the file dialogs start."""
+    return default_vault_path().parent
+
+
 def _folder() -> str:
     """Return where the file dialogs start."""
     return str(default_vault_path().parent)
@@ -135,14 +140,16 @@ def import_credentials(
         parent,
         QCoreApplication.translate("Transfer", "Import credentials"),
         _folder(),
-        "CSV, Excel (*.csv *.xlsx)",
+        "CSV, Excel, XML, KeePass, 1Password, LastPass, nPassword, "
+        "CodeWallet, PassKeeper (*.csv *.tsv *.txt *.xlsx *.xml *.npw "
+        "*.html *.htm *.1pux)",
     )
     if not name:
         return None
     path = Path(name)
     try:
         with _Waiting():
-            rows = credential_table.read_file(path)
+            rows, marked = credential_table.read_file_marked(path)
         if not rows or len(rows) < 2:
             raise ImportFormatError("the file has no rows")
     except (VaultError, OSError) as error:
@@ -159,7 +166,7 @@ def import_credentials(
                 service,
                 rows,
                 QCoreApplication.translate("Transfer", "Imported"),
-                marked=credential_table.is_marked(path),
+                marked=marked,
                 mapping=dialog.mapping(),
                 fallback_id=dialog.fallback_id(),
             )

@@ -18,10 +18,22 @@ pycparser              3.12     BSD-3-Clause
 zxcvbn (Python)        4.5.0    MIT
 openpyxl               3.1.5    MIT
 et_xmlfile             2.0.0    MIT
+httpx                  0.29.0   BSD-3-Clause
+httpcore               1.0.9    BSD-3-Clause
+h11                    0.16.0   MIT
+anyio                  4.16.0   MIT
+certifi                2026.11.20  MPL-2.0
+idna                   3.22     BSD-3-Clause
+keyring                25.7.0   MIT
+jaraco.classes         3.4.0    MIT
+jaraco.functools       4.6.0    MIT
+jaraco.context         6.1.2    MIT
+more-itertools         11.2.1   MIT
+pywin32-ctypes         0.2.3    BSD-3-Clause (Windows only)
 Lucide icons           1.93.0   ISC, parts MIT (from Feather)
 
 The full Lucide and Feather notices are in assets/icons/LICENSE.
 
-Listed in the project dependencies for later features, and not used yet:
-keyring and httpx. Their notices will be added with the features.
+The web service (src/my_secure_passwords_server) is plain PHP and uses no
+third-party library.
 The installers, once they exist, must include the license texts above.

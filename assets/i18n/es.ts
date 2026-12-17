@@ -52,6 +52,45 @@
     </message>
 </context>
 <context>
+    <name>ConnectDialog</name>
+    <message>
+        <source>Web service</source>
+        <translation>Servicio web</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;What is the web service?&lt;/b&gt;&lt;br&gt;It keeps your vault on a server instead of a file on this computer, so you can open it from several computers. The server only stores encrypted data: it never receives your master password.&lt;br&gt;&lt;br&gt;&lt;b&gt;How to use it&lt;/b&gt;&lt;br&gt;1. Type the &lt;b&gt;service address&lt;/b&gt; (https://), given by whoever runs the service.&lt;br&gt;2. &lt;b&gt;Vault that already exists&lt;/b&gt;: type its access token. It is saved in the credential vault of this computer, so you only type it once; the program remembers the service and opens it next time.&lt;br&gt;3. &lt;b&gt;New vault&lt;/b&gt;: check the box and type the invite code from the administrator. The program creates the access token, saves it and shows it once, so keep a copy.&lt;br&gt;4. Click Continue, then type your master password on the unlock screen. For a new vault, choose it there; it cannot be recovered.</source>
+        <translation>&lt;b&gt;¿Qué es el servicio web?&lt;/b&gt;&lt;br&gt;Guarda su bóveda en un servidor, en lugar de un archivo en este equipo, para que pueda abrirla desde varios equipos. El servidor solo almacena datos cifrados: nunca recibe su contraseña maestra.&lt;br&gt;&lt;br&gt;&lt;b&gt;Cómo usarlo&lt;/b&gt;&lt;br&gt;1. Escriba la &lt;b&gt;dirección del servicio&lt;/b&gt; (https://), que le da quien lo administra.&lt;br&gt;2. &lt;b&gt;Bóveda que ya existe&lt;/b&gt;: escriba su token de acceso. Se guarda en el almacén de credenciales de este equipo, así que lo escribe una sola vez; el programa recuerda el servicio y lo abre la próxima vez.&lt;br&gt;3. &lt;b&gt;Bóveda nueva&lt;/b&gt;: marque la casilla y escriba el código de invitación del administrador. El programa crea el token de acceso, lo guarda y lo muestra una sola vez, así que guarde una copia.&lt;br&gt;4. Haga clic en Continuar y escriba su contraseña maestra en la pantalla de desbloqueo. En una bóveda nueva, elíjala allí; no se puede recuperar.</translation>
+    </message>
+    <message>
+        <source>Create a new vault on the service</source>
+        <translation>Crear una nueva bóveda en el servicio</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Service address</source>
+        <translation>Dirección del servicio</translation>
+    </message>
+    <message>
+        <source>Access token</source>
+        <translation>Token de acceso</translation>
+    </message>
+    <message>
+        <source>Invite code</source>
+        <translation>Código de invitación</translation>
+    </message>
+    <message>
+        <source>The address must start with https://</source>
+        <translation>La dirección debe empezar con https://</translation>
+    </message>
+</context>
+<context>
     <name>CredentialDialog</name>
     <message>
         <source>Edit credential</source>
@@ -139,6 +178,22 @@
     <message>
         <source>A field is empty, invalid or too long.</source>
         <translation>Hay un campo vacío, no válido o demasiado largo.</translation>
+    </message>
+    <message>
+        <source>The web service refused the access token or the invite code.</source>
+        <translation>El servicio web rechazó el token de acceso o el código de invitación.</translation>
+    </message>
+    <message>
+        <source>Too many attempts. Wait a while and try again.</source>
+        <translation>Demasiados intentos. Espere un poco e inténtelo de nuevo.</translation>
+    </message>
+    <message>
+        <source>The web service cannot be reached or answered wrongly.</source>
+        <translation>No se pudo acceder al servicio web, o respondió de forma no válida.</translation>
+    </message>
+    <message>
+        <source>The credential store of the system is not available, so the access token cannot be kept safely.</source>
+        <translation>El almacén de credenciales del sistema no está disponible, por lo que el token de acceso no se puede guardar de forma segura.</translation>
     </message>
     <message>
         <source>The file is not a supported backup.</source>
@@ -329,6 +384,14 @@
         <translation>Hacer copia de seguridad de la bóveda…</translation>
     </message>
     <message>
+        <source>Move the vault to a local file…</source>
+        <translation>Mover la bóveda a un archivo local…</translation>
+    </message>
+    <message>
+        <source>Move the vault to the web service…</source>
+        <translation>Mover la bóveda al servicio web…</translation>
+    </message>
+    <message>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
@@ -363,6 +426,25 @@
     <message>
         <source>Delete &quot;{0}&quot;? This cannot be undone.</source>
         <translation>¿Eliminar &quot;{0}&quot;? No se puede deshacer.</translation>
+    </message>
+</context>
+<context>
+    <name>TokenDialog</name>
+    <message>
+        <source>Access token</source>
+        <translation>Token de acceso</translation>
+    </message>
+    <message>
+        <source>This is the access token of your vault on the web service. It is saved in the credential vault of this computer. Keep a copy: you need it, with your master password, to open the vault on another computer. It is shown only now.</source>
+        <translation>Este es el token de acceso de su bóveda en el servicio web. Se guardó en el almacén de credenciales de este equipo. Guarde una copia: lo necesita, junto con la contraseña maestra, para abrir la bóveda en otro equipo. Solo se muestra ahora.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copiar</translation>
+    </message>
+    <message>
+        <source>I saved it</source>
+        <translation>Ya lo guardé</translation>
     </message>
 </context>
 <context>
@@ -523,10 +605,6 @@ Para restaurarla necesitará la contraseña maestra que tiene ahora.</translatio
         <translation>Restaurar una copia de seguridad…</translation>
     </message>
     <message>
-        <source>Use the web service (coming soon)</source>
-        <translation>Usar el servicio web (próximamente)</translation>
-    </message>
-    <message>
         <source>Choose where the passwords are</source>
         <translation>Elegir dónde están las contraseñas</translation>
     </message>
@@ -539,6 +617,10 @@ Para restaurarla necesitará la contraseña maestra que tiene ahora.</translatio
         <translation>Repita la contraseña</translation>
     </message>
     <message>
+        <source>Use the web service…</source>
+        <translation>Usar el servicio web…</translation>
+    </message>
+    <message>
         <source>Create vault</source>
         <translation>Crear bóveda</translation>
     </message>
@@ -547,12 +629,39 @@ Para restaurarla necesitará la contraseña maestra que tiene ahora.</translatio
         <translation>Desbloquear</translation>
     </message>
     <message>
+        <source>The web service now asks for a costlier key derivation (more memory, time or threads) than the last time this vault was opened. The administrator may have changed it, or someone may be tampering with the service. Continue?</source>
+        <translation>El servicio web ahora pide una derivación de clave más costosa (más memoria, tiempo o hilos) que la última vez que se abrió esta bóveda. El administrador puede haberlo cambiado, o alguien puede estar manipulando el servicio. ¿Continuar?</translation>
+    </message>
+    <message>
         <source>Open vault</source>
         <translation>Abrir bóveda</translation>
     </message>
     <message>
         <source>New vault</source>
         <translation>Nueva bóveda</translation>
+    </message>
+</context>
+<context>
+    <name>WebService</name>
+    <message>
+        <source>The vault will be copied to the web service, which will keep it from now on. The local file is renamed, not deleted. Continue?</source>
+        <translation>La bóveda se copiará al servicio web, que la guardará a partir de ahora. El archivo local se renombra, no se borra. ¿Continuar?</translation>
+    </message>
+    <message>
+        <source>{0} records were copied and checked. The vault is now on the web service; unlock it again with the same master password.</source>
+        <translation>Se copiaron y comprobaron {0} registros. La bóveda ahora está en el servicio web; desbloquéela de nuevo con la misma contraseña maestra.</translation>
+    </message>
+    <message>
+        <source>Move the vault to a local file</source>
+        <translation>Mover la bóveda a un archivo local</translation>
+    </message>
+    <message>
+        <source>Choose a file name that does not exist yet. An existing vault is never overwritten.</source>
+        <translation>Elija un nombre de archivo que aún no exista. Una bóveda existente nunca se sobrescribe.</translation>
+    </message>
+    <message>
+        <source>{0} records were copied and checked to {1}. The copy on the web service was not deleted. Unlock the vault again with the same master password.</source>
+        <translation>Se copiaron y comprobaron {0} registros en {1}. La copia en el servicio web no se borró. Desbloquee la bóveda de nuevo con la misma contraseña maestra.</translation>
     </message>
 </context>
 </TS>

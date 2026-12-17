@@ -1,8 +1,9 @@
 """First screen: create a vault or unlock an existing one."""
 
+import hashlib
 from pathlib import Path
 
-from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtCore import QSettings, QSize, Qt, Signal
 from PySide6.QtWidgets import (
     QDialog,
     QFileDialog,
@@ -12,6 +13,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QMenu,
+    QMessageBox,
     QPushButton,
     QToolButton,
     QVBoxLayout,
@@ -22,16 +24,31 @@ from my_secure_passwords.config import (
     APP_NAME,
     MIN_MASTER_PASSWORD_LENGTH,
 )
-from my_secure_passwords.core.errors import VaultError
+from my_secure_passwords.core import kdf_watch
+from my_secure_passwords.core.credential_store import (
+    CredentialStore,
+    KeyringCredentialStore,
+)
+from my_secure_passwords.core.errors import (
+    AuthError,
+    NotFoundError,
+    SecretStoreError,
+    VaultError,
+)
 from my_secure_passwords.core.vault_format import KdfParams
 from my_secure_passwords.core.vault_service import VaultService
+from my_secure_passwords.models.remote_repository import RemoteRepository
 from my_secure_passwords.models.sqlite_repository import SqliteRepository
 from my_secure_passwords.ui.components.strength_bar import StrengthBar
 from my_secure_passwords.ui.icons import app_icon, icon, menu_icon
 from my_secure_passwords.ui.messages import describe
-from my_secure_passwords.ui.views import transfer
+from my_secure_passwords.ui.views import transfer, web_service
 
 VAULT_FILTER = "My Secure Passwords (*.msp)"
+
+
+class _Declined(Exception):
+    """The user refused to go on; nothing is shown."""
 
 
 class UnlockDialog(QDialog):
@@ -48,10 +65,23 @@ class UnlockDialog(QDialog):
         path: Path,
         kdf: KdfParams | None = None,
         parent: QWidget | None = None,
+        *,
+        remote_url: str | None = None,
+        settings: QSettings | None = None,
+        secrets: CredentialStore | None = None,
     ) -> None:
-        """Start on ``path``; ``kdf`` overrides the cost for new vaults."""
+        """Start on ``path``, or on the web service at ``remote_url``.
+
+        ``kdf`` overrides the cost for new vaults. ``settings`` remembers
+        the key derivation cost of each service and ``secrets`` holds the
+        access tokens; both default to the real ones.
+        """
         super().__init__(parent)
         self._kdf = kdf
+        self._settings = settings if settings is not None else QSettings()
+        self._secrets = secrets
+        self.remote_url: str | None = None
+        self._remote_empty = False
         self.path = Path(path)
         self.setWindowTitle(APP_NAME)
         self.setMinimumWidth(650)
@@ -115,7 +145,10 @@ class UnlockDialog(QDialog):
         buttons.addWidget(self.submit)
         buttons.addWidget(self.cancel)
         body.addLayout(buttons)
-        self.set_path(self.path)
+        if remote_url:
+            self.set_remote(remote_url, self._probe_empty(remote_url))
+        else:
+            self.set_path(self.path)
 
     def _header(self) -> QHBoxLayout:
         """Build the icon, the name and the file in use."""
@@ -139,11 +172,12 @@ class UnlockDialog(QDialog):
             lambda *_: self._restore_backup()
         )
         self.files_menu.addSeparator()
-        # The remote mode does not exist yet.
         self.service_action = self.files_menu.addAction(
-            self.tr("Use the web service (coming soon)")
+            self.tr("Use the web service…")
         )
-        self.service_action.setEnabled(False)
+        self.service_action.triggered.connect(
+            lambda *_: self._choose_service()
+        )
         for action, name in (
             (self.open_action, "folder-open"),
             (self.new_action, "folder-plus"),
@@ -184,13 +218,30 @@ class UnlockDialog(QDialog):
     @property
     def creating(self) -> bool:
         """Tell whether submitting creates a new vault."""
+        if self.remote_url is not None:
+            return self._remote_empty
         return not self.path.exists()
 
     def set_path(self, path: Path) -> None:
         """Switch to another vault file."""
+        self.remote_url = None
+        self._remote_empty = False
         self.path = Path(path)
+        self._refresh(str(self.path))
+
+    def set_remote(self, url: str, empty: bool = False) -> None:
+        """Switch to the vault on the web service at ``url``.
+
+        ``empty`` tells that the service holds no vault yet, so submitting
+        creates one.
+        """
+        self.remote_url = url
+        self._remote_empty = empty
+        self._refresh(url)
+
+    def _refresh(self, label: str) -> None:
         creating = self.creating
-        self.file_label.setText(str(self.path))
+        self.file_label.setText(label)
         self.submit.setText(
             self.tr("Create vault") if creating else self.tr("Unlock")
         )
@@ -227,6 +278,8 @@ class UnlockDialog(QDialog):
         self.setCursor(Qt.CursorShape.WaitCursor)
         try:
             repository, service = self._open(self.password.text())
+        except _Declined:
+            return
         except (VaultError, OSError) as error:
             self._show_error(describe(error))
             self.password.selectAll()
@@ -238,7 +291,11 @@ class UnlockDialog(QDialog):
         self.unlocked.emit(repository, service)
         self.accept()
 
-    def _open(self, password: str) -> tuple[SqliteRepository, VaultService]:
+    def _open(
+        self, password: str
+    ) -> tuple[SqliteRepository | RemoteRepository, VaultService]:
+        if self.remote_url is not None:
+            return self._open_remote(password)
         creating = self.creating
         repository = (
             SqliteRepository.create(self.path)
@@ -256,6 +313,93 @@ class UnlockDialog(QDialog):
                 self.path.unlink(missing_ok=True)
             raise
         return repository, service
+
+    def _probe_empty(self, url: str) -> bool:
+        """Tell whether the service holds no vault yet (best effort).
+
+        A vault created on the service but never given a master password
+        has no header, so the first unlock must create it.
+        """
+        try:
+            repository = RemoteRepository(url, self._store().get(url) or "")
+        except VaultError:
+            return False
+        try:
+            repository.get_header()
+        except NotFoundError:
+            return True
+        except Exception:  # offline or refused: the unlock will say why
+            return False
+        finally:
+            repository.close()
+        return False
+
+    def _store(self) -> CredentialStore:
+        """Return the credential store, creating the real one on demand."""
+        if self._secrets is None:
+            self._secrets = KeyringCredentialStore()
+        return self._secrets
+
+    def _kdf_key(self) -> str:
+        digest = hashlib.sha256((self.remote_url or "").encode()).hexdigest()
+        return f"remote_kdf/{digest[:16]}"
+
+    def _open_remote(
+        self, password: str
+    ) -> tuple[RemoteRepository, VaultService]:
+        token = self._store().get(self.remote_url or "")
+        if not token:
+            raise AuthError("no access token is saved for this service")
+        repository = RemoteRepository(self.remote_url or "", token)
+        try:
+            if self.creating:
+                service = VaultService.create(repository, password, self._kdf)
+            else:
+                header, _version = repository.get_header()
+                if (
+                    kdf_watch.increased(
+                        self._settings.value(self._kdf_key()), header
+                    )
+                    and not self._accept_costlier_kdf()
+                ):
+                    raise _Declined
+                service = VaultService.unlock(repository, password)
+            header, _version = repository.get_header()
+            self._settings.setValue(self._kdf_key(), kdf_watch.encode(header))
+        except BaseException:
+            repository.close()
+            raise
+        return repository, service
+
+    def _accept_costlier_kdf(self) -> bool:
+        answer = QMessageBox.question(
+            self,
+            APP_NAME,
+            self.tr(
+                "The web service now asks for a costlier key derivation "
+                "(more memory, time or threads) than the last time this "
+                "vault was opened. The administrator may have changed it, "
+                "or someone may be tampering with the service. Continue?"
+            ),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        return answer == QMessageBox.StandardButton.Yes
+
+    def _choose_service(self) -> None:
+        try:
+            store = self._store()
+        except SecretStoreError as error:
+            QMessageBox.warning(self, APP_NAME, describe(error))
+            return
+        chosen = web_service.connect_to_service(
+            self, store, self.remote_url or ""
+        )
+        if chosen is not None:
+            self.set_remote(*chosen)
+            # Remember the choice even if the vault is not opened now.
+            self._settings.setValue("vault/mode", "remote")
+            self._settings.setValue("vault/remote_url", chosen[0])
 
     def _choose_existing(self) -> None:
         name, _filter = QFileDialog.getOpenFileName(

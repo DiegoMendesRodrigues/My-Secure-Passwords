@@ -21,7 +21,8 @@ arquivo de cofre cifrado, que só a sua senha mestra abre.
 - Inglês, português do Brasil e espanhol, conforme o idioma do sistema.
 - Importação e exportação de credenciais em CSV e XLSX (menu Arquivo). Os
   arquivos exportados têm as senhas em texto claro, por isso o programa pede
-  confirmação.
+  confirmação. Também importa as exportações de KeePass, KeePassX, 1Password,
+  LastPass e outros.
 - Backup cifrado do cofre inteiro (`.mspbackup`), restaurado pelo botão de
   pasta da primeira tela em um novo arquivo de cofre.
 
@@ -42,10 +43,30 @@ O padrão é `Documentos/My Secure Passwords/vault.msp`. O botão de pasta da
 primeira tela abre outro arquivo ou cria um novo. Use
 *Arquivo > Fazer backup do cofre* para um backup cifrado.
 
+## Importar de outros programas
+
+*Arquivo > Importar credenciais* lê CSV e XLSX, e as exportações do KeePass
+(XML 1.x e 2.x, CSV 1.x), KeePassX, nPassword, 1Password (`.1pux` e CSV),
+1Password Pro, LastPass, Passphrase Keeper (HTML) e CodeWallet (TXT).
+Qualquer outro CSV pode ser importado pela janela de mapeamento de colunas.
+
+## Serviço web (armazenamento remoto)
+
+O cofre pode ficar em um serviço web em vez de um arquivo local (botão de pasta
+da primeira tela > *Usar o serviço web*). O serviço, em
+`src/my_secure_passwords_server`, é PHP 8.3 puro com MySQL e guarda somente
+dados cifrados: nunca recebe a senha mestra nem chave alguma. O acesso exige um
+token de acesso aleatório, que o aplicativo guarda no cofre de credenciais do
+sistema e lembra entre as execuções. Um cofre novo exige um código de convite
+do administrador, emitido em uma página protegida por senha (`new.php`, válido
+por 48 horas, uso único) ou por `php bin/invite.php`; veja
+[docs/INSTALL-SERVER.pt-BR.md](docs/INSTALL-SERVER.pt-BR.md).
+*Arquivo > Mover o cofre* copia um cofre entre um arquivo local e o serviço,
+conferindo a cópia; o arquivo local antigo é renomeado, não apagado.
+
 ## Ainda não disponível
 
-Serviço web e armazenamento remoto, instaladores e o pacote da Microsoft
-Store. A ordem do trabalho está em
+Instaladores e o pacote da Microsoft Store. A ordem do trabalho está em
 [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 ## Links e licença

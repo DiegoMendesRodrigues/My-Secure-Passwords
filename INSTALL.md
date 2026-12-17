@@ -39,3 +39,8 @@ Qt may need system libraries (on Debian and Ubuntu, `libegl1`, `libgl1`,
 | Regenerate the app icon | `python scripts/make_app_icon.py` |
 
 Commit `ui/resources_rc.py` after rebuilding the resources.
+
+The tests of the web service (`src/my_secure_passwords_server`) run the PHP
+code with SQLite; they need PHP 8.3 or newer with the `pdo_sqlite` extension
+in the `PATH` and are skipped without it. To install the service itself, see
+[docs/INSTALL-SERVER.md](docs/INSTALL-SERVER.md).

@@ -19,6 +19,7 @@ from pathlib import Path
 from openpyxl import Workbook, load_workbook
 from openpyxl.utils.exceptions import IllegalCharacterError
 
+from my_secure_passwords.core import import_formats
 from my_secure_passwords.core.errors import (
     ExportFormatError,
     ImportFormatError,
@@ -76,10 +77,11 @@ _FIELD_NAMES = {
         "subcarpeta",
         "subgrupo",
     },
-    "name": {"name", "title", "nome", "nombre", "titulo"},
+    "name": {"name", "title", "nome", "nombre", "titulo", "account"},
     "description": {
         "description",
         "notes",
+        "extra",
         "note",
         "comments",
         "comment",
@@ -104,6 +106,7 @@ _FIELD_NAMES = {
         "user",
         "login",
         "login username",
+        "login name",
         "usuario",
         "email",
     },
@@ -367,9 +370,91 @@ def read_file(path: Path) -> list[list[str]]:
         data = path.read_bytes()
     except OSError:
         raise ImportFormatError("the file cannot be read") from None
-    if path.suffix.lower() == ".xlsx":
-        return read_xlsx(data)
-    return read_csv(data)
+    return read_any(path.suffix.lower(), data)
+
+
+def read_file_marked(path: Path) -> tuple[list[list[str]], bool]:
+    """Read a file and tell whether its cells may carry the formula mark.
+
+    Only a CSV that this program exported does: the mark is removed from
+    its cells on import, and never from the passwords of other programs.
+    """
+    path = Path(path)
+    try:
+        if path.stat().st_size > MAX_FILE_SIZE:
+            raise ImportFormatError("the file is too large")
+        data = path.read_bytes()
+    except OSError:
+        raise ImportFormatError("the file cannot be read") from None
+    rows, generic = _read(path.suffix.lower(), data)
+    marked = (
+        generic
+        and path.suffix.lower() == ".csv"
+        and bool(rows)
+        and rows[0][: len(COLUMNS)] == list(COLUMNS)
+    )
+    return rows, marked
+
+
+def read_any(suffix: str, data: bytes) -> list[list[str]]:
+    """Read the data of a file as a table, recognizing its format.
+
+    CSV and XLSX in this program's layout, and the exports of other
+    password managers (see ``import_formats``), are accepted.
+
+    Raises:
+        ImportFormatError: The format is not recognized or the data is not
+            valid.
+    """
+    return _read(suffix, data)[0]
+
+
+_HTML_STARTS = (b"<html", b"<!doctype html", b"<table", b"<head", b"<body")
+
+
+def _read(suffix: str, data: bytes) -> tuple[list[list[str]], bool]:
+    """Read a table; the flag tells that the file is a plain CSV."""
+    if suffix == ".xlsx":
+        return read_xlsx(data), False
+    if suffix == ".1pux":
+        return import_formats.read_1pux(data), False
+    head = data[:512].lstrip(b"\xef\xbb\xbf \t\r\n")
+    is_html = head[:1] == b"<" and head.lower().startswith(_HTML_STARTS)
+    if suffix in (".html", ".htm") or is_html:
+        return import_formats.read_keeper_html(data), False
+    if suffix in (".xml", ".npw") or head[:1] == b"<":
+        return import_formats.read_xml(data), False
+    if data[:2] in (b"\xff\xfe", b"\xfe\xff") or _looks_like_codewallet(data):
+        return import_formats.read_codewallet(data), False
+    rows = read_csv(data)
+    if not rows:
+        return rows, True
+    if import_formats.is_keepass1_csv(rows):
+        text = import_formats.decode_text(data)
+        return (
+            import_formats.keepass1_csv_table(
+                import_formats.parse_keepass1_csv(text)
+            ),
+            False,
+        )
+    if import_formats.is_lastpass(rows[0]):
+        return import_formats.read_lastpass(rows), False
+    tabs = data[:4096].count(b"\t") > data[:4096].count(b",")
+    if (
+        tabs
+        and "password" not in detect_columns(rows[0])
+        and import_formats.is_1password_pro(rows)
+    ):
+        return import_formats.read_1password_pro(rows), False
+    return rows, True
+
+
+def _looks_like_codewallet(data: bytes) -> bool:
+    """Tell whether text has the record separators of CodeWallet."""
+    text = import_formats.decode_text(data[:4096])
+    return re.search(r"^[*\-]{8,}\s*$", text, re.M) is not None and (
+        re.search(r"^[^:\n,;\t]{1,40}: ", text, re.M) is not None
+    )
 
 
 def _normalize(header: str) -> str:
@@ -518,21 +603,26 @@ def import_rows(
     return report
 
 
-def is_marked(path: Path) -> bool:
-    """Tell whether a file may carry the formula mark (CSV, not XLSX)."""
-    return Path(path).suffix.lower() != ".xlsx"
+def is_marked(path: Path, rows: list[list[str]] | None = None) -> bool:
+    """Tell whether a file may carry the formula mark.
+
+    Only a CSV that this program wrote does; with ``rows`` given, the
+    header must also be the one of the export, so that the passwords of a
+    file from another program are never changed.
+    """
+    if Path(path).suffix.lower() != ".csv":
+        return False
+    return rows is None or (
+        bool(rows) and rows[0][: len(COLUMNS)] == list(COLUMNS)
+    )
 
 
 def import_file(
     service: VaultService, path: Path, fallback_category: str
 ) -> ImportReport:
     """Read a CSV or XLSX file and add its credentials to the vault."""
-    return import_rows(
-        service,
-        read_file(path),
-        fallback_category,
-        marked=is_marked(path),
-    )
+    rows, marked = read_file_marked(path)
+    return import_rows(service, rows, fallback_category, marked=marked)
 
 
 class _CategoryIndex:

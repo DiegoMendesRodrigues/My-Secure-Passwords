@@ -21,6 +21,8 @@ in an encrypted vault file that only your master password opens.
 - English, Brazilian Portuguese and Spanish, following the system language.
 - Import and export of credentials as CSV and XLSX (File menu). Exported
   files hold passwords in clear text, so the program asks you to confirm.
+  Exports of KeePass, KeePassX, 1Password, LastPass and others can be
+  imported too.
 - Encrypted backup of the whole vault (`.mspbackup`), restored from the
   folder button of the first screen into a new vault file.
 
@@ -40,10 +42,30 @@ The default is `Documents/My Secure Passwords/vault.msp`. The folder button
 on the first screen opens another file or creates a new one. Use
 *File > Back up the vault* for an encrypted backup.
 
+## Importing from other programs
+
+*File > Import credentials* reads CSV and XLSX, and the exports of KeePass
+(1.x and 2.x XML, 1.x CSV), KeePassX, nPassword, 1Password (`.1pux` and
+CSV), 1Password Pro, LastPass, Passphrase Keeper (HTML) and CodeWallet (TXT).
+Any other CSV can be imported with the column mapping window.
+
+## Web service (remote storage)
+
+The vault can live on a web service instead of a local file (folder button on
+the first screen > *Use the web service*). The service, in
+`src/my_secure_passwords_server`, is plain PHP 8.3 with MySQL and stores only
+encrypted data: it never receives the master password or any key. Access needs
+a random access token that the app keeps in the credential store of the
+system and remembers between runs. A new vault needs an invite code from the
+administrator, who issues it on a password-protected page (`new.php`, valid
+for 48 hours, one use) or with `php bin/invite.php`; see
+[docs/INSTALL-SERVER.md](docs/INSTALL-SERVER.md).
+*File > Move the vault* copies a vault between a local file and the service,
+checking the copy; the old local file is renamed, not deleted.
+
 ## Not yet available
 
-The web service and remote storage, installers and the Microsoft Store
-package.
+Installers and the Microsoft Store package.
 The order of work is in
 [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) (Portuguese).
 

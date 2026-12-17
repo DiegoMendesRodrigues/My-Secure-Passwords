@@ -63,3 +63,23 @@ class ImportFormatError(VaultError):
 
 class ExportFormatError(VaultError):
     """The credentials cannot be written in the chosen format."""
+
+
+class AuthError(VaultError):
+    """The web service refused the access token or the invite code."""
+
+
+class RateLimitedError(VaultError):
+    """The web service asked the client to wait before trying again."""
+
+    def __init__(self, message: str, retry_after: int = 0) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
+class RemoteError(VaultError):
+    """The web service cannot be reached or answered something invalid."""
+
+
+class SecretStoreError(VaultError):
+    """The credential vault of the operating system cannot be used."""

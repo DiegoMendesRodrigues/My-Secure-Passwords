@@ -7,8 +7,9 @@ Base: `CLAUDE.md`.
 | Fases | Situação |
 |---|---|
 | F0 a F6 | Concluídas, no repositório, com CI em Windows e Ubuntu 22.04 |
-| F7 | Implementada; falta o commit e a revisão do usuário |
-| F8 a F12 | Pendentes |
+| F7 | Concluída e no repositório |
+| F8 e F9 | Implementadas; serviço PHP testado na Hostinger com MySQL (funcionando); falta o commit |
+| F10 a F12 | Pendentes |
 
 Decisões tomadas durante a F5 e a F6, que valem sobre o texto original das fases:
 
@@ -20,6 +21,21 @@ Decisões tomadas durante a F5 e a F6, que valem sobre o texto original das fase
 - Senhas geradas sem espaços e sem `' " ` + "`" + ` ´ ^ ~ ¨ , .`; o que o usuário digita não é restringido.
 - Somente endereços `http` e `https` são abertos.
 - Idioma conforme o sistema, sem seletor no aplicativo.
+
+Importação de outros gerenciadores (pedido após a F9): `core/import_formats.py` converte cada formato na tabela padrão, de modo que a janela de mapeamento e as regras da importação valem para todos. Os formatos foram descritos a partir do código aberto do KeePass 2.x (importadores), sem amostras reais dos programas; os de CodeWallet (rótulos) e Passphrase Keeper são de melhor esforço. O PassKeeper 1.2 não grava arquivo (o KeePass o lê controlando a janela do programa) e o Any Password não tem formato documentado; para este vale o CSV com a janela de mapeamento. XML é lido sem entidades (`<!ENTITY` é recusado) e o 1PUX tem limite de tamanho. Só um CSV gerado por este aplicativo tem o prefixo de fórmula removido.
+
+Decisões da F8 e da F9:
+
+- O serviço identifica o cofre pelo token (cabeçalho `X-MSP-Token`, só o SHA-256 fica no servidor). `vault.create` recebe apenas o convite e o SHA-256 do token e devolve um `vault_id` interno do servidor; o cabeçalho do cofre vai depois, com `vault.header.put` (versão esperada 0). Isso faz o cofre remoto satisfazer a mesma suíte de contrato do SQLite.
+- Foi acrescentada a ação `records.get`, pois o protocolo `VaultRepository` tem `get(id)`.
+- `invalid_invite` (401) é o erro de convite; `token_in_use` (409) quando o hash já existe; `https_required` (403) quando `require_https` está ligado e a requisição não é HTTPS.
+- O serviço aplica no servidor as mesmas regras de hierarquia, versão e tamanho (64 KiB) do arquivo local, na mesma transação. `vault.revoke` bloqueia o token e preserva os dados.
+- Limites de taxa em tabela do banco: tentativas recusadas por IP, requisições por IP e por token (configuráveis em `config.php`).
+- Testes do PHP: pytest contra `php -S` com SQLite (`tests/php_service.py`); a suíte de contrato roda no SQLite local e no serviço. Falta uma rodada no MySQL de homologação (F12). O CI instala PHP 8.3 com `pdo_sqlite`.
+- Cliente: `httpx`, sem seguir redirecionamentos (o token não pode ir para outro endereço); HTTPS obrigatório, exceto para o próprio computador. O token fica no cofre de credenciais do sistema (`keyring`); sem um cofre utilizável, erro claro e nada em arquivo.
+- A URL e o modo (local ou remoto) ficam nas configurações do usuário; os parâmetros do Argon2id da última abertura de cada serviço também, para avisar quando aumentarem.
+- Migração (`core/migration.py`): copia cabeçalho e blobs sem recifrar, lê a cópia de volta e compara quantidade e hash de cada registro. O arquivo local é renomeado depois da troca, nunca apagado; a cópia remota também não é apagada ao voltar para o arquivo.
+- O cofre remoto não tem cache local; cada operação consulta o serviço.
 
 Decisões da F7:
 
@@ -77,11 +93,12 @@ As regras de negócio (2 níveis, exclusão só de categoria vazia, duplicação
 
 | Ação | Entrada | Saída |
 |---|---|---|
-| `vault.create` | código de convite, SHA-256 do token, cabeçalho | `vault_id` |
+| `vault.create` | código de convite, SHA-256 do token | `vault_id` |
 | `vault.header.get` | | cabeçalho, versão |
 | `vault.header.put` | cabeçalho, versão esperada | nova versão |
 | `records.list` | cursor, limite (até 500) | itens, próximo cursor |
-| `records.put` | registro, versão esperada (0 = criar) | nova versão |
+| `records.get` | id | registro |
+| `records.put` | registro, versão esperada (0 = criar) | registro gravado (com versão e data) |
 | `records.delete` | id, versão esperada | ok |
 | `token.rotate` | SHA-256 do novo token | ok |
 | `vault.revoke` | | ok |
@@ -89,7 +106,7 @@ As regras de negócio (2 níveis, exclusão só de categoria vazia, duplicação
 - Respostas: 400 (validação), 401 (token), 404, 409 (conflito, com a versão atual), 413 (registro acima de 64 KiB), 429 (com `Retry-After`).
 - O serviço também valida a hierarquia e a exclusão, pois esses campos estão em claro.
 - Limite de tentativas por IP e por token em tabela MySQL.
-- Convites de uso único com validade, gerados por `bin/invite.php` via SSH.
+- Convites de uso único com validade, gerados por `bin/invite.php` via SSH ou pela página `public/new.php` (senha do administrador de 32 caracteres, guardada como hash na tabela `admin` e definida por `bin/admin-password.php`; convite válido por 48 horas, exibido uma vez; CSRF, limite de tentativas e HTTPS).
 - Em `public_html` ficam só `index.php` e `.htaccess` (HTTPS e HSTS). Código e `config.php` ficam fora.
 
 ## Fases
@@ -104,7 +121,7 @@ As regras de negócio (2 níveis, exclusão só de categoria vazia, duplicação
 | F5 Interface | Desbloqueio e criação do cofre (com aviso de que não há recuperação de senha), janela principal, diálogos, menus, duplo clique, barra de força, 81 ícones Lucide, temas claro e escuro | Testes pytest-qt cobrem os fluxos e a troca de tema | Sonnet na janela e viewmodels; Haiku em QSS, `.qrc` e diálogos simples |
 | F6 Idiomas | `tr()`, arquivos `.ts`/`.qm` em en, pt_BR e es, `scripts/i18n.py` | Teste falha se houver texto sem tradução | Haiku |
 | F7 Importar, exportar, backup | `core/io_csv_xlsx.py`, `core/backup.py`, aviso de texto claro com confirmação | Ida e volta preserva as senhas exatamente; fórmulas neutralizadas; backup adulterado é recusado | Sonnet; Haiku no mapeamento de colunas |
-| F8 Serviço PHP | `public/index.php`, `src/`, `sql/schema.mysql.sql`, `bin/invite.php`, `config.example.php` (PSR-12 sugerido) | Testes de contrato passam | Sonnet em autenticação, versão e limite; Haiku no resto |
+| F8 Serviço PHP | `public/index.php`, `src/`, `sql/schema.mysql.sql`, `bin/invite.php`, `bin/admin-password.php`, `public/new.php`, `config.example.php` (PSR-12 sugerido) | Testes de contrato passam | Sonnet em autenticação, versão e limite; Haiku no resto |
 | F9 Modo remoto | `models/remote_repository.py`, `core/credential_store.py`, conexão a um cofre existente por URL e token, migração local ⇄ remoto, aviso se o servidor apresentar parâmetros do Argon2id maiores que os da última abertura | Contrato passa no remoto; migração testada nos dois sentidos | Sonnet |
 | F10 Pacotes | PyInstaller onedir, MSIX (`AppxManifest.xml`, `makeappx`), pacote Linux | CI gera os artefatos em tags e o app empacotado abre | Sonnet no MSIX; Haiku nos scripts |
 | F11 Documentos | READMEs, INSTALLs (com o deploy na Hostinger), política de privacidade, código de conduta, avisos de terceiros, modelo de ameaças, API | Documentos revisados | Haiku |

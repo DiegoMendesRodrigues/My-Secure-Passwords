@@ -329,7 +329,7 @@ def test_unlock_dialog_opening_a_vault_is_translated(
         "Abrir outro arquivo…",
         "Novo cofre…",
         "Restaurar um backup…",
-        "Usar o serviço web (em breve)",
+        "Usar o serviço web…",
     } == _menu_texts(dialog) - {""}
 
 
@@ -350,7 +350,7 @@ def test_unlock_dialog_is_translated_to_spanish(qtbot, tmp_path, kdf, install):
         "Abrir otro archivo…",
         "Nueva bóveda…",
         "Restaurar una copia de seguridad…",
-        "Usar el servicio web (próximamente)",
+        "Usar el servicio web…",
     } == _menu_texts(dialog) - {""}
 
 

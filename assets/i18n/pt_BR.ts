@@ -52,6 +52,45 @@
     </message>
 </context>
 <context>
+    <name>ConnectDialog</name>
+    <message>
+        <source>Web service</source>
+        <translation>Serviço web</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;What is the web service?&lt;/b&gt;&lt;br&gt;It keeps your vault on a server instead of a file on this computer, so you can open it from several computers. The server only stores encrypted data: it never receives your master password.&lt;br&gt;&lt;br&gt;&lt;b&gt;How to use it&lt;/b&gt;&lt;br&gt;1. Type the &lt;b&gt;service address&lt;/b&gt; (https://), given by whoever runs the service.&lt;br&gt;2. &lt;b&gt;Vault that already exists&lt;/b&gt;: type its access token. It is saved in the credential vault of this computer, so you only type it once; the program remembers the service and opens it next time.&lt;br&gt;3. &lt;b&gt;New vault&lt;/b&gt;: check the box and type the invite code from the administrator. The program creates the access token, saves it and shows it once, so keep a copy.&lt;br&gt;4. Click Continue, then type your master password on the unlock screen. For a new vault, choose it there; it cannot be recovered.</source>
+        <translation>&lt;b&gt;O que é o serviço web?&lt;/b&gt;&lt;br&gt;Ele guarda o seu cofre em um servidor, em vez de um arquivo neste computador, para você abri-lo em vários computadores. O servidor guarda apenas dados cifrados: ele nunca recebe a sua senha mestra.&lt;br&gt;&lt;br&gt;&lt;b&gt;Como usar&lt;/b&gt;&lt;br&gt;1. Digite o &lt;b&gt;endereço do serviço&lt;/b&gt; (https://), informado por quem o administra.&lt;br&gt;2. &lt;b&gt;Cofre que já existe&lt;/b&gt;: digite o token de acesso dele. Ele é guardado no cofre de credenciais deste computador, então você o digita uma só vez; o programa lembra do serviço e o abre na próxima vez.&lt;br&gt;3. &lt;b&gt;Cofre novo&lt;/b&gt;: marque a caixa e digite o código de convite do administrador. O programa cria o token de acesso, guarda-o e o mostra uma única vez, então guarde uma cópia.&lt;br&gt;4. Clique em Continuar e digite a sua senha mestra na tela de desbloqueio. Em um cofre novo, escolha-a ali; ela não pode ser recuperada.</translation>
+    </message>
+    <message>
+        <source>Create a new vault on the service</source>
+        <translation>Criar um novo cofre no serviço</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Service address</source>
+        <translation>Endereço do serviço</translation>
+    </message>
+    <message>
+        <source>Access token</source>
+        <translation>Token de acesso</translation>
+    </message>
+    <message>
+        <source>Invite code</source>
+        <translation>Código de convite</translation>
+    </message>
+    <message>
+        <source>The address must start with https://</source>
+        <translation>O endereço deve começar com https://</translation>
+    </message>
+</context>
+<context>
     <name>CredentialDialog</name>
     <message>
         <source>Edit credential</source>
@@ -139,6 +178,22 @@
     <message>
         <source>A field is empty, invalid or too long.</source>
         <translation>Há um campo vazio, inválido ou longo demais.</translation>
+    </message>
+    <message>
+        <source>The web service refused the access token or the invite code.</source>
+        <translation>O serviço web recusou o token de acesso ou o código de convite.</translation>
+    </message>
+    <message>
+        <source>Too many attempts. Wait a while and try again.</source>
+        <translation>Tentativas demais. Aguarde um pouco e tente de novo.</translation>
+    </message>
+    <message>
+        <source>The web service cannot be reached or answered wrongly.</source>
+        <translation>Não foi possível acessar o serviço web, ou ele respondeu de forma inválida.</translation>
+    </message>
+    <message>
+        <source>The credential store of the system is not available, so the access token cannot be kept safely.</source>
+        <translation>O cofre de credenciais do sistema não está disponível, então o token de acesso não pode ser guardado com segurança.</translation>
     </message>
     <message>
         <source>The file is not a supported backup.</source>
@@ -329,6 +384,14 @@
         <translation>Fazer backup do cofre…</translation>
     </message>
     <message>
+        <source>Move the vault to a local file…</source>
+        <translation>Mover o cofre para um arquivo local…</translation>
+    </message>
+    <message>
+        <source>Move the vault to the web service…</source>
+        <translation>Mover o cofre para o serviço web…</translation>
+    </message>
+    <message>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
@@ -363,6 +426,25 @@
     <message>
         <source>Delete &quot;{0}&quot;? This cannot be undone.</source>
         <translation>Excluir &quot;{0}&quot;? Não é possível desfazer.</translation>
+    </message>
+</context>
+<context>
+    <name>TokenDialog</name>
+    <message>
+        <source>Access token</source>
+        <translation>Token de acesso</translation>
+    </message>
+    <message>
+        <source>This is the access token of your vault on the web service. It is saved in the credential vault of this computer. Keep a copy: you need it, with your master password, to open the vault on another computer. It is shown only now.</source>
+        <translation>Este é o token de acesso do seu cofre no serviço web. Ele foi guardado no cofre de credenciais deste computador. Guarde uma cópia: você precisa dele, junto com a senha mestra, para abrir o cofre em outro computador. Ele é mostrado somente agora.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copiar</translation>
+    </message>
+    <message>
+        <source>I saved it</source>
+        <translation>Já guardei</translation>
     </message>
 </context>
 <context>
@@ -523,10 +605,6 @@ Para restaurá-lo você precisará da senha mestra que tem agora.</translation>
         <translation>Restaurar um backup…</translation>
     </message>
     <message>
-        <source>Use the web service (coming soon)</source>
-        <translation>Usar o serviço web (em breve)</translation>
-    </message>
-    <message>
         <source>Choose where the passwords are</source>
         <translation>Escolher onde estão as senhas</translation>
     </message>
@@ -539,6 +617,10 @@ Para restaurá-lo você precisará da senha mestra que tem agora.</translation>
         <translation>Repita a senha</translation>
     </message>
     <message>
+        <source>Use the web service…</source>
+        <translation>Usar o serviço web…</translation>
+    </message>
+    <message>
         <source>Create vault</source>
         <translation>Criar cofre</translation>
     </message>
@@ -547,12 +629,39 @@ Para restaurá-lo você precisará da senha mestra que tem agora.</translation>
         <translation>Desbloquear</translation>
     </message>
     <message>
+        <source>The web service now asks for a costlier key derivation (more memory, time or threads) than the last time this vault was opened. The administrator may have changed it, or someone may be tampering with the service. Continue?</source>
+        <translation>O serviço web agora pede uma derivação de chave mais custosa (mais memória, tempo ou threads) do que na última vez que este cofre foi aberto. O administrador pode ter mudado isso, ou alguém pode estar adulterando o serviço. Continuar?</translation>
+    </message>
+    <message>
         <source>Open vault</source>
         <translation>Abrir cofre</translation>
     </message>
     <message>
         <source>New vault</source>
         <translation>Novo cofre</translation>
+    </message>
+</context>
+<context>
+    <name>WebService</name>
+    <message>
+        <source>The vault will be copied to the web service, which will keep it from now on. The local file is renamed, not deleted. Continue?</source>
+        <translation>O cofre será copiado para o serviço web, que passará a guardá-lo. O arquivo local é renomeado, não apagado. Continuar?</translation>
+    </message>
+    <message>
+        <source>{0} records were copied and checked. The vault is now on the web service; unlock it again with the same master password.</source>
+        <translation>{0} registros foram copiados e conferidos. O cofre agora está no serviço web; desbloqueie-o de novo com a mesma senha mestra.</translation>
+    </message>
+    <message>
+        <source>Move the vault to a local file</source>
+        <translation>Mover o cofre para um arquivo local</translation>
+    </message>
+    <message>
+        <source>Choose a file name that does not exist yet. An existing vault is never overwritten.</source>
+        <translation>Escolha um nome de arquivo que ainda não exista. Um cofre existente nunca é sobrescrito.</translation>
+    </message>
+    <message>
+        <source>{0} records were copied and checked to {1}. The copy on the web service was not deleted. Unlock the vault again with the same master password.</source>
+        <translation>{0} registros foram copiados e conferidos em {1}. A cópia no serviço web não foi apagada. Desbloqueie o cofre de novo com a mesma senha mestra.</translation>
     </message>
 </context>
 </TS>

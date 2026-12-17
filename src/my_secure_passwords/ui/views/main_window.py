@@ -25,10 +25,15 @@ from PySide6.QtWidgets import (
 )
 
 from my_secure_passwords.config import APP_NAME
-from my_secure_passwords.core.errors import VaultError
+from my_secure_passwords.core.credential_store import (
+    CredentialStore,
+    KeyringCredentialStore,
+)
+from my_secure_passwords.core.errors import SecretStoreError, VaultError
 from my_secure_passwords.core.session import Session
 from my_secure_passwords.core.vault_service import VaultService, sort_key
 from my_secure_passwords.models.entities import Category, Credential
+from my_secure_passwords.models.remote_repository import RemoteRepository
 from my_secure_passwords.ui.components.toast import show_toast
 from my_secure_passwords.ui.icons import (
     DEFAULT_CATEGORY_ICON,
@@ -38,7 +43,7 @@ from my_secure_passwords.ui.icons import (
 )
 from my_secure_passwords.ui.messages import describe
 from my_secure_passwords.ui.theme import theme
-from my_secure_passwords.ui.views import transfer
+from my_secure_passwords.ui.views import transfer, web_service
 from my_secure_passwords.ui.views.category_dialog import CategoryDialog
 from my_secure_passwords.ui.views.credential_dialog import CredentialDialog
 from my_secure_passwords.ui.views.password_dialog import ChangePasswordDialog
@@ -52,14 +57,18 @@ class MainWindow(QMainWindow):
     """Browse and edit an unlocked vault."""
 
     closed = Signal()
+    vault_moved = Signal(object)
 
     def __init__(
         self,
         session: Session,
         clipboard: SecretClipboard,
         parent: QWidget | None = None,
+        *,
+        secrets: CredentialStore | None = None,
     ) -> None:
         super().__init__(parent)
+        self._secrets = secrets
         self._session = session
         self._clipboard = clipboard
         self._categories: dict[uuid.UUID, Category] = {}
@@ -159,7 +168,16 @@ class MainWindow(QMainWindow):
         self.backup_action = file_menu.addAction(
             self.tr("Back up the vault…"), self.backup_vault
         )
+        file_menu.addSeparator()
+        remote = isinstance(self._session.service.repository, RemoteRepository)
+        self.move_action = file_menu.addAction(
+            self.tr("Move the vault to a local file…")
+            if remote
+            else self.tr("Move the vault to the web service…"),
+            self.move_vault,
+        )
         self._menu_icons = {
+            self.move_action: "hard-drive" if remote else "cloud",
             self.import_action: "file-down",
             self.export_action: "file-up",
             self.backup_action: "hard-drive-download",
@@ -463,6 +481,23 @@ class MainWindow(QMainWindow):
         service = self._session.service
         if service is not None:
             transfer.export_credentials(self, service)
+
+    def move_vault(self) -> None:
+        """Move the vault between a local file and the web service."""
+        service = self._session.service
+        if service is None:
+            return
+        if isinstance(service.repository, RemoteRepository):
+            result = web_service.move_to_local(self, service)
+        else:
+            try:
+                secrets = self._secrets or KeyringCredentialStore()
+            except SecretStoreError as error:
+                self._report(error)
+                return
+            result = web_service.move_to_service(self, service, secrets)
+        if result is not None:
+            self.vault_moved.emit(result)
 
     def backup_vault(self) -> None:
         """Save an encrypted backup of the whole vault."""

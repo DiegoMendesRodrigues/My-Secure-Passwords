@@ -29,6 +29,26 @@ def describe(error: Exception) -> str:
         return QCoreApplication.translate(
             "Errors", "A field is empty, invalid or too long."
         )
+    if isinstance(error, errors.AuthError):
+        return QCoreApplication.translate(
+            "Errors",
+            "The web service refused the access token or the invite code.",
+        )
+    if isinstance(error, errors.RateLimitedError):
+        return QCoreApplication.translate(
+            "Errors",
+            "Too many attempts. Wait a while and try again.",
+        )
+    if isinstance(error, errors.RemoteError):
+        return QCoreApplication.translate(
+            "Errors", "The web service cannot be reached or answered wrongly."
+        )
+    if isinstance(error, errors.SecretStoreError):
+        return QCoreApplication.translate(
+            "Errors",
+            "The credential store of the system is not available, so the "
+            "access token cannot be kept safely.",
+        )
     if isinstance(error, errors.BackupFormatError):
         return QCoreApplication.translate(
             "Errors", "The file is not a supported backup."

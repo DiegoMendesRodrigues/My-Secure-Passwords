@@ -970,6 +970,8 @@ def test_file_menu_has_the_import_export_and_backup_actions(
         "Export credentials…",
         "",
         "Back up the vault…",
+        "",
+        "Move the vault to the web service…",
     ]
     assert menu.actions()[0] is window.import_action
     assert menu.actions()[1] is window.export_action
@@ -1045,6 +1047,8 @@ def test_file_menu_actions_do_nothing_while_locked(
                 "Exportar credenciais…",
                 "",
                 "Fazer backup do cofre…",
+                "",
+                "Mover o cofre para o serviço web…",
             ],
             EXPORT_WARNING_PT,
         ),
@@ -1056,6 +1060,8 @@ def test_file_menu_actions_do_nothing_while_locked(
                 "Exportar credenciales…",
                 "",
                 "Hacer copia de seguridad de la bóveda…",
+                "",
+                "Mover la bóveda al servicio web…",
             ],
             EXPORT_WARNING_ES,
         ),
@@ -1151,3 +1157,61 @@ def test_restore_action_restores_and_points_the_dialog_at_the_new_vault(
     assert dialog.file_label.text() == str(target)
     assert dialog.submit.text() == "Unlock"
     assert _contents(target)[0] == ["Work"]
+
+
+IMPORT_SUFFIXES = (
+    ".csv",
+    ".tsv",
+    ".txt",
+    ".xlsx",
+    ".xml",
+    ".npw",
+    ".html",
+    ".htm",
+    ".1pux",
+)
+KEEPASS2_FILE = (
+    b'<?xml version="1.0" encoding="utf-8"?>\n'
+    b"<KeePassFile><Root><Group><Name>Database</Name>"
+    b"<Entry><String><Key>Title</Key><Value>Mail</Value></String>"
+    b"<String><Key>UserName</Key><Value>alice</Value></String>"
+    b"<String><Key>Password</Key><Value>pw1</Value></String>"
+    b"</Entry></Group></Root></KeePassFile>"
+)
+
+
+def test_import_file_filter_lists_the_new_suffixes(
+    monkeypatch, parent, service
+):
+    filters = []
+
+    def ask(parent_widget, caption, folder="", file_filter="", *a, **k):
+        filters.append(file_filter)
+        return "", ""
+
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", ask)
+
+    assert transfer.import_credentials(parent, service) is None
+    (file_filter,) = filters
+    for suffix in IMPORT_SUFFIXES:
+        assert f"*{suffix}" in file_filter
+
+
+def test_mapping_window_starts_with_the_columns_of_keepass2(
+    dialogs, parent, service, tmp_path
+):
+    source = _write(tmp_path / "keepass.xml", KEEPASS2_FILE)
+    dialogs.open_answer = (str(source), "KeePass (*.xml)")
+
+    transfer.import_credentials(parent, service)
+
+    (dialog,) = dialogs.mapping_dialogs
+    assert dialog.mapping() == {
+        "category": 0,
+        "subcategory": 1,
+        "name": 2,
+        "description": 3,
+        "url": 4,
+        "username": 5,
+        "password": 6,
+    }

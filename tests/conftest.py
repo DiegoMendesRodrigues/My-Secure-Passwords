@@ -10,7 +10,12 @@ from PySide6.QtWidgets import QApplication
 from my_secure_passwords.core import crypto
 from my_secure_passwords.core.repository import VaultRepository
 from my_secure_passwords.core.vault_format import KdfParams, VaultHeader
+from my_secure_passwords.models.remote_repository import (
+    RemoteRepository,
+    new_token,
+)
 from my_secure_passwords.models.sqlite_repository import SqliteRepository
+from php_service import PhpService, php_command
 
 # The production Argon2id cost takes seconds per call, so tests never use
 # the defaults.
@@ -48,14 +53,33 @@ def vault_path(tmp_path: Path) -> Path:
     return tmp_path / "vault.db"
 
 
-@pytest.fixture
-def repository(vault_path: Path) -> Iterator[VaultRepository]:
-    """Yield an empty repository.
+@pytest.fixture(scope="session")
+def php_service(tmp_path_factory) -> Iterator[PhpService]:
+    """Yield the PHP web service running on SQLite, or skip the test."""
+    command = php_command()
+    if command is None:
+        pytest.skip("PHP with pdo_sqlite is not available")
+    service = PhpService(command, tmp_path_factory.mktemp("php_service"))
+    yield service
+    service.stop()
 
-    Contract tests depend only on this fixture, so the web service can
-    be added here later as another parameter.
+
+@pytest.fixture(params=["sqlite", "remote"])
+def repository(
+    request: pytest.FixtureRequest, tmp_path: Path
+) -> Iterator[VaultRepository]:
+    """Yield an empty repository, on a local file and on the service.
+
+    Contract tests depend only on this fixture, so every storage runs
+    the same tests.
     """
-    storage = SqliteRepository.create(vault_path)
+    if request.param == "sqlite":
+        storage = SqliteRepository.create(tmp_path / "vault.db")
+    else:
+        service = request.getfixturevalue("php_service")
+        storage = RemoteRepository.create(
+            service.url, service.invite(), new_token()
+        )
     yield storage
     storage.close()
 
