@@ -1,0 +1,41 @@
+# Installing from the source code
+
+[Português (Brasil)](INSTALL.pt-BR.md)
+
+You need Git and Python 3.12 to 3.15.
+
+## Windows 11 (PowerShell)
+
+```powershell
+git clone https://github.com/DiegoMendesRodrigues/My-Secure-Passwords.git
+cd My-Secure-Passwords
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.venv\Scripts\python.exe -m my_secure_passwords
+```
+
+## Linux
+
+```bash
+git clone https://github.com/DiegoMendesRodrigues/My-Secure-Passwords.git
+cd My-Secure-Passwords
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+.venv/bin/python -m my_secure_passwords
+```
+
+Qt may need system libraries (on Debian and Ubuntu, `libegl1`, `libgl1`,
+`libxkbcommon-x11-0` and `libxcb-cursor0`). Automated tests run on Ubuntu
+22.04; the interface has not yet been checked by hand on Linux.
+
+## Development
+
+| Task | Command (inside the virtual environment) |
+|---|---|
+| Tests | `python -m pytest` |
+| Style | `ruff check .` and `ruff format --check .` |
+| Rebuild icons and styles | `python scripts/build_resources.py` |
+| Update translations | `python scripts/i18n.py` |
+| Regenerate the app icon | `python scripts/make_app_icon.py` |
+
+Commit `ui/resources_rc.py` after rebuilding the resources.

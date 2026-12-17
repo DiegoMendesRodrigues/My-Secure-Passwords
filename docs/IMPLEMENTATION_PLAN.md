@@ -1,6 +1,24 @@
 # Plano de implementação: My Secure Passwords
 
-Base: `CLAUDE.md`. Situação em 16/12/2026: não há código nem repositório Git.
+Base: `CLAUDE.md`.
+
+## Situação em 16/12/2026
+
+| Fases | Situação |
+|---|---|
+| F0 a F6 | Concluídas, no repositório, com CI em Windows e Ubuntu 22.04 |
+| F7 a F12 | Pendentes |
+
+Decisões tomadas durante a F5 e a F6, que valem sobre o texto original das fases:
+
+- Uma única paleta de azuis, em claro e escuro, sem seletor de cores.
+- 81 ícones Lucide para categorias e credenciais, mais os ícones dos botões.
+- Tela de autenticação com cabeçalho, botão de pasta (outro arquivo, novo cofre e serviço web, este desabilitado até a F9) e botão Cancelar.
+- Botões com cor própria sob o mouse, pulso ao clicar e balão "Copiado" de 1 segundo à esquerda do ponteiro.
+- Campos Nome, Usuário e Senha obrigatórios na tela de edição; o serviço de domínio não os exige. A importação (F7) precisa decidir o que fazer com linhas sem usuário ou senha.
+- Senhas geradas sem espaços e sem `' " ` + "`" + ` ´ ^ ~ ¨ , .`; o que o usuário digita não é restringido.
+- Somente endereços `http` e `https` são abertos.
+- Idioma conforme o sistema, sem seletor no aplicativo.
 
 ## Ambiente
 
@@ -73,7 +91,7 @@ As regras de negócio (2 níveis, exclusão só de categoria vazia, duplicação
 | F2 Domínio e SQLite | `models/`, `core/repository.py`, `models/sqlite_repository.py`, `core/vault_service.py` (CRUD, mover, duplicar, trocar senha mestra) | Suíte de contrato e regras de hierarquia passam | Sonnet; Haiku nos modelos e fixtures |
 | F3 Gerador e força | `core/password_generator.py`, `core/strength.py` (nota 0 a 10 a partir de `guesses_log10` do zxcvbn) | Testes de limites (8 e 32), classes de caracteres e faixas de nota | Haiku; Sonnet define a fórmula |
 | F4 Sessão | `core/session.py` (bloqueio após 3 min), `utils/clipboard.py` (limpa em 30 s se o conteúdo ainda for o copiado, e fica fora do histórico da área de transferência do Windows) | Testes com relógio simulado | Sonnet |
-| F5 Interface | Desbloqueio e criação do cofre (com aviso de que não há recuperação de senha), janela principal, diálogos, menus, duplo clique, barra de força, 50 ícones Lucide, temas claro e escuro | Testes pytest-qt cobrem os fluxos e a troca de tema | Sonnet na janela e viewmodels; Haiku em QSS, `.qrc` e diálogos simples |
+| F5 Interface | Desbloqueio e criação do cofre (com aviso de que não há recuperação de senha), janela principal, diálogos, menus, duplo clique, barra de força, 81 ícones Lucide, temas claro e escuro | Testes pytest-qt cobrem os fluxos e a troca de tema | Sonnet na janela e viewmodels; Haiku em QSS, `.qrc` e diálogos simples |
 | F6 Idiomas | `tr()`, arquivos `.ts`/`.qm` em en, pt_BR e es, `scripts/i18n.py` | Teste falha se houver texto sem tradução | Haiku |
 | F7 Importar, exportar, backup | `core/io_csv_xlsx.py`, `core/backup.py`, aviso de texto claro com confirmação | Ida e volta preserva as senhas exatamente; fórmulas neutralizadas; backup adulterado é recusado | Sonnet; Haiku no mapeamento de colunas |
 | F8 Serviço PHP | `public/index.php`, `src/`, `sql/schema.mysql.sql`, `bin/invite.php`, `config.example.php` (PSR-12 sugerido) | Testes de contrato passam | Sonnet em autenticação, versão e limite; Haiku no resto |

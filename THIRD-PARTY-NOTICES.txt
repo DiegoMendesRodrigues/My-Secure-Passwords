@@ -1,0 +1,25 @@
+Third-party components of My Secure Passwords
+=============================================
+
+Components used by the application today. Versions are the ones used in
+development; each package ships its own license text.
+
+Component              Version  License
+---------------------  -------  -----------------------------------------
+Qt / PySide6           6.12.1   LGPL-3.0 (also GPL-2.0 or GPL-3.0)
+shiboken6              6.12.1   LGPL-3.0 (also GPL-2.0 or GPL-3.0)
+SQLAlchemy             2.1.10   MIT
+typing_extensions      4.16.0   PSF-2.0
+cryptography           51.0.1   Apache-2.0 or BSD-3-Clause
+argon2-cffi            25.1.0   MIT
+argon2-cffi-bindings   26.2.0   MIT
+cffi                   2.1.1    MIT-0
+pycparser              3.12     BSD-3-Clause
+zxcvbn (Python)        4.5.0    MIT
+Lucide icons           1.93.0   ISC, parts MIT (from Feather)
+
+The full Lucide and Feather notices are in assets/icons/LICENSE.
+
+Listed in the project dependencies for later features, and not used yet:
+openpyxl, keyring and httpx. Their notices will be added with the features.
+The installers, once they exist, must include the license texts above.
