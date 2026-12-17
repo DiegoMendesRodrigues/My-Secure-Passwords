@@ -140,7 +140,16 @@ def start(
     listener = socket.socket()
     if port:
         listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    listener.bind(("127.0.0.1", port))
+    # A listener closed a moment ago may still be held by its accept loop.
+    deadline = time.monotonic() + 5
+    while True:
+        try:
+            listener.bind(("127.0.0.1", port))
+            break
+        except OSError:
+            if not port or time.monotonic() > deadline:
+                raise
+            time.sleep(0.05)
     listener.listen(5)
     log: dict = {"typed": b"", "server": None, "auth": []}
 

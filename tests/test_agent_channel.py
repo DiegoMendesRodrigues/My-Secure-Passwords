@@ -448,6 +448,9 @@ def test_default_location_on_other_systems_is_a_socket_file(monkeypatch):
     )
 
 
+@pytest.mark.skipif(
+    sys.platform != "win32", reason="the pipe needs ctypes.WinDLL (Windows)"
+)
 def test_open_channel_picks_the_pipe_on_windows(monkeypatch):
     monkeypatch.setattr(agent_channel.sys, "platform", "win32")
     location = rf"\\.\pipe\msp-test-{uuid.uuid4()}"
@@ -469,6 +472,9 @@ def test_open_channel_picks_the_socket_elsewhere(monkeypatch, socket_dir):
     assert channel.location == path
 
 
+@pytest.mark.skipif(
+    sys.platform != "win32", reason="the pipe needs ctypes.WinDLL (Windows)"
+)
 def test_open_channel_without_a_location_uses_the_default(monkeypatch):
     monkeypatch.setattr(agent_channel.sys, "platform", "win32")
 

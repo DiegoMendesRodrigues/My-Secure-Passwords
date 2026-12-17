@@ -4,7 +4,11 @@ Every test uses a pipe name of its own. The real pipe of the application is
 never opened, and no message box or dialog is ever shown.
 """
 
+import shutil
+import socket
 import struct
+import sys
+import tempfile
 import threading
 import time
 import types
@@ -74,11 +78,21 @@ class _FakeBoard:
 
 
 @pytest.fixture(autouse=True)
-def pipe_name(monkeypatch) -> str:
-    """Give every test a pipe name of its own, and never the real one."""
-    name = rf"\\.\pipe\msp-test-{uuid.uuid4()}"
-    monkeypatch.setattr(agent_channel, "PIPE_NAME", name)
-    return name
+def pipe_name(monkeypatch, request) -> str:
+    """Give every test a channel of its own, and never the real one.
+
+    On Windows it is a named pipe; elsewhere a Unix socket in a folder of
+    its own (short, as the length of a socket path is limited).
+    """
+    if sys.platform == "win32":
+        name = rf"\\.\pipe\msp-test-{uuid.uuid4()}"
+        monkeypatch.setattr(agent_channel, "PIPE_NAME", name)
+        return name
+    folder = tempfile.mkdtemp(prefix="msp")
+    request.addfinalizer(lambda: shutil.rmtree(folder, ignore_errors=True))
+    monkeypatch.setenv("XDG_RUNTIME_DIR", folder)
+    monkeypatch.setattr(agent_channel, "SOCKET_NAME", "a.sock")
+    return str(Path(folder) / "a.sock")
 
 
 @pytest.fixture(autouse=True)
@@ -123,12 +137,36 @@ def messages(monkeypatch):
 # Helpers
 
 
+class _SocketClient:
+    """The client side of a Unix socket, with the file-like calls used here."""
+
+    def __init__(self, path: str) -> None:
+        self._socket = socket.socket(socket.AF_UNIX)
+        self._socket.settimeout(5)
+        try:
+            self._socket.connect(path)
+        except OSError:
+            self._socket.close()
+            raise
+
+    def write(self, data: bytes) -> None:
+        self._socket.sendall(data)
+
+    def read(self, count: int) -> bytes:
+        return self._socket.recv(count)
+
+    def close(self) -> None:
+        self._socket.close()
+
+
 def _connect(path: str, deadline: float = 5.0):
-    """Open the pipe as a client, waiting while the server gets ready."""
+    """Open the channel as a client, waiting while the server gets ready."""
     end = time.monotonic() + deadline
     while True:
         try:
-            return open(path, "r+b", buffering=0)
+            if sys.platform == "win32":
+                return open(path, "r+b", buffering=0)
+            return _SocketClient(path)
         except OSError:
             if time.monotonic() > end:
                 raise
