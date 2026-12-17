@@ -33,6 +33,8 @@ return [
     // Largest request body and largest stored record, in bytes.
     'max_body_bytes' => 196608,
     'max_blob_bytes' => 65536,
+    // Larger limit for the one kind of record that holds a file.
+    'max_attachment_bytes' => 4292608,
 
     // Rate limits: [attempts, window in seconds].
     'limits' => [

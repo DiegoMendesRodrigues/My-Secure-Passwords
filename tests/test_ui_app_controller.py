@@ -4,7 +4,7 @@ import functools
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QEvent, QSettings, Qt
+from PySide6.QtCore import QEvent, QRect, QSettings, Qt
 from PySide6.QtGui import QAction, QGuiApplication
 from PySide6.QtWidgets import QApplication, QDialog, QMenu
 from shiboken6 import isValid
@@ -354,3 +354,50 @@ def test_closing_the_window_does_not_show_the_unlock_screen(controller, qtbot):
     controller.window.close()
     assert controller.window is None
     assert not controller.unlock_dialog.isVisible()
+
+
+# Window size
+
+
+@pytest.fixture
+def shown_maximized(monkeypatch) -> list[MainWindow]:
+    """Record the windows that are shown maximized."""
+    calls: list[MainWindow] = []
+    original = MainWindow.showMaximized
+
+    def spy(self, *args, **kwargs):
+        calls.append(self)
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(MainWindow, "showMaximized", spy)
+    return calls
+
+
+def test_the_window_opens_maximized(controller, qtbot, shown_maximized):
+    _unlock(controller, qtbot)
+    assert shown_maximized == [controller.window]
+
+
+def test_rebuilding_a_maximized_window_keeps_it_maximized(
+    controller, qtbot, shown_maximized
+):
+    _unlock(controller, qtbot)
+    old = controller.window
+    controller._rebuild_window()
+    assert controller.window is not old
+    assert shown_maximized == [old, controller.window]
+
+
+def test_rebuilding_a_normal_window_keeps_it_normal(
+    controller, qtbot, shown_maximized
+):
+    _unlock(controller, qtbot)
+    old = controller.window
+    old.showNormal()
+    geometry = QRect(100, 120, 700, 500)
+    old.setGeometry(geometry)
+    controller._rebuild_window()
+    assert controller.window is not old
+    assert shown_maximized == [old]
+    assert not controller.window.isMaximized()
+    assert controller.window.geometry() == geometry

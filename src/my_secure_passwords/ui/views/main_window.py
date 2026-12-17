@@ -3,24 +3,43 @@
 import uuid
 from collections.abc import Callable
 
-from PySide6.QtCore import QPoint, QSize, Qt, QUrl, Signal
+from PySide6.QtCore import (
+    QEvent,
+    QObject,
+    QPoint,
+    QSize,
+    Qt,
+    QTimer,
+    QUrl,
+    Signal,
+)
 from PySide6.QtGui import (
     QAction,
+    QBrush,
     QCloseEvent,
+    QColor,
     QDesktopServices,
     QKeySequence,
+    QPalette,
+    QShortcut,
+    QShowEvent,
 )
 from PySide6.QtWidgets import (
+    QApplication,
     QDialog,
     QHeaderView,
+    QLineEdit,
     QMainWindow,
     QMenu,
     QMessageBox,
     QSizePolicy,
     QSplitter,
+    QStyledItemDelegate,
+    QSystemTrayIcon,
     QToolBar,
     QTreeWidget,
     QTreeWidgetItem,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -32,25 +51,71 @@ from my_secure_passwords.core.credential_store import (
 from my_secure_passwords.core.errors import SecretStoreError, VaultError
 from my_secure_passwords.core.session import Session
 from my_secure_passwords.core.vault_service import VaultService, sort_key
-from my_secure_passwords.models.entities import Category, Credential
+from my_secure_passwords.models.entities import (
+    Attachment,
+    Category,
+    Credential,
+)
 from my_secure_passwords.models.remote_repository import RemoteRepository
+from my_secure_passwords.ui.components.busy import BusyNotice, busy
 from my_secure_passwords.ui.components.toast import show_toast
 from my_secure_passwords.ui.icons import (
     DEFAULT_CATEGORY_ICON,
     DEFAULT_CREDENTIAL_ICON,
+    app_icon,
     icon,
     menu_icon,
 )
 from my_secure_passwords.ui.messages import describe
-from my_secure_passwords.ui.theme import theme
+from my_secure_passwords.ui.preferences import Preferences
+from my_secure_passwords.ui.shortcuts import shortcuts
+from my_secure_passwords.ui.theme import colors, theme
 from my_secure_passwords.ui.views import transfer, web_service
 from my_secure_passwords.ui.views.category_dialog import CategoryDialog
 from my_secure_passwords.ui.views.credential_dialog import CredentialDialog
+from my_secure_passwords.ui.views.help_dialogs import (
+    AboutDialog,
+    ShortcutsDialog,
+)
 from my_secure_passwords.ui.views.password_dialog import ChangePasswordDialog
+from my_secure_passwords.ui.views.preferences_dialog import PreferencesDialog
+from my_secure_passwords.ui.views.trash_dialog import TrashDialog
 from my_secure_passwords.utils.clipboard import SecretClipboard
 from my_secure_passwords.utils.urls import web_url
 
 _ROLE = Qt.ItemDataRole.UserRole
+_CATEGORY_COLUMN = 3
+
+
+class _ExpiryDelegate(QStyledItemDelegate):
+    """Keep the text of an expired credential red, even when selected."""
+
+    def initStyleOption(self, option, index) -> None:
+        """Take the text color of the item for the selected state too."""
+        super().initStyleOption(option, index)
+        brush = index.data(Qt.ItemDataRole.ForegroundRole)
+        color = (
+            brush.color()
+            if isinstance(brush, QBrush)
+            and brush.style() != Qt.BrushStyle.NoBrush
+            else QColor(colors()["fg"])
+        )
+        for group in (
+            QPalette.ColorGroup.Active,
+            QPalette.ColorGroup.Inactive,
+        ):
+            option.palette.setColor(
+                group, QPalette.ColorRole.HighlightedText, color
+            )
+
+
+class _Row(QTreeWidgetItem):
+    """A credential row that sorts ignoring case and accents."""
+
+    def __lt__(self, other: QTreeWidgetItem) -> bool:
+        tree = self.treeWidget()
+        column = tree.sortColumn() if tree is not None else 0
+        return sort_key(self.text(column)) < sort_key(other.text(column))
 
 
 class MainWindow(QMainWindow):
@@ -58,6 +123,7 @@ class MainWindow(QMainWindow):
 
     closed = Signal()
     vault_moved = Signal(object)
+    preferences_changed = Signal()
 
     def __init__(
         self,
@@ -66,9 +132,11 @@ class MainWindow(QMainWindow):
         parent: QWidget | None = None,
         *,
         secrets: CredentialStore | None = None,
+        preferences: Preferences | None = None,
     ) -> None:
         super().__init__(parent)
         self._secrets = secrets
+        self._preferences = preferences
         self._session = session
         self._clipboard = clipboard
         self._categories: dict[uuid.UUID, Category] = {}
@@ -77,13 +145,30 @@ class MainWindow(QMainWindow):
         self.resize(960, 600)
 
         self.category_tree = QTreeWidget()
+        self.category_tree.setObjectName("categoryTree")
         self.category_tree.setHeaderLabels([self.tr("Categories")])
         self.category_tree.setExpandsOnDoubleClick(False)
+        self.category_tree.setTabKeyNavigation(False)
         self.credential_list = QTreeWidget()
-        self.credential_list.setHeaderLabels(
-            [self.tr("Name"), self.tr("User name"), self.tr("URL")]
+        self.credential_list.setItemDelegate(
+            _ExpiryDelegate(self.credential_list)
         )
+        self.credential_list.setHeaderLabels(
+            [
+                self.tr("Name"),
+                self.tr("User name"),
+                self.tr("URL"),
+                self.tr("Category"),
+            ]
+        )
+        self.credential_list.setColumnHidden(_CATEGORY_COLUMN, True)
         self.credential_list.setRootIsDecorated(False)
+        self.credential_list.setSortingEnabled(True)
+        self.credential_list.sortByColumn(0, Qt.SortOrder.AscendingOrder)
+        self.search = QLineEdit()
+        self.search.setPlaceholderText(self.tr("Search credentials"))
+        self.search.setClearButtonEnabled(True)
+        self.search.textChanged.connect(lambda *_: self.reload_credentials())
         self.credential_list.header().setSectionResizeMode(
             QHeaderView.ResizeMode.Stretch
         )
@@ -105,6 +190,10 @@ class MainWindow(QMainWindow):
                     t, m, a, pos
                 )
             )
+        for tree in (self.category_tree, self.credential_list):
+            tree.itemSelectionChanged.connect(
+                lambda t=tree: self._bold_selection(t)
+            )
         self.category_tree.currentItemChanged.connect(
             lambda *_: self.reload_credentials()
         )
@@ -117,10 +206,24 @@ class MainWindow(QMainWindow):
 
         splitter = QSplitter()
         splitter.addWidget(self.category_tree)
-        splitter.addWidget(self.credential_list)
+        right = QWidget()
+        right_layout = QVBoxLayout(right)
+        right_layout.setContentsMargins(0, 0, 0, 0)
+        right_layout.addWidget(self.search)
+        right_layout.addWidget(self.credential_list)
+        splitter.addWidget(right)
         splitter.setStretchFactor(1, 1)
         splitter.setSizes([260, 700])
         self.setCentralWidget(splitter)
+        # Tab moves between the two lists, and back again.
+        # Tab alternates between the two lists; the search is reached by
+        # its shortcut or by a click.
+        self.search.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
+        self.setTabOrder(self.category_tree, self.credential_list)
+        self.category_tree.setFocus()
+        QApplication.instance().focusChanged.connect(self._focus_changed)
+        self.category_tree.installEventFilter(self)
+        self.credential_list.installEventFilter(self)
 
         toolbar = QToolBar()
         toolbar.setMovable(False)
@@ -130,22 +233,17 @@ class MainWindow(QMainWindow):
         self.new_category_action = self._action(
             self.tr("New category"),
             self.new_category,
-            "Ctrl+Shift+N",
+            "",
             "folder-plus",
         )
         self.new_credential_action = self._action(
             self.tr("New credential"),
             self.new_credential,
-            "Ctrl+N",
+            "",
             "user-round-plus",
         )
         self.lock_action = self._action(
-            self.tr("Lock"), session.lock, "Ctrl+L", "lock"
-        )
-        self.password_action = self._action(
-            self.tr("Change master password"),
-            self.change_password,
-            icon_name="rotate-ccw-key",
+            self.tr("Lock"), session.lock, "", "lock"
         )
         toolbar.addAction(self.new_category_action)
         toolbar.addAction(self.new_credential_action)
@@ -155,8 +253,41 @@ class MainWindow(QMainWindow):
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
         )
         toolbar.addWidget(spacer)
+        self.trash_button_action = self._action(
+            self.tr("Trash"), self.show_trash, "", "trash"
+        )
+        toolbar.addAction(self.trash_button_action)
         toolbar.addAction(self.lock_action)
-        toolbar.addAction(self.password_action)
+        # Only the lists and the search take the Tab key.
+        for button in toolbar.findChildren(QWidget):
+            button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._tray: QSystemTrayIcon | None = None
+        self.copy_username_action = self._action(
+            self.tr("Copy user name"), self.copy_username
+        )
+        self.copy_password_action = self._action(
+            self.tr("Copy password"), self.copy_password
+        )
+        self.open_url_action = self._action(self.tr("Open URL"), self.open_url)
+        self.search_action = self._action(
+            self.tr("Search credentials"), self.search.setFocus
+        )
+        self.minimize_action = self._action(
+            self.tr("Minimize to the system tray"),
+            self.minimize_to_tray,
+        )
+        # These work anywhere in the window, not only from a menu.
+        for action in (
+            self.new_category_action,
+            self.new_credential_action,
+            self.lock_action,
+            self.copy_username_action,
+            self.copy_password_action,
+            self.open_url_action,
+            self.minimize_action,
+            self.search_action,
+        ):
+            self.addAction(action)
         file_menu = self.menuBar().addMenu(self.tr("File"))
         self.import_action = file_menu.addAction(
             self.tr("Import credentials…"), self.import_credentials
@@ -176,15 +307,223 @@ class MainWindow(QMainWindow):
             else self.tr("Move the vault to the web service…"),
             self.move_vault,
         )
+        file_menu.addSeparator()
+        self.trash_action = file_menu.addAction(
+            self.tr("Trash…"), self.show_trash
+        )
+        file_menu.addSeparator()
+        self.preferences_action = file_menu.addAction(
+            self.tr("Preferences…"), self.show_preferences
+        )
+        help_menu = self.menuBar().addMenu(self.tr("Help"))
+        self.manual_action = help_menu.addAction(self.tr("User manual"))
+        self.manual_action.setEnabled(False)
+        self.shortcuts_action = help_menu.addAction(
+            self.tr("Keyboard shortcuts"), self.show_shortcuts
+        )
+        help_menu.addSeparator()
+        self.about_action = help_menu.addAction(
+            self.tr("About"), self.show_about
+        )
+        self.updates_action = help_menu.addAction(self.tr("Check for updates"))
+        self.updates_action.setEnabled(False)
+        self.file_menu = file_menu
+        self.help_menu = help_menu
+        self._menu_shortcuts = {
+            name: QShortcut(
+                QKeySequence(),
+                self,
+                lambda m=menu: self._open_menu(m),
+            )
+            for name, menu in (
+                ("file_menu", file_menu),
+                ("help_menu", help_menu),
+            )
+        }
+        shortcuts.changed.connect(self.apply_shortcuts)
+        self.apply_shortcuts()
         self._menu_icons = {
+            self.manual_action: "book-open",
+            self.shortcuts_action: "keyboard",
+            self.about_action: "info",
+            self.updates_action: "refresh-cw",
             self.move_action: "hard-drive" if remote else "cloud",
+            self.preferences_action: "settings",
+            self.trash_action: "trash",
             self.import_action: "file-down",
             self.export_action: "file-up",
             self.backup_action: "hard-drive-download",
         }
         self._set_menu_icons()
         theme.changed.connect(self._theme_changed)
+        self._expiry_timer = QTimer(self)
+        self._expiry_timer.setInterval(30_000)
+        self._expiry_timer.timeout.connect(self.refresh_expiry)
+        self._expiry_timer.start()
         self.reload()
+
+    def apply_shortcuts(self) -> None:
+        """Give every action the key sequence the user chose."""
+        for name, action in (
+            ("new_category", self.new_category_action),
+            ("new_credential", self.new_credential_action),
+            ("lock", self.lock_action),
+            ("copy_username", self.copy_username_action),
+            ("copy_password", self.copy_password_action),
+            ("open_url", self.open_url_action),
+            ("minimize", self.minimize_action),
+            ("search", self.search_action),
+            ("manual", self.manual_action),
+        ):
+            action.setShortcut(QKeySequence(shortcuts.key(name)))
+        for name, shortcut in self._menu_shortcuts.items():
+            shortcut.setKey(QKeySequence(shortcuts.key(name)))
+
+    @staticmethod
+    def _bold_selection(tree: QTreeWidget) -> None:
+        """Show the selected items in bold and the others in regular."""
+        stack = [tree.topLevelItem(i) for i in range(tree.topLevelItemCount())]
+        while stack:
+            item = stack.pop()
+            stack.extend(item.child(i) for i in range(item.childCount()))
+            bold = item.isSelected()
+            for column in range(tree.columnCount()):
+                font = item.font(column)
+                if font.bold() != bold:
+                    font.setBold(bold)
+                    item.setFont(column, font)
+
+    def showEvent(self, event: QShowEvent) -> None:
+        """Make sure something is selected when the window appears."""
+        super().showEvent(event)
+        tree = self.category_tree
+        if not tree.selectedItems() and tree.topLevelItemCount() > 0:
+            first = tree.topLevelItem(0)
+            tree.setCurrentItem(first)
+            first.setSelected(True)
+        self._bold_selection(tree)
+
+    def _focus_changed(self, _old: object, new: object) -> None:
+        """Keep a single selected item on the screen: in the focused list."""
+        if new is self.credential_list:
+            if (
+                self.credential_list.currentItem() is None
+                and self.credential_list.topLevelItemCount() > 0
+            ):
+                first = self.credential_list.topLevelItem(0)
+                self.credential_list.setCurrentItem(first)
+            item = self.credential_list.currentItem()
+            if item is not None:
+                item.setSelected(True)
+            self.category_tree.clearSelection()
+        elif new is self.category_tree:
+            item = self.category_tree.currentItem()
+            if item is not None:
+                item.setSelected(True)
+            self.credential_list.clearSelection()
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:
+        """Open the selected item for editing when Enter is pressed."""
+        if (
+            event.type() == QEvent.Type.KeyPress
+            and event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
+            and event.modifiers() == Qt.KeyboardModifier.NoModifier
+        ):
+            if watched is self.category_tree:
+                if self.category_tree.currentItem() is not None:
+                    self.edit_category()
+                    return True
+            elif watched is self.credential_list:
+                if self.credential_list.currentItem() is not None:
+                    self.edit_credential()
+                    return True
+        return super().eventFilter(watched, event)
+
+    def show_trash(self) -> None:
+        """Open the trash."""
+        service = self._session.service
+        if service is None:
+            return
+        dialog = TrashDialog(service, self, on_change=self.reload)
+        dialog.exec()
+        dialog.deleteLater()
+
+    def show_preferences(self) -> None:
+        """Open the preferences and apply what the user changes."""
+        if self._preferences is None:
+            return
+        dialog = PreferencesDialog(self._preferences, self)
+        dialog.password_requested.connect(self.change_password)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            self._preferences.store(*dialog.choices())
+            self.preferences_changed.emit()
+        dialog.deleteLater()
+
+    def _open_menu(self, menu: QMenu) -> None:
+        """Open a menu of the menu bar from the keyboard."""
+        bar = self.menuBar()
+        rect = bar.actionGeometry(menu.menuAction())
+        menu.popup(bar.mapToGlobal(rect.bottomLeft()))
+
+    def show_shortcuts(self) -> None:
+        """Show the list of keyboard shortcuts."""
+        ShortcutsDialog(self).exec()
+
+    def show_about(self) -> None:
+        """Show the About window."""
+        AboutDialog(self).exec()
+
+    # System tray
+
+    def minimize_to_tray(self) -> None:
+        """Hide the window and keep an icon in the system tray.
+
+        Without a system tray (some Linux desktops) it is a plain minimize.
+        """
+        if not QSystemTrayIcon.isSystemTrayAvailable():
+            self.showMinimized()
+            return
+        if self._tray is None:
+            tray = QSystemTrayIcon(app_icon(), self)
+            tray.setToolTip(APP_NAME)
+            menu = QMenu()
+            menu.addAction(self.tr("Restore"), self.restore_from_tray)
+            menu.addAction(self.tr("Lock"), self._session.lock)
+            menu.addSeparator()
+            menu.addAction(self.tr("Quit"), self.close)
+            tray.setContextMenu(menu)
+            tray.activated.connect(self._tray_activated)
+            self._tray = tray
+            self._tray_menu = menu
+        self._tray.show()
+        self.hide()
+
+    def restore_from_tray(self) -> None:
+        """Show the window again and remove the tray icon."""
+        if self._tray is not None:
+            self._tray.hide()
+        self.showNormal()
+        self.raise_()
+        self.activateWindow()
+
+    def _tray_activated(
+        self, reason: QSystemTrayIcon.ActivationReason
+    ) -> None:
+        if reason in (
+            QSystemTrayIcon.ActivationReason.Trigger,
+            QSystemTrayIcon.ActivationReason.DoubleClick,
+        ):
+            self.restore_from_tray()
+
+    def changeEvent(self, event: QEvent) -> None:
+        """Send the window to the tray when the user minimizes it."""
+        super().changeEvent(event)
+        if (
+            event.type() == QEvent.Type.WindowStateChange
+            and self.isMinimized()
+            and QSystemTrayIcon.isSystemTrayAvailable()
+        ):
+            QTimer.singleShot(0, self.minimize_to_tray)
 
     def _theme_changed(self) -> None:
         """Redraw the icons, whose color follows the theme."""
@@ -216,7 +555,8 @@ class MainWindow(QMainWindow):
         nodes: dict[uuid.UUID, QTreeWidgetItem] = {}
         # Roots first; the sort is stable, so names stay in order.
         for category in sorted(
-            categories, key=lambda item: item.parent_id is not None
+            categories,
+            key=lambda item: (item.parent_id is not None, sort_key(item.name)),
         ):
             node = QTreeWidgetItem([category.name])
             node.setIcon(0, icon(category.icon))
@@ -229,38 +569,103 @@ class MainWindow(QMainWindow):
         self.category_tree.expandAll()
         if nodes:
             fallback = self.category_tree.topLevelItem(0)
-            self.category_tree.setCurrentItem(nodes.get(select, fallback))
+            chosen = nodes.get(select, fallback)
+            self.category_tree.setCurrentItem(chosen)
+            chosen.setSelected(True)
+            self._bold_selection(self.category_tree)
         self.category_tree.blockSignals(False)
         self.reload_credentials()
 
     def reload_credentials(self) -> None:
-        """Show the credentials of the selected category."""
+        """Show the credentials of the selected category, or the matches."""
         service = self._session.service
         category = self.current_category()
         current = self.current_credential()
+        query = sort_key(self.search.text().strip())[0]
+        self.credential_list.setSortingEnabled(False)
         self.credential_list.clear()
         self._credentials = {}
         self.new_credential_action.setEnabled(category is not None)
+        self.credential_list.setColumnHidden(_CATEGORY_COLUMN, not query)
         if service is None or category is None:
+            self.credential_list.setSortingEnabled(True)
             return
         try:
-            credentials = service.credentials(category.id)
+            if query:
+                shown = [
+                    (credential, self._category_path(owner))
+                    for owner in self._categories.values()
+                    for credential in service.credentials(owner.id)
+                    if self._matches(credential, query)
+                ]
+            else:
+                shown = [
+                    (credential, "")
+                    for credential in service.credentials(category.id)
+                ]
         except VaultError as error:
             self._report(error)
+            self.credential_list.setSortingEnabled(True)
             return
-        for credential in credentials:
+        for credential, path in shown:
             self._credentials[credential.id] = credential
-            row = QTreeWidgetItem(
-                [credential.name, credential.username, credential.url]
+            row = _Row(
+                [credential.name, credential.username, credential.url, path]
             )
             row.setIcon(0, icon(credential.icon))
             row.setData(0, _ROLE, str(credential.id))
             self.credential_list.addTopLevelItem(row)
+            self._paint_expiry(row, credential)
             if current is not None and current.id == credential.id:
                 self.credential_list.setCurrentItem(row)
+        self.credential_list.setSortingEnabled(True)
+        if not self.credential_list.hasFocus():
+            self.credential_list.clearSelection()
+        self._bold_selection(self.credential_list)
+
+    def _paint_expiry(
+        self, row: QTreeWidgetItem, credential: Credential
+    ) -> None:
+        """Show the text of an expired credential in red."""
+        brush = (
+            QBrush(QColor(colors()["danger"]))
+            if credential.is_expired()
+            else QBrush()
+        )
+        for column in range(self.credential_list.columnCount()):
+            row.setForeground(column, brush)
+
+    def refresh_expiry(self) -> None:
+        """Repaint the rows, as credentials expire while the app is open."""
+        for index in range(self.credential_list.topLevelItemCount()):
+            row = self.credential_list.topLevelItem(index)
+            credential = self._credentials.get(uuid.UUID(row.data(0, _ROLE)))
+            if credential is not None:
+                self._paint_expiry(row, credential)
+
+    @staticmethod
+    def _matches(credential: Credential, query: str) -> bool:
+        """Tell whether a credential matches the search (not the password)."""
+        text = " ".join(
+            (
+                credential.name,
+                credential.description,
+                credential.url,
+                credential.username,
+            )
+        )
+        return query in sort_key(text)[0]
+
+    def _category_path(self, category: Category) -> str:
+        parent = self._categories.get(category.parent_id)
+        if parent is None:
+            return category.name
+        return f"{parent.name} / {category.name}"
 
     def wipe(self) -> None:
         """Remove every decrypted value from the window."""
+        if self._tray is not None:
+            self._tray.hide()
         self.category_tree.blockSignals(True)
         self.category_tree.clear()
         self.credential_list.clear()
@@ -367,10 +772,10 @@ class MainWindow(QMainWindow):
             self._apply(lambda s: s.duplicate_category(category).id)
 
     def delete_category(self) -> None:
-        """Delete the selected category if it is empty."""
+        """Move the selected category to the trash if it is empty."""
         category = self.current_category()
         if category is not None and self.confirm(category.name):
-            self._apply(lambda s: s.delete_category(category))
+            self._apply(lambda s: s.trash_category(category) and None)
 
     def _edit_category_dialog(self, category: Category) -> None:
         roots = [c for c in self._categories.values() if c.parent_id is None]
@@ -409,10 +814,10 @@ class MainWindow(QMainWindow):
             )
 
     def delete_credential(self) -> None:
-        """Delete the selected credential."""
+        """Move the selected credential to the trash."""
         credential = self.current_credential()
         if credential is not None and self.confirm(credential.name):
-            self._apply(lambda s: s.delete_credential(credential))
+            self._apply(lambda s: s.trash_credential(credential) and None)
 
     def copy_username(self) -> None:
         """Copy the user name of the selected credential."""
@@ -440,16 +845,59 @@ class MainWindow(QMainWindow):
             QDesktopServices.openUrl(QUrl(url))
 
     def _edit_credential_dialog(self, credential: Credential) -> None:
+        service = self._session.service
+        stored = []
+        if service is not None and credential.version:
+            try:
+                stored = service.attachments(credential.id)
+            except VaultError as error:
+                self._report(error)
+        holder: list[CredentialDialog] = []
+
+        def save(notice: BusyNotice) -> None:
+            dialog = holder[0]
+            added, removed = dialog.attachment_changes()
+            result = dialog.result_credential()
+            # The storage work runs in another thread so that the icon of
+            # the notice keeps turning; the screen is updated afterwards.
+            self._apply(
+                lambda s: notice.run(
+                    lambda: self._save_with_attachments(
+                        s, result, added, removed
+                    )
+                )
+            )
+
         dialog = CredentialDialog(
             credential,
             self._category_labels(),
             self,
             clipboard=self._clipboard,
+            attachments=stored,
+            on_save=save,
         )
-        if dialog.exec() == QDialog.DialogCode.Accepted:
-            result = dialog.result_credential()
-            self._apply(lambda s: s.save_credential(result).category_id)
+        holder.append(dialog)
+        if dialog.exec() == QDialog.DialogCode.Accepted and not dialog.saved:
+            # The dialog was closed without its own save (a caller that
+            # replaces it); save here, with the same notice.
+            with busy(self, self.tr("Saving…")) as notice:
+                save(notice)
         dialog.deleteLater()
+
+    @staticmethod
+    def _save_with_attachments(
+        service: VaultService,
+        credential: Credential,
+        added: list[tuple[str, bytes]],
+        removed: list[Attachment],
+    ) -> uuid.UUID:
+        """Save a credential, then its attachment changes."""
+        saved = service.save_credential(credential)
+        for attachment in removed:
+            service.delete_attachment(attachment)
+        for name, data in added:
+            service.add_attachment(saved.id, name, data)
+        return saved.category_id
 
     def _category_labels(self) -> list[tuple[uuid.UUID, str]]:
         labels = []
@@ -529,11 +977,11 @@ class MainWindow(QMainWindow):
         QMessageBox.warning(self, APP_NAME, text)
 
     def confirm(self, name: str) -> bool:
-        """Ask before deleting."""
+        """Ask before moving something to the trash."""
         answer = QMessageBox.question(
             self,
             APP_NAME,
-            self.tr('Delete "{0}"? This cannot be undone.').format(name),
+            self.tr('Move "{0}" to the trash?').format(name),
         )
         return answer == QMessageBox.StandardButton.Yes
 
@@ -556,5 +1004,7 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         """Tell the controller that the user closed the application."""
+        if self._tray is not None:
+            self._tray.hide()
         super().closeEvent(event)
         self.closed.emit()

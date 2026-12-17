@@ -28,7 +28,10 @@ QLineEdit:focus, QPlainTextEdit:focus, QSpinBox:focus, QComboBox:focus {
 QTreeWidget::item { padding: 4px 2px; }
 QTreeWidget, QListWidget { outline: 0; }
 QTreeWidget::item:selected, QListWidget::item:selected {
-    background: $tint; color: $fg;
+    background: $tint;
+}
+#categoryTree::item:selected, #attachmentList::item:selected {
+    color: $selected_text;
 }
 QHeaderView::section {
     background: $panel; color: $fg; border: none; padding: 6px;

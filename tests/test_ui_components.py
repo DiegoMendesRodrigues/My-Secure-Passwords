@@ -2,8 +2,10 @@
 
 import pytest
 from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QWidget
 
 from my_secure_passwords.core.strength import MAX_SCORE, password_score
+from my_secure_passwords.ui.components.busy import BusyNotice, busy
 from my_secure_passwords.ui.components.icon_picker import IconPicker
 from my_secure_passwords.ui.components.strength_bar import (
     StrengthBar,
@@ -106,3 +108,54 @@ def test_icon_picker_items_have_name_tooltips(qtbot):
     qtbot.addWidget(picker)
     for row, name in enumerate(ICON_NAMES):
         assert picker.item(row).toolTip() == name
+
+
+def test_icon_picker_offers_one_hundred_twenty_icons(qtbot):
+    picker = IconPicker(DEFAULT_CREDENTIAL_ICON)
+    qtbot.addWidget(picker)
+    assert picker.count() == 120
+
+
+# Busy notice
+
+
+def _shown_parent(qtbot) -> QWidget:
+    parent = QWidget()
+    parent.resize(500, 300)
+    qtbot.addWidget(parent)
+    parent.show()
+    qtbot.waitExposed(parent)
+    return parent
+
+
+def test_busy_notice_has_the_text_and_an_icon(qtbot):
+    parent = _shown_parent(qtbot)
+    notice = BusyNotice("Saving…", parent)
+    assert notice.message.text() == "Saving…"
+    assert not notice.picture.pixmap().isNull()
+
+
+def test_busy_notice_is_centered_on_its_window(qtbot):
+    parent = _shown_parent(qtbot)
+    with busy(parent, "Saving…") as notice:
+        assert notice.isVisible()
+        centers = (notice.geometry().center(), parent.geometry().center())
+    assert abs(centers[0].x() - centers[1].x()) <= 2
+    assert abs(centers[0].y() - centers[1].y()) <= 2
+
+
+def test_busy_notice_is_removed_after_the_block(qtbot):
+    parent = _shown_parent(qtbot)
+    with busy(parent, "Saving…") as notice:
+        pass
+    assert not notice.isVisible()
+    qtbot.waitUntil(lambda: not parent.findChildren(BusyNotice), timeout=5000)
+
+
+def test_busy_notice_is_removed_when_the_block_raises(qtbot):
+    parent = _shown_parent(qtbot)
+    with pytest.raises(RuntimeError):
+        with busy(parent, "Saving…") as notice:
+            raise RuntimeError("failed")
+    assert not notice.isVisible()
+    qtbot.waitUntil(lambda: not parent.findChildren(BusyNotice), timeout=5000)

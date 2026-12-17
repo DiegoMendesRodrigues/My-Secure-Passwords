@@ -2,7 +2,7 @@
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 
 from my_secure_passwords.core.vault_format import RecordType
 
@@ -26,9 +26,35 @@ class EncryptedRecord:
     updated_at: datetime | None = None
 
 
+def parse_time(text: str) -> datetime | None:
+    """Read a stored time (ISO 8601); empty or invalid text means none.
+
+    A time without a zone is taken as UTC.
+    """
+    if not text:
+        return None
+    try:
+        value = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    return value if value.tzinfo else value.replace(tzinfo=UTC)
+
+
+def format_time(value: datetime | None) -> str:
+    """Write a time the way it is stored: ISO 8601 in UTC, or empty."""
+    if value is None:
+        return ""
+    if value.tzinfo is None:
+        value = value.astimezone()
+    return value.astimezone(UTC).replace(microsecond=0).isoformat()
+
+
 @dataclass(frozen=True)
 class Category:
-    """A decrypted category."""
+    """A decrypted category.
+
+    ``deleted_at`` is set while the category is in the trash.
+    """
 
     id: uuid.UUID
     name: str
@@ -36,6 +62,32 @@ class Category:
     parent_id: uuid.UUID | None = None
     version: int = 0
     updated_at: datetime | None = None
+    deleted_at: str = ""
+
+    @property
+    def deleted(self) -> bool:
+        """Tell whether the category is in the trash."""
+        return bool(self.deleted_at)
+
+
+@dataclass(frozen=True)
+class Attachment:
+    """A decrypted file attached to a credential.
+
+    The content is left out of ``repr`` so it does not reach logs.
+    """
+
+    id: uuid.UUID
+    credential_id: uuid.UUID
+    name: str
+    data: bytes = field(default=b"", repr=False)
+    version: int = 0
+    updated_at: datetime | None = None
+
+    @property
+    def size(self) -> int:
+        """The size of the file in bytes."""
+        return len(self.data)
 
 
 @dataclass(frozen=True)
@@ -56,3 +108,17 @@ class Credential:
     password: str = field(default="", repr=False)
     version: int = 0
     updated_at: datetime | None = None
+    expires_at: str = ""
+    deleted_at: str = ""
+
+    @property
+    def deleted(self) -> bool:
+        """Tell whether the credential is in the trash."""
+        return bool(self.deleted_at)
+
+    def is_expired(self, now: datetime | None = None) -> bool:
+        """Tell whether the expiry time, if there is one, has passed."""
+        expires = parse_time(self.expires_at)
+        if expires is None:
+            return False
+        return expires <= (now or datetime.now(UTC))

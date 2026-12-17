@@ -30,6 +30,10 @@ ICON_NAMES = tuple(
     chart-line utensils coffee dumbbell bus train-front ship map-pin
     paw-print school hospital pill wrench settings headphones
     message-square
+    apple baby bed bitcoin brush bug cake cat church clapperboard compass
+    cookie crown dog droplet factory flame flower fuel guitar hammer
+    hand-coins handshake lamp leaf lightbulb map medal mountain newspaper
+    palette pizza rocket scale shirt sun trophy tent gem
     """.split()
 )
 # Drawings of buttons, not offered for categories and credentials.
@@ -37,7 +41,7 @@ UI_ICON_NAMES = tuple(
     """
     copy external-link eye eye-off save x folder-plus
     user-round-plus rotate-ccw-key archive-restore file-down file-up
-    hard-drive-download
+    hard-drive-download info keyboard refresh-cw trash paperclip
     """.split()
 )
 

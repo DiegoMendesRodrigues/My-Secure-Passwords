@@ -6,6 +6,9 @@ from PySide6.QtCore import QStandardPaths
 
 APP_NAME = "My Secure Passwords"
 APP_VERSION = "0.1.0"
+REPOSITORY_URL = "https://github.com/DiegoMendesRodrigues/My-Secure-Passwords"
+WEBSITE_URL = "https://mysecurepasswords.aplicativoia.online/"
+SUPPORT_EMAIL = "support@mysecurepasswords.aplicativoia.online"
 
 # The default vault lives in Documents: an MSIX package redirects AppData
 # and deletes it on uninstall.

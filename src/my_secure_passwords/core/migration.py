@@ -8,7 +8,7 @@ from my_secure_passwords.core.errors import (
     NotFoundError,
 )
 from my_secure_passwords.core.repository import VaultRepository
-from my_secure_passwords.core.vault_format import RecordType, VaultHeader
+from my_secure_passwords.core.vault_format import VaultHeader
 from my_secure_passwords.models.entities import EncryptedRecord
 
 
@@ -25,7 +25,7 @@ def _fingerprint(record: EncryptedRecord) -> tuple:
 
 def _order(record: EncryptedRecord) -> tuple[bool, int]:
     """Roots first, then subcategories, then credentials."""
-    return (record.type == RecordType.CREDENTIAL, record.depth)
+    return (int(record.type), record.depth)
 
 
 def copy_vault(source: VaultRepository, target: VaultRepository) -> int:

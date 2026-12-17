@@ -3,6 +3,7 @@
 import dataclasses
 import uuid
 
+from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -14,6 +15,7 @@ from PySide6.QtWidgets import (
 
 from my_secure_passwords.models.entities import Category
 from my_secure_passwords.ui.components.icon_picker import IconPicker
+from my_secure_passwords.ui.shortcuts import shortcuts
 
 
 class CategoryDialog(QDialog):
@@ -63,6 +65,10 @@ class CategoryDialog(QDialog):
         for button in buttons.buttons():
             button.setProperty("tall", True)
         save = buttons.button(QDialogButtonBox.StandardButton.Save)
+        save.setShortcut(QKeySequence(shortcuts.key("save")))
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setShortcut(
+            QKeySequence(shortcuts.key("cancel"))
+        )
         self.name.textChanged.connect(
             lambda text: save.setEnabled(bool(text.strip()))
         )

@@ -1,10 +1,10 @@
 """Storage interface shared by the local file and the web service."""
 
 import uuid
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator
 from typing import Protocol
 
-from my_secure_passwords.core.vault_format import VaultHeader
+from my_secure_passwords.core.vault_format import RecordType, VaultHeader
 from my_secure_passwords.models.entities import EncryptedRecord
 
 
@@ -15,8 +15,10 @@ class VaultRepository(Protocol):
     item must not exist yet. Implementations check the parts of the
     hierarchy that are stored in clear, atomically with the write:
 
-    * the parent of a record is an existing category;
+    * the parent of a category or credential is an existing category, and
+      the parent of an attachment is an existing credential;
     * categories have at most two levels;
+    * a credential has at most ``MAX_ATTACHMENTS`` attachments;
     * a category with children cannot be deleted;
     * a record never changes type.
     """
@@ -35,8 +37,17 @@ class VaultRepository(Protocol):
             ConflictError: The stored version is not the expected one.
         """
 
-    def list_records(self) -> Iterator[EncryptedRecord]:
-        """Yield every record in no particular order."""
+    def list_records(
+        self,
+        types: Collection[RecordType] | None = None,
+        parent_id: uuid.UUID | None = None,
+    ) -> Iterator[EncryptedRecord]:
+        """Yield the records in no particular order.
+
+        Without arguments every record is returned; ``types`` keeps only
+        those kinds and ``parent_id`` only the children of a record. Asking
+        for the kinds that are needed keeps the large attachments away.
+        """
 
     def get(self, record_id: uuid.UUID) -> EncryptedRecord:
         """Return one record.

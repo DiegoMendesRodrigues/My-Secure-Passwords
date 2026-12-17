@@ -972,6 +972,10 @@ def test_file_menu_has_the_import_export_and_backup_actions(
         "Back up the vault…",
         "",
         "Move the vault to the web service…",
+        "",
+        "Trash…",
+        "",
+        "Preferences…",
     ]
     assert menu.actions()[0] is window.import_action
     assert menu.actions()[1] is window.export_action
@@ -1049,6 +1053,10 @@ def test_file_menu_actions_do_nothing_while_locked(
                 "Fazer backup do cofre…",
                 "",
                 "Mover o cofre para o serviço web…",
+                "",
+                "Lixeira…",
+                "",
+                "Preferências…",
             ],
             EXPORT_WARNING_PT,
         ),
@@ -1062,6 +1070,10 @@ def test_file_menu_actions_do_nothing_while_locked(
                 "Hacer copia de seguridad de la bóveda…",
                 "",
                 "Mover la bóveda al servicio web…",
+                "",
+                "Papelera…",
+                "",
+                "Preferencias…",
             ],
             EXPORT_WARNING_ES,
         ),

@@ -290,7 +290,9 @@ def test_body_that_is_not_a_json_object_is_bad_request(
 
 
 def test_body_above_max_body_bytes_is_too_large(php_service: PhpService):
-    raw = '{"pad": "' + "a" * 200_000 + '"}'
+    # The limit now grows to fit the largest attachment (about 5.79 MB),
+    # so the body must be larger than that.
+    raw = '{"pad": "' + "a" * 5_800_000 + '"}'
     response = send(php_service, "records.list", raw=raw, token=new_token())
     assert_error(response, 413, "payload_too_large")
 
@@ -457,7 +459,7 @@ def test_token_already_in_use_conflicts_and_keeps_the_invite(
 @pytest.mark.parametrize(
     "change",
     [
-        {"type": 3},
+        {"type": 4},
         {"type": "1"},
         {"type": None},
         {"depth": 2},

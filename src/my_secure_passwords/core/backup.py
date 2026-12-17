@@ -35,7 +35,7 @@ BACKUP_VERSION = 1
 FILE_EXTENSION = ".mspbackup"
 # A personal vault is far smaller; the limit stops a crafted backup from
 # exhausting the memory while it is being decompressed.
-MAX_PLAINTEXT_SIZE = 512 * 1024 * 1024
+MAX_PLAINTEXT_SIZE = 1024 * 1024 * 1024
 
 _PREFIX = struct.Struct(">4sH")
 _CREATED_AT = struct.Struct(">Q")

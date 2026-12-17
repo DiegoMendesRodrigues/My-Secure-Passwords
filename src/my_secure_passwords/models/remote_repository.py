@@ -11,7 +11,7 @@ import hashlib
 import ipaddress
 import secrets
 import uuid
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator
 from datetime import datetime
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
@@ -33,7 +33,7 @@ from my_secure_passwords.core.vault_format import RecordType, VaultHeader
 from my_secure_passwords.models.entities import EncryptedRecord
 
 API_PATH = "/api/v1/"
-TIMEOUT_SECONDS = 20.0
+TIMEOUT_SECONDS = 60.0
 PAGE_SIZE = 200
 # A vault never needs more pages than this; it stops a looping server.
 MAX_PAGES = 10_000
@@ -154,15 +154,28 @@ class RemoteRepository:
         )
         return self._int(data, "version")
 
-    def list_records(self) -> Iterator[EncryptedRecord]:
-        """Yield every record, a page at a time."""
+    def list_records(
+        self,
+        types: Collection[RecordType] | None = None,
+        parent_id: uuid.UUID | None = None,
+    ) -> Iterator[EncryptedRecord]:
+        """Yield the records, a page at a time."""
         cursor = None
         for _page in range(MAX_PAGES):
-            data = self._call(
-                "records.list", {"cursor": cursor, "limit": PAGE_SIZE}
-            )
+            request: dict[str, Any] = {"cursor": cursor, "limit": PAGE_SIZE}
+            if types is not None:
+                request["types"] = sorted(int(kind) for kind in types)
+            if parent_id is not None:
+                request["parent_id"] = str(parent_id)
+            data = self._call("records.list", request)
             for item in self._items(data):
-                yield self._record(item)
+                record = self._record(item)
+                # A service that predates the filters sends everything.
+                if types is not None and record.type not in types:
+                    continue
+                if parent_id is not None and record.parent_id != parent_id:
+                    continue
+                yield record
             cursor = data.get("next_cursor")
             if cursor is None:
                 return

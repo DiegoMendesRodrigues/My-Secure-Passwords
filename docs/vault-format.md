@@ -59,9 +59,15 @@ The plaintext is a UTF-8 JSON object without extra spaces:
 
 - Category: `v`, `name`, `icon`.
 - Credential: `v`, `name`, `description`, `url`, `username`, `password`,
-  `icon`.
+  `icon`, and optionally `expires_at` and `deleted_at` (ISO 8601 UTC text,
+  empty or absent when not set; `deleted_at` marks the trash).
+- Category: also the optional `deleted_at`.
+- Attachment: `v`, `name` (file name without a path) and `data` (the file as
+  base64). At most 3 per credential and 3 MiB per file, so the record is
+  limited to about 4 MiB.
 
-`v` is the payload version, currently 1.
+`v` is the payload version, currently 1. A reader ignores the optional keys it
+does not know, and a record that lacks them reads as empty.
 
 Authenticated data (60 bytes: the 58 below followed by `blob_version` and
 `key_id`):
@@ -70,7 +76,10 @@ Authenticated data (60 bytes: the 58 below followed by `blob_version` and
 "MSP-REC" 0x01 | vault_id (16) | type (1) | id (16) | has_parent (1) | parent_id (16)
 ```
 
-- `type`: 1 = category, 2 = credential.
+- `type`: 1 = category, 2 = credential, 3 = attachment. The parent of an
+  attachment is its credential (depth 0); the vault format number stays 1,
+  but a reader that does not know type 3 cannot open a vault that has
+  attachments.
 - `has_parent`: 0 or 1. When 0, `parent_id` is 16 zero bytes.
 
 `depth` is the level of a category (0 for a root, 1 for a subcategory) and

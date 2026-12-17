@@ -21,6 +21,12 @@ KDF_ARGON2ID = 1
 BLOB_VERSION = 1
 DATA_KEY_ID = 1
 
+# Attachments of a credential: how many, and how large each file may be.
+MAX_ATTACHMENTS = 3
+MAX_ATTACHMENT_BYTES = 3 * 1024 * 1024
+# The encrypted record holds the file as base64 in JSON, plus its name.
+MAX_ATTACHMENT_BLOB = 4 * 1024 * 1024 + 32 * 1024
+
 SALT_SIZE = 16
 KEY_SIZE = 32
 NONCE_SIZE = 12
@@ -48,6 +54,7 @@ class RecordType(enum.IntEnum):
 
     CATEGORY = 1
     CREDENTIAL = 2
+    ATTACHMENT = 3
 
 
 @dataclass(frozen=True)

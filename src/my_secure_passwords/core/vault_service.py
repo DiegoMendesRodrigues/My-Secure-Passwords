@@ -1,13 +1,18 @@
 """Business rules of an unlocked vault, the same for every storage."""
 
+import base64
+import binascii
 import dataclasses
 import unicodedata
 import uuid
+from datetime import UTC, datetime
 from typing import Any
 
 from my_secure_passwords.core import backup, crypto
 from my_secure_passwords.core.errors import (
     AlreadyExistsError,
+    CategoryNotEmptyError,
+    ConflictError,
     IntegrityError,
     LockedError,
     NotFoundError,
@@ -15,14 +20,20 @@ from my_secure_passwords.core.errors import (
 )
 from my_secure_passwords.core.repository import VaultRepository
 from my_secure_passwords.core.vault_format import (
+    MAX_ATTACHMENT_BLOB,
+    MAX_ATTACHMENT_BYTES,
+    MAX_ATTACHMENTS,
     KdfParams,
     RecordType,
     VaultHeader,
 )
 from my_secure_passwords.models.entities import (
+    Attachment,
     Category,
     Credential,
     EncryptedRecord,
+    format_time,
+    parse_time,
 )
 
 PAYLOAD_VERSION = 1
@@ -40,6 +51,9 @@ _CREDENTIAL_FIELDS = (
     "password",
     "icon",
 )
+# Added later: records written before them simply lack the keys.
+_OPTIONAL_CATEGORY_FIELDS = ("deleted_at",)
+_OPTIONAL_CREDENTIAL_FIELDS = ("expires_at", "deleted_at")
 
 
 def sort_key(name: str) -> tuple[str, str]:
@@ -47,6 +61,11 @@ def sort_key(name: str) -> tuple[str, str]:
     decomposed = unicodedata.normalize("NFKD", name)
     base = "".join(c for c in decomposed if not unicodedata.combining(c))
     return base.casefold(), name
+
+
+def _now() -> str:
+    """Return the current time in the stored form."""
+    return format_time(datetime.now(UTC))
 
 
 class VaultService:
@@ -125,10 +144,10 @@ class VaultService:
             raise AlreadyExistsError("a vault already exists")
         contents = backup.open_backup(data, password)
         repository.put_header(contents.header, 0)
-        # Roots first, then subcategories, then credentials.
+        # Roots first, then subcategories, credentials and attachments.
         for record in sorted(
             contents.records,
-            key=lambda item: (item.type == RecordType.CREDENTIAL, item.depth),
+            key=lambda item: (int(item.type), item.depth),
         ):
             repository.upsert(dataclasses.replace(record, version=0), 0)
         service = cls(repository, contents.header, contents.dek)
@@ -188,22 +207,30 @@ class VaultService:
         Raises:
             IntegrityError: A record or the category tree is damaged.
         """
-        count = len(self.categories())
-        for record in self._repository.list_records():
+        count = len(self.categories(include_deleted=True))
+        for record in self._repository.list_records(
+            types=(RecordType.CREDENTIAL, RecordType.ATTACHMENT)
+        ):
             if record.type == RecordType.CREDENTIAL:
                 self._open_credential(record)
-                count += 1
+            else:
+                self._open_attachment(record)
+            count += 1
         return count
 
     # Reading
 
-    def categories(self) -> list[Category]:
-        """Return every category in ascending order of name."""
+    def categories(self, include_deleted: bool = False) -> list[Category]:
+        """Return the categories in ascending order of name.
+
+        Categories in the trash are left out unless asked for.
+        """
         self._key()
         records = {
             record.id: record
-            for record in self._repository.list_records()
-            if record.type == RecordType.CATEGORY
+            for record in self._repository.list_records(
+                types=(RecordType.CATEGORY,)
+            )
         }
         result = []
         for record in records.values():
@@ -218,27 +245,51 @@ class VaultService:
             )
             if not valid:
                 raise IntegrityError("the category tree is damaged")
-            result.append(self._open_category(record))
+            category = self._open_category(record)
+            if include_deleted or not category.deleted:
+                result.append(category)
         return sorted(result, key=lambda item: sort_key(item.name))
 
-    def credentials(self, category_id: uuid.UUID) -> list[Credential]:
-        """Return the credentials of a category in ascending order."""
+    def credentials(
+        self, category_id: uuid.UUID, include_deleted: bool = False
+    ) -> list[Credential]:
+        """Return the credentials of a category in ascending order.
+
+        Credentials in the trash are left out unless asked for.
+        """
         self._key()
         result = [
-            self._open_credential(record)
-            for record in self._repository.list_records()
-            if record.type == RecordType.CREDENTIAL
-            and record.parent_id == category_id
+            credential
+            for credential in (
+                self._open_credential(record)
+                for record in self._repository.list_records(
+                    types=(RecordType.CREDENTIAL,), parent_id=category_id
+                )
+            )
+            if include_deleted or not credential.deleted
         ]
         return sorted(result, key=lambda item: sort_key(item.name))
 
     def has_children(self, category_id: uuid.UUID) -> bool:
-        """Tell whether a category holds credentials or subcategories."""
+        """Tell whether a category holds credentials or subcategories.
+
+        Items in the trash do not count: they are not in the category any
+        more as far as the user is concerned.
+        """
         self._key()
-        return any(
-            record.parent_id == category_id
-            for record in self._repository.list_records()
-        )
+        for record in self._repository.list_records(
+            types=(RecordType.CATEGORY, RecordType.CREDENTIAL),
+            parent_id=category_id,
+        ):
+            if record.type == RecordType.CATEGORY:
+                if not self._open_category(record).deleted:
+                    return True
+            elif record.type == RecordType.CREDENTIAL:
+                if not self._open_credential(record).deleted:
+                    return True
+            else:
+                return True
+        return False
 
     # Categories
 
@@ -255,7 +306,10 @@ class VaultService:
             RecordType.CATEGORY,
             category.id,
             category.parent_id,
-            {name: getattr(category, name) for name in _CATEGORY_FIELDS},
+            {
+                name: getattr(category, name)
+                for name in _CATEGORY_FIELDS + _OPTIONAL_CATEGORY_FIELDS
+            },
         )
         stored = self._repository.upsert(record, category.version)
         return dataclasses.replace(
@@ -269,13 +323,105 @@ class VaultService:
         )
 
     def delete_category(self, category: Category) -> None:
-        """Delete an empty category.
+        """Delete an empty category for good (see :meth:`trash_category`).
 
         Raises:
             CategoryNotEmptyError: It has credentials or subcategories.
         """
         self._key()
         self._repository.delete(category.id, category.version)
+
+    def trash_category(self, category: Category) -> Category:
+        """Move an empty category to the trash.
+
+        Raises:
+            CategoryNotEmptyError: It has credentials or subcategories.
+        """
+        self._key()
+        if self.has_children(category.id):
+            raise CategoryNotEmptyError("the category is not empty")
+        return self.save_category(
+            dataclasses.replace(category, deleted_at=_now())
+        )
+
+    def restore_category(self, category: Category) -> Category:
+        """Take a category out of the trash, and its parent if needed."""
+        self._key()
+        if category.parent_id is not None:
+            for parent in self.categories(include_deleted=True):
+                if parent.id == category.parent_id and parent.deleted:
+                    self.restore_category(parent)
+        current = self._current_category(category.id)
+        return self.save_category(dataclasses.replace(current, deleted_at=""))
+
+    def purge_category(self, category: Category) -> None:
+        """Delete a category in the trash for good, with what is inside.
+
+        What is inside is in the trash too, since a category with active
+        items cannot be trashed.
+
+        Raises:
+            CategoryNotEmptyError: Something inside is not in the trash.
+        """
+        self._key()
+        if self.has_children(category.id):
+            raise CategoryNotEmptyError("the category is not empty")
+        for record in list(
+            self._repository.list_records(
+                types=(RecordType.CATEGORY, RecordType.CREDENTIAL),
+                parent_id=category.id,
+            )
+        ):
+            if record.type == RecordType.CATEGORY:
+                self.purge_category(self._open_category(record))
+            else:
+                self._delete_credential_record(record)
+        current = self._repository.get(category.id)
+        self._repository.delete(current.id, current.version)
+
+    def _current_category(self, category_id: uuid.UUID) -> Category:
+        return self._open_category(self._repository.get(category_id))
+
+    def trash(self) -> tuple[list[Category], list[Credential]]:
+        """Return what is in the trash: categories, then credentials."""
+        self._key()
+        categories = [
+            item
+            for item in self.categories(include_deleted=True)
+            if item.deleted
+        ]
+        credentials = [
+            credential
+            for credential in (
+                self._open_credential(record)
+                for record in self._repository.list_records(
+                    types=(RecordType.CREDENTIAL,)
+                )
+            )
+            if credential.deleted
+        ]
+        key = lambda item: sort_key(item.name)  # noqa: E731
+        return sorted(categories, key=key), sorted(credentials, key=key)
+
+    def empty_trash(self) -> int:
+        """Delete everything in the trash for good; return how many."""
+        self._key()
+        categories, credentials = self.trash()
+        count = 0
+        for credential in credentials:
+            self._delete_credential_record(self._repository.get(credential.id))
+            count += 1
+        # Subcategories before their parents.
+        for category in sorted(
+            categories, key=lambda item: item.parent_id is None
+        ):
+            try:
+                current = self._repository.get(category.id)
+            except NotFoundError:
+                continue
+            self._repository.delete(current.id, current.version)
+            count += 1
+        return count
 
     # Credentials
 
@@ -308,7 +454,10 @@ class VaultService:
             RecordType.CREDENTIAL,
             credential.id,
             credential.category_id,
-            {name: getattr(credential, name) for name in _CREDENTIAL_FIELDS},
+            {
+                name: getattr(credential, name)
+                for name in _CREDENTIAL_FIELDS + _OPTIONAL_CREDENTIAL_FIELDS
+            },
         )
         stored = self._repository.upsert(record, credential.version)
         return dataclasses.replace(
@@ -316,16 +465,128 @@ class VaultService:
         )
 
     def duplicate_credential(self, credential: Credential) -> Credential:
-        """Copy every field of a credential into the same category."""
+        """Copy every field and attachment of a credential."""
         copy = dataclasses.replace(
             credential, id=uuid.uuid4(), version=0, updated_at=None
         )
-        return self.save_credential(copy)
+        saved = self.save_credential(copy)
+        for attachment in self.attachments(credential.id):
+            self.add_attachment(saved.id, attachment.name, attachment.data)
+        return saved
 
     def delete_credential(self, credential: Credential) -> None:
-        """Delete a credential."""
+        """Delete a credential and its attachments for good.
+
+        See :meth:`trash_credential` for the way that can be undone.
+        """
         self._key()
-        self._repository.delete(credential.id, credential.version)
+        current = self._repository.get(credential.id)
+        if current.version != credential.version:
+            raise ConflictError(f"record {credential.id} changed")
+        self._delete_credential_record(current)
+
+    def _delete_credential_record(self, record: EncryptedRecord) -> None:
+        """Delete the attachments of a credential and then the record."""
+        for attachment in list(
+            self._repository.list_records(
+                types=(RecordType.ATTACHMENT,), parent_id=record.id
+            )
+        ):
+            self._repository.delete(attachment.id, attachment.version)
+        self._repository.delete(record.id, record.version)
+
+    # Attachments
+
+    def attachments(self, credential_id: uuid.UUID) -> list[Attachment]:
+        """Return the files attached to a credential, by name."""
+        self._key()
+        result = [
+            self._open_attachment(record)
+            for record in self._repository.list_records(
+                types=(RecordType.ATTACHMENT,), parent_id=credential_id
+            )
+        ]
+        return sorted(result, key=lambda item: sort_key(item.name))
+
+    def add_attachment(
+        self, credential_id: uuid.UUID, name: str, data: bytes
+    ) -> Attachment:
+        """Attach a file to a credential.
+
+        Raises:
+            ValidationError: The name is empty, the file is empty or larger
+                than ``MAX_ATTACHMENT_BYTES``, or the credential already
+                has ``MAX_ATTACHMENTS`` files.
+        """
+        key = self._key()
+        name = name.strip()
+        if not name or any(char in name for char in "/\\\0"):
+            raise ValidationError("the file name is not valid")
+        if not data:
+            raise ValidationError("the file is empty")
+        if len(data) > MAX_ATTACHMENT_BYTES:
+            raise ValidationError("the file is too large")
+        if len(self.attachments(credential_id)) >= MAX_ATTACHMENTS:
+            raise ValidationError("too many attachments")
+        attachment_id = uuid.uuid4()
+        try:
+            blob = crypto.seal_record(
+                key,
+                self._vault_id,
+                RecordType.ATTACHMENT,
+                attachment_id,
+                credential_id,
+                {
+                    "v": PAYLOAD_VERSION,
+                    "name": name,
+                    "data": base64.b64encode(data).decode("ascii"),
+                },
+            )
+        except UnicodeEncodeError:
+            raise ValidationError("the file name is not valid") from None
+        if len(blob) > MAX_ATTACHMENT_BLOB:
+            raise ValidationError("the file is too large")
+        stored = self._repository.upsert(
+            EncryptedRecord(
+                attachment_id,
+                RecordType.ATTACHMENT,
+                credential_id,
+                0,
+                blob,
+            ),
+            0,
+        )
+        return Attachment(
+            attachment_id,
+            credential_id,
+            name,
+            data,
+            stored.version,
+            stored.updated_at,
+        )
+
+    def delete_attachment(self, attachment: Attachment) -> None:
+        """Delete an attachment for good."""
+        self._key()
+        self._repository.delete(attachment.id, attachment.version)
+
+    def trash_credential(self, credential: Credential) -> Credential:
+        """Move a credential to the trash."""
+        self._key()
+        return self.save_credential(
+            dataclasses.replace(credential, deleted_at=_now())
+        )
+
+    def restore_credential(self, credential: Credential) -> Credential:
+        """Take a credential out of the trash, and its category if needed."""
+        self._key()
+        for category in self.categories(include_deleted=True):
+            if category.id == credential.category_id and category.deleted:
+                self.restore_category(category)
+        current = self._open_credential(self._repository.get(credential.id))
+        return self.save_credential(
+            dataclasses.replace(current, deleted_at="")
+        )
 
     # Encryption
 
@@ -349,6 +610,10 @@ class VaultService:
         for name in _CATEGORY_FIELDS:
             if not fields[name].strip():
                 raise ValidationError(f"{name} is required")
+        for name in ("expires_at", "deleted_at"):
+            text = fields.get(name, "")
+            if text and parse_time(text) is None:
+                raise ValidationError(f"{name} is not a valid time")
         try:
             blob = crypto.seal_record(
                 self._key(),
@@ -368,7 +633,10 @@ class VaultService:
         return EncryptedRecord(record_id, record_type, parent_id, depth, blob)
 
     def _open(
-        self, record: EncryptedRecord, fields: tuple[str, ...]
+        self,
+        record: EncryptedRecord,
+        fields: tuple[str, ...],
+        optional: tuple[str, ...] = (),
     ) -> dict[str, str]:
         """Decrypt a record and check the shape of its payload."""
         payload = crypto.open_record(
@@ -383,7 +651,14 @@ class VaultService:
             isinstance(payload.get(name), str) for name in fields
         ):
             raise IntegrityError(f"record {record.id} is unreadable")
-        return {name: payload[name] for name in fields}
+        if not all(
+            isinstance(payload.get(name, ""), str) for name in optional
+        ):
+            raise IntegrityError(f"record {record.id} is unreadable")
+        return {
+            **{name: payload[name] for name in fields},
+            **{name: payload.get(name, "") for name in optional},
+        }
 
     def _open_category(self, record: EncryptedRecord) -> Category:
         """Decrypt a category."""
@@ -392,7 +667,39 @@ class VaultService:
             parent_id=record.parent_id,
             version=record.version,
             updated_at=record.updated_at,
-            **self._open(record, _CATEGORY_FIELDS),
+            **self._open(record, _CATEGORY_FIELDS, _OPTIONAL_CATEGORY_FIELDS),
+        )
+
+    def _open_attachment(self, record: EncryptedRecord) -> Attachment:
+        """Decrypt an attachment."""
+        if record.parent_id is None or record.type != RecordType.ATTACHMENT:
+            raise IntegrityError(f"record {record.id} has no credential")
+        payload = crypto.open_record(
+            self._key(),
+            self._vault_id,
+            record.type,
+            record.id,
+            record.parent_id,
+            record.blob,
+        )
+        name, content = payload.get("name"), payload.get("data")
+        if (
+            payload.get("v") != PAYLOAD_VERSION
+            or not isinstance(name, str)
+            or not isinstance(content, str)
+        ):
+            raise IntegrityError(f"record {record.id} is unreadable")
+        try:
+            data = base64.b64decode(content, validate=True)
+        except (binascii.Error, ValueError):
+            raise IntegrityError(f"record {record.id} is unreadable") from None
+        return Attachment(
+            record.id,
+            record.parent_id,
+            name,
+            data,
+            record.version,
+            record.updated_at,
         )
 
     def _open_credential(self, record: EncryptedRecord) -> Credential:
@@ -404,5 +711,7 @@ class VaultService:
             category_id=record.parent_id,
             version=record.version,
             updated_at=record.updated_at,
-            **self._open(record, _CREDENTIAL_FIELDS),
+            **self._open(
+                record, _CREDENTIAL_FIELDS, _OPTIONAL_CREDENTIAL_FIELDS
+            ),
         )

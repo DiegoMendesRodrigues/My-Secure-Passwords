@@ -12,13 +12,23 @@ in an encrypted vault file that only your master password opens.
 
 - Categories, with one level of subcategories.
 - Credentials with name, description, URL, user name, password and one of
-  81 icons.
+  120 icons.
+- Up to 3 attachments of 3 MB per credential, encrypted like everything
+  else; view, open and remove them.
+- Optional expiry date (expired credentials show in red) and a trash with
+  restore, delete for good and empty (*File > Trash*).
 - Password generator (8 to 32 characters) and a strength score from 0 to 10.
 - Copy buttons with a short confirmation; the clipboard is cleared after
   30 seconds and, on Windows, kept out of the clipboard history.
 - The vault locks after 3 minutes without activity (`Ctrl+L` locks it now).
+- Keyboard shortcuts (*Help > Keyboard shortcuts*), `Tab` to switch between
+  categories and credentials, and minimizing sends the app to the system
+  tray.
 - Light and dark, following the operating system.
 - English, Brazilian Portuguese and Spanish, following the system language.
+- *File > Preferences*: light or dark theme, four colors (blue, green, red,
+  dark gray), language and the master password; kept between runs.
+- Search, sorting by any column and editable keyboard shortcuts.
 - Import and export of credentials as CSV and XLSX (File menu). Exported
   files hold passwords in clear text, so the program asks you to confirm.
   Exports of KeePass, KeePassX, 1Password, LastPass and others can be

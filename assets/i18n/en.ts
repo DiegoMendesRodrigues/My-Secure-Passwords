@@ -2,6 +2,44 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en_US">
 <context>
+    <name>AboutDialog</name>
+    <message>
+        <source>About</source>
+        <translation>About</translation>
+    </message>
+    <message>
+        <source>Version {0}</source>
+        <translation>Version {0}</translation>
+    </message>
+    <message>
+        <source>Free software under the GNU General Public License, version 3.</source>
+        <translation>Free software under the GNU General Public License, version 3.</translation>
+    </message>
+    <message>
+        <source>Your data is encrypted with AES-256.</source>
+        <translation>Your data is encrypted with AES-256.</translation>
+    </message>
+    <message>
+        <source>Developer: {0}</source>
+        <translation>Developer: {0}</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Close</translation>
+    </message>
+</context>
+<context>
+    <name>AttachmentViewer</name>
+    <message>
+        <source>This file cannot be shown here.</source>
+        <translation>This file cannot be shown here.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Close</translation>
+    </message>
+</context>
+<context>
     <name>CategoryDialog</name>
     <message>
         <source>Edit category</source>
@@ -105,6 +143,10 @@
         <translation>Generate</translation>
     </message>
     <message>
+        <source>Expires on</source>
+        <translation>Expires on</translation>
+    </message>
+    <message>
         <source>Open in browser</source>
         <translation>Open in browser</translation>
     </message>
@@ -141,8 +183,72 @@
         <translation>Password</translation>
     </message>
     <message>
+        <source>Attachments</source>
+        <translation>Attachments</translation>
+    </message>
+    <message>
+        <source>Expiration</source>
+        <translation>Expiration</translation>
+    </message>
+    <message>
         <source>Icon</source>
         <translation>Icon</translation>
+    </message>
+    <message>
+        <source>Saving…</source>
+        <translation>Saving…</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>File</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Size</translation>
+    </message>
+    <message>
+        <source>Add…</source>
+        <translation>Add…</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>View</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Open</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Remove</translation>
+    </message>
+    <message>
+        <source>Attach a file</source>
+        <translation>Attach a file</translation>
+    </message>
+    <message>
+        <source>A credential has at most 3 files.</source>
+        <translation>A credential has at most 3 files.</translation>
+    </message>
+    <message>
+        <source>The file is larger than 3 MB.</source>
+        <translation>The file is larger than 3 MB.</translation>
+    </message>
+    <message>
+        <source>The file is empty.</source>
+        <translation>The file is empty.</translation>
+    </message>
+    <message>
+        <source>The file could not be read.</source>
+        <translation>The file could not be read.</translation>
+    </message>
+    <message>
+        <source>Programs and scripts are not opened from here. Use View, or save the file and open it yourself.</source>
+        <translation>Programs and scripts are not opened from here. Use View, or save the file and open it yourself.</translation>
+    </message>
+    <message>
+        <source>A decrypted copy of the file goes to a temporary folder and is removed when you lock the vault or close the application. Open it?</source>
+        <translation>A decrypted copy of the file goes to a temporary folder and is removed when you lock the vault or close the application. Open it?</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -352,6 +458,14 @@
         <translation>URL</translation>
     </message>
     <message>
+        <source>Category</source>
+        <translation>Category</translation>
+    </message>
+    <message>
+        <source>Search credentials</source>
+        <translation>Search credentials</translation>
+    </message>
+    <message>
         <source>New category</source>
         <translation>New category</translation>
     </message>
@@ -364,8 +478,12 @@
         <translation>Lock</translation>
     </message>
     <message>
-        <source>Change master password</source>
-        <translation>Change master password</translation>
+        <source>Trash</source>
+        <translation>Trash</translation>
+    </message>
+    <message>
+        <source>Minimize to the system tray</source>
+        <translation>Minimize to the system tray</translation>
     </message>
     <message>
         <source>File</source>
@@ -392,6 +510,42 @@
         <translation>Move the vault to the web service…</translation>
     </message>
     <message>
+        <source>Trash…</source>
+        <translation>Trash…</translation>
+    </message>
+    <message>
+        <source>Preferences…</source>
+        <translation>Preferences…</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Help</translation>
+    </message>
+    <message>
+        <source>User manual</source>
+        <translation>User manual</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts</source>
+        <translation>Keyboard shortcuts</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>About</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>Check for updates</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Restore</translation>
+    </message>
+    <message>
+        <source>Quit</source>
+        <translation>Quit</translation>
+    </message>
+    <message>
         <source>Edit</source>
         <translation>Edit</translation>
     </message>
@@ -402,6 +556,14 @@
     <message>
         <source>Delete</source>
         <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Saving…</source>
+        <translation>Saving…</translation>
+    </message>
+    <message>
+        <source>Move "{0}" to the trash?</source>
+        <translation>Move "{0}" to the trash?</translation>
     </message>
     <message>
         <source>Copy user name</source>
@@ -423,9 +585,159 @@
         <source>This credential has no valid web address.</source>
         <translation>This credential has no valid web address.</translation>
     </message>
+</context>
+<context>
+    <name>PreferencesDialog</name>
     <message>
-        <source>Delete "{0}"? This cannot be undone.</source>
-        <translation>Delete "{0}"? This cannot be undone.</translation>
+        <source>Preferences</source>
+        <translation>Preferences</translation>
+    </message>
+    <message>
+        <source>Follow the system</source>
+        <translation>Follow the system</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Light</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Dark</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Blue</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>Green</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Red</translation>
+    </message>
+    <message>
+        <source>Dark gray</source>
+        <translation>Dark gray</translation>
+    </message>
+    <message>
+        <source>Change master password…</source>
+        <translation>Change master password…</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>Theme</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>Color</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Language</translation>
+    </message>
+    <message>
+        <source>Master password</source>
+        <translation>Master password</translation>
+    </message>
+</context>
+<context>
+    <name>ShortcutsDialog</name>
+    <message>
+        <source>Keyboard shortcuts</source>
+        <translation>Keyboard shortcuts</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Action</translation>
+    </message>
+    <message>
+        <source>Shortcut</source>
+        <translation>Shortcut</translation>
+    </message>
+    <message>
+        <source>Switch between the lists</source>
+        <translation>Switch between the lists</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Restore defaults</source>
+        <translation>Restore defaults</translation>
+    </message>
+    <message>
+        <source>Lock</source>
+        <translation>Lock</translation>
+    </message>
+    <message>
+        <source>New category</source>
+        <translation>New category</translation>
+    </message>
+    <message>
+        <source>New credential</source>
+        <translation>New credential</translation>
+    </message>
+    <message>
+        <source>Copy user name</source>
+        <translation>Copy user name</translation>
+    </message>
+    <message>
+        <source>Copy password</source>
+        <translation>Copy password</translation>
+    </message>
+    <message>
+        <source>Open URL</source>
+        <translation>Open URL</translation>
+    </message>
+    <message>
+        <source>Search credentials</source>
+        <translation>Search credentials</translation>
+    </message>
+    <message>
+        <source>Save (in the edit windows)</source>
+        <translation>Save (in the edit windows)</translation>
+    </message>
+    <message>
+        <source>Cancel (in the edit windows)</source>
+        <translation>Cancel (in the edit windows)</translation>
+    </message>
+    <message>
+        <source>Every action needs a shortcut.</source>
+        <translation>Every action needs a shortcut.</translation>
+    </message>
+    <message>
+        <source>Two actions cannot use the same shortcut.</source>
+        <translation>Two actions cannot use the same shortcut.</translation>
+    </message>
+    <message>
+        <source>File menu</source>
+        <translation>File menu</translation>
+    </message>
+    <message>
+        <source>Help menu</source>
+        <translation>Help menu</translation>
+    </message>
+    <message>
+        <source>User manual</source>
+        <translation>User manual</translation>
+    </message>
+    <message>
+        <source>Minimize to the system tray</source>
+        <translation>Minimize to the system tray</translation>
     </message>
 </context>
 <context>
@@ -580,6 +892,61 @@ To restore it you will need the master password you have now.</translation>
     <message>
         <source>The file could not be read or written.</source>
         <translation>The file could not be read or written.</translation>
+    </message>
+</context>
+<context>
+    <name>TrashDialog</name>
+    <message>
+        <source>Trash</source>
+        <translation>Trash</translation>
+    </message>
+    <message>
+        <source>Deleted categories and credentials stay here until you delete them for good.</source>
+        <translation>Deleted categories and credentials stay here until you delete them for good.</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <source>Deleted on</source>
+        <translation>Deleted on</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Restore</translation>
+    </message>
+    <message>
+        <source>Delete permanently</source>
+        <translation>Delete permanently</translation>
+    </message>
+    <message>
+        <source>Empty trash</source>
+        <translation>Empty trash</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Close</translation>
+    </message>
+    <message>
+        <source>Category</source>
+        <translation>Category</translation>
+    </message>
+    <message>
+        <source>Credential</source>
+        <translation>Credential</translation>
+    </message>
+    <message>
+        <source>Delete the selected items for good? This cannot be undone.</source>
+        <translation>Delete the selected items for good? This cannot be undone.</translation>
+    </message>
+    <message>
+        <source>Empty the trash? This cannot be undone.</source>
+        <translation>Empty the trash? This cannot be undone.</translation>
     </message>
 </context>
 <context>

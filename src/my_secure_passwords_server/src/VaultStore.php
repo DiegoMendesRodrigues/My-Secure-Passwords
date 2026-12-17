@@ -15,6 +15,8 @@ final class VaultStore
 {
     private const CATEGORY = 1;
     private const CREDENTIAL = 2;
+    private const ATTACHMENT = 3;
+    private const MAX_ATTACHMENTS = 3;
     private const PAGE_BYTES = 4194304;
 
     public function __construct(
@@ -66,14 +68,24 @@ final class VaultStore
     public function listRecords(
         string $vaultId,
         ?string $cursor,
-        int $limit
+        int $limit,
+        ?array $types = null,
+        ?string $parentId = null
     ): array {
-        $statement = $this->db->run(
-            'SELECT id, type, parent_id, depth, version, updated_at,'
-            . ' blob_data FROM records WHERE vault_id = ? AND id > ?'
-            . ' ORDER BY id LIMIT ?',
-            [$vaultId, $cursor ?? '', $limit + 1]
-        );
+        $sql = 'SELECT id, type, parent_id, depth, version, updated_at,'
+            . ' blob_data FROM records WHERE vault_id = ? AND id > ?';
+        $params = [$vaultId, $cursor ?? ''];
+        if ($types !== null) {
+            $marks = implode(',', array_fill(0, count($types), '?'));
+            $sql .= ' AND type IN (' . $marks . ')';
+            array_push($params, ...$types);
+        }
+        if ($parentId !== null) {
+            $sql .= ' AND parent_id = ?';
+            $params[] = $parentId;
+        }
+        $params[] = $limit + 1;
+        $statement = $this->db->run($sql . ' ORDER BY id LIMIT ?', $params);
         $items = [];
         $bytes = 0;
         $more = false;
@@ -229,6 +241,10 @@ final class VaultStore
     private function checkPlace(string $vaultId, array $record): void
     {
         $isCategory = $record['type'] === self::CATEGORY;
+        if ($record['type'] === self::ATTACHMENT) {
+            $this->checkAttachment($vaultId, $record);
+            return;
+        }
         $expectedDepth = ($isCategory && $record['parent_id'] !== null) ? 1 : 0;
         if ($record['depth'] !== $expectedDepth) {
             throw ApiError::hierarchy('wrong depth');
@@ -251,6 +267,33 @@ final class VaultStore
                 || $this->hasChild($vaultId, $record['id'], self::CATEGORY)
             ) {
                 throw ApiError::hierarchy('categories have at most two levels');
+            }
+        }
+    }
+
+    /**
+     * @param array{id: string, type: int, parent_id: ?string, depth: int,
+     *     blob: string} $record
+     */
+    private function checkAttachment(string $vaultId, array $record): void
+    {
+        if ($record['depth'] !== 0) {
+            throw ApiError::hierarchy('wrong depth');
+        }
+        $parent = $record['parent_id'] === null
+            ? null
+            : $this->find($vaultId, $record['parent_id']);
+        if ($parent === null || (int) $parent['type'] !== self::CREDENTIAL) {
+            throw ApiError::hierarchy('the credential does not exist');
+        }
+        if ($this->find($vaultId, $record['id']) === null) {
+            $count = (int) $this->db->run(
+                'SELECT COUNT(*) FROM records WHERE vault_id = ?'
+                . ' AND parent_id = ?',
+                [$vaultId, $record['parent_id']]
+            )->fetchColumn();
+            if ($count >= self::MAX_ATTACHMENTS) {
+                throw ApiError::hierarchy('too many attachments');
             }
         }
     }

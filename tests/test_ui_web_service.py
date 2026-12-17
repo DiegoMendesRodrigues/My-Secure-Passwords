@@ -1000,6 +1000,10 @@ def test_move_to_local_creates_a_new_file_and_keeps_the_service_copy(
         copy.close()
 
 
+PREFERENCES_ITEM = {"pt_BR": "Preferências…", "es": "Preferencias…"}
+TRASH_ITEM = {"pt_BR": "Lixeira…", "es": "Papelera…"}
+
+
 @pytest.mark.parametrize(
     ("language", "menu", "warning"),
     [
@@ -1040,7 +1044,12 @@ def test_move_menu_and_overwrite_warning_are_translated(
     _answer_save(monkeypatch, str(existing))
     try:
         window = _window(qtbot, vault, board, store)
-        assert _file_menu_texts(window)[-1] == menu
+        texts = _file_menu_texts(window)
+        # The move item is followed by a separator, Trash, a separator
+        # and Preferences.
+        assert texts[-5] == menu
+        assert texts[-3] == TRASH_ITEM[language]
+        assert texts[-1] == PREFERENCES_ITEM[language]
         assert web_service.move_to_local(parent, vault) is None
     finally:
         remote.close()

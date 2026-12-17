@@ -4,23 +4,35 @@ import re
 import shutil
 import subprocess
 import sysconfig
+import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import NamedTuple
 
 import pytest
 from PySide6.QtCore import QCoreApplication, QTranslator
-from PySide6.QtWidgets import QLabel
+from PySide6.QtWidgets import QLabel, QSystemTrayIcon
 
-from my_secure_passwords.config import APP_NAME, MIN_MASTER_PASSWORD_LENGTH
+from my_secure_passwords.config import (
+    APP_NAME,
+    APP_VERSION,
+    MIN_MASTER_PASSWORD_LENGTH,
+)
 from my_secure_passwords.core import errors
 from my_secure_passwords.core.session import Session
 from my_secure_passwords.core.vault_service import VaultService
+from my_secure_passwords.models.entities import Credential
 from my_secure_passwords.models.sqlite_repository import SqliteRepository
 from my_secure_passwords.ui import messages, resources_rc  # noqa: F401
 from my_secure_passwords.ui.i18n import install_translators, language_for
+from my_secure_passwords.ui.views.credential_dialog import CredentialDialog
 from my_secure_passwords.ui.views.generator_dialog import GeneratorDialog
+from my_secure_passwords.ui.views.help_dialogs import (
+    AboutDialog,
+    ShortcutsDialog,
+)
 from my_secure_passwords.ui.views.main_window import MainWindow
+from my_secure_passwords.ui.views.trash_dialog import TrashDialog
 from my_secure_passwords.ui.views.unlock_dialog import UnlockDialog
 from my_secure_passwords.utils.clipboard import SecretClipboard
 
@@ -378,7 +390,7 @@ def test_main_window_is_translated(qtbot, service, install):
     assert window.new_category_action.text() == "Nova categoria"
     assert window.new_credential_action.text() == "Nova credencial"
     assert window.lock_action.text() == "Bloquear"
-    assert window.password_action.text() == "Alterar senha mestra"
+    assert window.preferences_action.text() == "Preferências…"
     window.wipe()
 
 
@@ -438,3 +450,304 @@ def test_describe_keeps_english_without_translators(install):
         messages.describe(errors.ValidationError())
         == "A field is empty, invalid or too long."
     )
+
+
+# Help menu, shortcut and About windows, and the tray menu
+
+SHORTCUT_ACTIONS = [
+    "Lock",
+    "New category",
+    "New credential",
+    "Copy user name",
+    "Copy password",
+    "Open URL",
+    "Search credentials",
+    "Save (in the edit windows)",
+    "Cancel (in the edit windows)",
+    "File menu",
+    "Help menu",
+    "User manual",
+    "Minimize to the system tray",
+    "Switch between the lists",
+]
+HELP_TEXTS = [
+    ("MainWindow", "Help"),
+    ("MainWindow", "User manual"),
+    ("MainWindow", "Keyboard shortcuts"),
+    ("MainWindow", "About"),
+    ("MainWindow", "Check for updates"),
+    ("MainWindow", "Restore"),
+    ("MainWindow", "Lock"),
+    ("MainWindow", "Quit"),
+    ("MainWindow", "Minimize to the system tray"),
+    ("ShortcutsDialog", "Keyboard shortcuts"),
+    ("ShortcutsDialog", "Action"),
+    ("ShortcutsDialog", "Shortcut"),
+    *[("ShortcutsDialog", text) for text in SHORTCUT_ACTIONS],
+    ("AboutDialog", "About"),
+    ("AboutDialog", "Close"),
+    ("AboutDialog", "Version {0}"),
+    (
+        "AboutDialog",
+        "Free software under the GNU General Public License, version 3.",
+    ),
+    ("AboutDialog", "Your data is encrypted with AES-256."),
+    ("AboutDialog", "Developer: {0}"),
+]
+# These texts may stay the same in some languages, as in Spanish.
+SAME_AS_ENGLISH_OK = {"About", "Restore", "Open URL"}
+HELP_MENU = {
+    "pt_BR": (
+        "Ajuda",
+        [
+            "Manual do usuário",
+            "Atalhos do teclado",
+            "-",
+            "Sobre",
+            "Verificar por atualizações",
+        ],
+    ),
+    "es": (
+        "Ayuda",
+        [
+            "Manual del usuario",
+            "Atajos de teclado",
+            "-",
+            "Acerca de",
+            "Buscar actualizaciones",
+        ],
+    ),
+}
+TRAY_MENU = {
+    "pt_BR": ["Restaurar", "Bloquear", "-", "Sair"],
+    "es": ["Restaurar", "Bloquear", "-", "Salir"],
+}
+
+
+def _catalog(language: str) -> dict[tuple[str, str], str]:
+    """Return the translations of a .ts file, by context and source."""
+    return {
+        (entry.context, entry.source): entry.translation
+        for entry in read_ts(I18N / f"{language}.ts")
+    }
+
+
+def _menu_items(menu) -> list[str]:
+    return [
+        "-" if action.isSeparator() else action.text()
+        for action in menu.actions()
+    ]
+
+
+def _window(qtbot, service) -> MainWindow:
+    window = MainWindow(
+        Session(service), SecretClipboard(clipboard=_FakeBoard())
+    )
+    qtbot.addWidget(window)
+    return window
+
+
+@pytest.mark.parametrize("language", ["pt_BR", "es"])
+def test_help_texts_are_translated(language):
+    catalog = {
+        (entry.context, entry.source): entry
+        for entry in read_ts(I18N / f"{language}.ts")
+    }
+    problems = []
+    for key in HELP_TEXTS:
+        entry = catalog.get(key)
+        if entry is None:
+            problems.append(("missing", key))
+        elif entry.kind == "unfinished" or not entry.translation.strip():
+            problems.append(("unfinished", key))
+        elif entry.translation == entry.source and (
+            key[1] not in SAME_AS_ENGLISH_OK
+        ):
+            problems.append(("english", key))
+
+    assert problems == []
+
+
+@pytest.mark.parametrize("language", ["pt_BR", "es"])
+def test_help_menu_is_translated(qtbot, service, install, language):
+    install(language)
+    title, items = HELP_MENU[language]
+    window = _window(qtbot, service)
+
+    assert window.menuBar().actions()[1].text() == title
+    assert _menu_items(window.help_menu) == items
+    window.wipe()
+
+
+@pytest.mark.parametrize("language", ["pt_BR", "es"])
+def test_shortcuts_window_is_translated(qtbot, install, language):
+    install(language)
+    catalog = _catalog(language)
+    dialog = ShortcutsDialog()
+    qtbot.addWidget(dialog)
+
+    assert (
+        dialog.windowTitle()
+        == catalog[("ShortcutsDialog", "Keyboard shortcuts")]
+    )
+    headers = [
+        dialog.table.horizontalHeaderItem(column).text() for column in range(2)
+    ]
+    assert headers == [
+        catalog[("ShortcutsDialog", "Action")],
+        catalog[("ShortcutsDialog", "Shortcut")],
+    ]
+    names = [
+        dialog.table.item(row, 0).text()
+        for row in range(dialog.table.rowCount())
+    ]
+    assert names == [
+        catalog[("ShortcutsDialog", text)] for text in SHORTCUT_ACTIONS
+    ]
+
+
+@pytest.mark.parametrize("language", ["pt_BR", "es"])
+def test_about_window_is_translated(qtbot, install, language):
+    install(language)
+    catalog = _catalog(language)
+    dialog = AboutDialog()
+    qtbot.addWidget(dialog)
+    shown = dialog.text.text()
+
+    assert dialog.windowTitle() == catalog[("AboutDialog", "About")]
+    version = catalog[("AboutDialog", "Version {0}")].format(APP_VERSION)
+    assert version in shown
+    for text in (
+        "Free software under the GNU General Public License, version 3.",
+        "Your data is encrypted with AES-256.",
+    ):
+        assert catalog[("AboutDialog", text)] in shown
+    developer = catalog[("AboutDialog", "Developer: {0}")]
+    assert developer.format("Diego Mendes Rodrigues") in shown
+
+
+@pytest.mark.parametrize("language", ["pt_BR", "es"])
+def test_tray_menu_is_translated(
+    qtbot, service, install, monkeypatch, language
+):
+    install(language)
+    monkeypatch.setattr(
+        QSystemTrayIcon,
+        "isSystemTrayAvailable",
+        staticmethod(lambda: True),
+    )
+    window = _window(qtbot, service)
+    window.minimize_to_tray()
+
+    assert _menu_items(window._tray.contextMenu()) == TRAY_MENU[language]
+    window.wipe()
+
+
+# Trash and expiry texts
+
+
+NOTE = (
+    "Deleted categories and credentials stay here until you delete them "
+    "for good."
+)
+TRASH_TEXTS = (
+    ("MainWindow", "Trash"),
+    ("MainWindow", "Trash…"),
+    ("MainWindow", 'Move "{0}" to the trash?'),
+    ("TrashDialog", "Trash"),
+    ("TrashDialog", "Restore"),
+    ("TrashDialog", "Delete permanently"),
+    ("TrashDialog", "Empty trash"),
+    ("TrashDialog", NOTE),
+    (
+        "TrashDialog",
+        "Delete the selected items for good? This cannot be undone.",
+    ),
+    ("TrashDialog", "Empty the trash? This cannot be undone."),
+    ("CredentialDialog", "Expiration"),
+    ("CredentialDialog", "Expires on"),
+)
+
+
+@pytest.mark.parametrize("language", ["pt_BR", "es"])
+def test_trash_and_expiry_texts_are_translated(language):
+    entries = {
+        (entry.context, entry.source): entry
+        for entry in read_ts(I18N / f"{language}.ts")
+    }
+    problems = []
+    for key in TRASH_TEXTS:
+        entry = entries.get(key)
+        if entry is None:
+            problems.append(("missing", key))
+        elif entry.kind == "unfinished" or not entry.translation.strip():
+            problems.append(("unfinished", key))
+        elif entry.translation == entry.source:
+            problems.append(("english", key))
+
+    assert problems == []
+
+
+@pytest.mark.parametrize("language", ["pt_BR", "es"])
+def test_trash_menu_and_toolbar_are_translated(
+    qtbot, service, install, language
+):
+    install(language)
+    catalog = _catalog(language)
+    window = _window(qtbot, service)
+
+    assert window.trash_action.text() == catalog[("MainWindow", "Trash…")]
+    assert (
+        window.trash_button_action.text() == catalog[("MainWindow", "Trash")]
+    )
+    assert catalog[("MainWindow", "Trash…")] in _menu_items(window.file_menu)
+    window.wipe()
+
+
+@pytest.mark.parametrize("language", ["pt_BR", "es"])
+def test_trash_window_is_translated(qtbot, service, install, language):
+    install(language)
+    catalog = _catalog(language)
+    dialog = TrashDialog(service)
+    qtbot.addWidget(dialog)
+
+    assert dialog.windowTitle() == catalog[("TrashDialog", "Trash")]
+    assert dialog.note.text() == catalog[("TrashDialog", NOTE)]
+    assert dialog.restore_button.text() == catalog[("TrashDialog", "Restore")]
+    assert (
+        dialog.delete_button.text()
+        == catalog[("TrashDialog", "Delete permanently")]
+    )
+    assert (
+        dialog.empty_button.text() == catalog[("TrashDialog", "Empty trash")]
+    )
+
+
+@pytest.mark.parametrize("language", ["pt_BR", "es"])
+def test_expiry_checkbox_is_translated(qtbot, service, install, language):
+    install(language)
+    catalog = _catalog(language)
+    category = service.add_category("Bank", "folder")
+    credential = Credential(
+        id=uuid.uuid4(),
+        category_id=category.id,
+        name="Main",
+        icon="key-round",
+    )
+    dialog = CredentialDialog(credential, [(category.id, "Bank")])
+    qtbot.addWidget(dialog)
+
+    assert dialog.expires.text() == catalog[("CredentialDialog", "Expires on")]
+
+
+@pytest.mark.parametrize(
+    "language, expected",
+    [("pt_BR", "Salvando…"), ("es", "Guardando…")],
+)
+def test_saving_notice_is_translated(language, expected):
+    entries = {
+        entry.source: entry for entry in read_ts(I18N / f"{language}.ts")
+    }
+    entry = entries["Saving…"]
+    assert entry.kind != "unfinished"
+    assert entry.translation == expected

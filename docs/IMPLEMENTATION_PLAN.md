@@ -10,17 +10,21 @@ Base: `CLAUDE.md`.
 | F7 | Concluída e no repositório |
 | F8 e F9 | Implementadas; serviço PHP testado na Hostinger com MySQL (funcionando); falta o commit |
 | F10 a F12 | Pendentes |
+| F13 | Implementada (preferências, 4 cores, idioma, atalhos editáveis, busca, ordenação, seleção única, Enter edita); falta o commit |
+| F14 | Implementada (120 ícones, expiração com linha vermelha, lixeira); falta o commit |
+| F15 | Implementada (anexos: registro tipo 3, servidor, tela, cópia temporária); falta o commit |
+| F16 | Pedida em 17/12/2026; decisões: anexos em registros próprios, lixeira manual, Auto-Type em Windows e Linux X11 |
 
 Decisões tomadas durante a F5 e a F6, que valem sobre o texto original das fases:
 
 - Uma única paleta de azuis, em claro e escuro, sem seletor de cores.
-- 81 ícones Lucide para categorias e credenciais, mais os ícones dos botões.
+- 120 ícones Lucide para categorias e credenciais, mais os ícones dos botões.
 - Tela de autenticação com cabeçalho, botão de pasta (outro arquivo, novo cofre e serviço web, este desabilitado até a F9) e botão Cancelar.
 - Botões com cor própria sob o mouse, pulso ao clicar e balão "Copiado" de 1 segundo à esquerda do ponteiro.
 - Campos Nome, Usuário e Senha obrigatórios na tela de edição; o serviço de domínio não os exige. A importação (F7) precisa decidir o que fazer com linhas sem usuário ou senha.
 - Senhas geradas sem espaços e sem `' " ` + "`" + ` ´ ^ ~ ¨ , .`; o que o usuário digita não é restringido.
 - Somente endereços `http` e `https` são abertos.
-- Idioma conforme o sistema, sem seletor no aplicativo.
+- Idioma conforme o sistema por padrão; a F13 acrescentou o seletor em Preferências (e, no lugar da paleta única de azuis, 4 cores).
 
 Importação de outros gerenciadores (pedido após a F9): `core/import_formats.py` converte cada formato na tabela padrão, de modo que a janela de mapeamento e as regras da importação valem para todos. Os formatos foram descritos a partir do código aberto do KeePass 2.x (importadores), sem amostras reais dos programas; os de CodeWallet (rótulos) e Passphrase Keeper são de melhor esforço. O PassKeeper 1.2 não grava arquivo (o KeePass o lê controlando a janela do programa) e o Any Password não tem formato documentado; para este vale o CSV com a janela de mapeamento. XML é lido sem entidades (`<!ENTITY` é recusado) e o 1PUX tem limite de tamanho. Só um CSV gerado por este aplicativo tem o prefixo de fórmula removido.
 
@@ -126,6 +130,10 @@ As regras de negócio (2 níveis, exclusão só de categoria vazia, duplicação
 | F10 Pacotes | PyInstaller onedir, MSIX (`AppxManifest.xml`, `makeappx`), pacote Linux | CI gera os artefatos em tags e o app empacotado abre | Sonnet no MSIX; Haiku nos scripts |
 | F11 Documentos | READMEs, INSTALLs (com o deploy na Hostinger), política de privacidade, código de conduta, avisos de terceiros, modelo de ameaças, API | Documentos revisados | Haiku |
 | F12 Release | Revisão de segurança, teste da API em ambiente de homologação, publicação na Store | Achados resolvidos | Opus e Sonnet |
+| F13 Preferências e interface | Menu Arquivo > Preferências (tema claro/escuro, 4 cores: azul, verde, vermelho, cinza escuro, idioma, alterar senha mestra; tudo gravado e aplicado), botão de senha mestra sai da barra, Sobre ajustado, primeira categoria selecionada, Tab, Alt+A e Alt+H, atalhos editáveis, busca, ordenação por coluna e categorias e credenciais sempre em ordem crescente | Testes de interface; preferências voltam ao reabrir | Sonnet; Haiku nos testes |
+| F14 Credencial e lixeira | Data e hora de expiração (credencial expirada em vermelho), lixeira de categorias e credenciais (restaurar ou excluir de vez, sem limpeza automática), mais 39 ícones Lucide (total 120), baixados do repositório do Lucide (ISC) | Testes de domínio e de interface; formato compatível com cofres antigos | Sonnet; Haiku nos testes |
+| F15 Anexos | Até 3 anexos de até 3 MB por credencial, cada um um registro cifrado à parte (AAD liga à credencial); ver, abrir e excluir; formato do cofre com versão nova, limite do serviço web só para esse tipo de registro (cerca de 4 MB), backup, importação e migração | Ida e volta, adulteração detectada, cofres antigos abrem | Sonnet em formato e serviço; Haiku nos testes |
+| F16 Auto-Type e proteção | Auto-Type (Windows com SendInput; Linux em X11; Wayland desabilitado com aviso), proteção contra captura de tela e de memória do processo (Windows: exclusão da captura e endurecimento do processo; Linux: sem despejo de memória) | Testes com simulação; limites documentados | Sonnet |
 
 **CSV e fórmulas:** células iniciadas por `=`, `+`, `-`, `@`, tabulação ou retorno são prefixadas com `'` na exportação em CSV. Na importação de um arquivo gerado pelo app, o prefixo é removido, porque uma senha pode começar com esses caracteres. No XLSX, gravar como texto, sem prefixo e nunca como fórmula.
 

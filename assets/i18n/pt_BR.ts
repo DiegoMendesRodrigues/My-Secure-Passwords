@@ -2,6 +2,44 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="pt_BR">
 <context>
+    <name>AboutDialog</name>
+    <message>
+        <source>About</source>
+        <translation>Sobre</translation>
+    </message>
+    <message>
+        <source>Version {0}</source>
+        <translation>Versão {0}</translation>
+    </message>
+    <message>
+        <source>Free software under the GNU General Public License, version 3.</source>
+        <translation>Software livre sob a Licença Pública Geral GNU, versão 3.</translation>
+    </message>
+    <message>
+        <source>Your data is encrypted with AES-256.</source>
+        <translation>Seus dados são cifrados com AES-256.</translation>
+    </message>
+    <message>
+        <source>Developer: {0}</source>
+        <translation>Desenvolvedor: {0}</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fechar</translation>
+    </message>
+</context>
+<context>
+    <name>AttachmentViewer</name>
+    <message>
+        <source>This file cannot be shown here.</source>
+        <translation>Este arquivo não pode ser exibido aqui.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fechar</translation>
+    </message>
+</context>
+<context>
     <name>CategoryDialog</name>
     <message>
         <source>Edit category</source>
@@ -105,6 +143,10 @@
         <translation>Gerar</translation>
     </message>
     <message>
+        <source>Expires on</source>
+        <translation>Expira em</translation>
+    </message>
+    <message>
         <source>Open in browser</source>
         <translation>Abrir no navegador</translation>
     </message>
@@ -141,8 +183,72 @@
         <translation>Senha</translation>
     </message>
     <message>
+        <source>Attachments</source>
+        <translation>Anexos</translation>
+    </message>
+    <message>
+        <source>Expiration</source>
+        <translation>Expiração</translation>
+    </message>
+    <message>
         <source>Icon</source>
         <translation>Ícone</translation>
+    </message>
+    <message>
+        <source>Saving…</source>
+        <translation>Salvando…</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Arquivo</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Tamanho</translation>
+    </message>
+    <message>
+        <source>Add…</source>
+        <translation>Adicionar…</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>Ver</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Abrir</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Remover</translation>
+    </message>
+    <message>
+        <source>Attach a file</source>
+        <translation>Anexar um arquivo</translation>
+    </message>
+    <message>
+        <source>A credential has at most 3 files.</source>
+        <translation>Uma credencial pode ter no máximo 3 arquivos.</translation>
+    </message>
+    <message>
+        <source>The file is larger than 3 MB.</source>
+        <translation>O arquivo tem mais de 3 MB.</translation>
+    </message>
+    <message>
+        <source>The file is empty.</source>
+        <translation>O arquivo está vazio.</translation>
+    </message>
+    <message>
+        <source>The file could not be read.</source>
+        <translation>Não foi possível ler o arquivo.</translation>
+    </message>
+    <message>
+        <source>Programs and scripts are not opened from here. Use View, or save the file and open it yourself.</source>
+        <translation>Programas e scripts não são abertos por aqui. Use Ver, ou salve o arquivo e abra-o você mesmo.</translation>
+    </message>
+    <message>
+        <source>A decrypted copy of the file goes to a temporary folder and is removed when you lock the vault or close the application. Open it?</source>
+        <translation>Uma cópia decifrada do arquivo vai para uma pasta temporária e é removida quando você bloquear o cofre ou fechar o aplicativo. Abrir?</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -352,6 +458,14 @@
         <translation>URL</translation>
     </message>
     <message>
+        <source>Category</source>
+        <translation>Categoria</translation>
+    </message>
+    <message>
+        <source>Search credentials</source>
+        <translation>Pesquisar credenciais</translation>
+    </message>
+    <message>
         <source>New category</source>
         <translation>Nova categoria</translation>
     </message>
@@ -364,8 +478,12 @@
         <translation>Bloquear</translation>
     </message>
     <message>
-        <source>Change master password</source>
-        <translation>Alterar senha mestra</translation>
+        <source>Trash</source>
+        <translation>Lixeira</translation>
+    </message>
+    <message>
+        <source>Minimize to the system tray</source>
+        <translation>Minimizar para a bandeja do sistema</translation>
     </message>
     <message>
         <source>File</source>
@@ -392,6 +510,42 @@
         <translation>Mover o cofre para o serviço web…</translation>
     </message>
     <message>
+        <source>Trash…</source>
+        <translation>Lixeira…</translation>
+    </message>
+    <message>
+        <source>Preferences…</source>
+        <translation>Preferências…</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Ajuda</translation>
+    </message>
+    <message>
+        <source>User manual</source>
+        <translation>Manual do usuário</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts</source>
+        <translation>Atalhos do teclado</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>Sobre</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>Verificar por atualizações</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Restaurar</translation>
+    </message>
+    <message>
+        <source>Quit</source>
+        <translation>Sair</translation>
+    </message>
+    <message>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
@@ -402,6 +556,14 @@
     <message>
         <source>Delete</source>
         <translation>Excluir</translation>
+    </message>
+    <message>
+        <source>Saving…</source>
+        <translation>Salvando…</translation>
+    </message>
+    <message>
+        <source>Move &quot;{0}&quot; to the trash?</source>
+        <translation>Mover &quot;{0}&quot; para a lixeira?</translation>
     </message>
     <message>
         <source>Copy user name</source>
@@ -423,9 +585,159 @@
         <source>This credential has no valid web address.</source>
         <translation>Esta credencial não tem um endereço web válido.</translation>
     </message>
+</context>
+<context>
+    <name>PreferencesDialog</name>
     <message>
-        <source>Delete &quot;{0}&quot;? This cannot be undone.</source>
-        <translation>Excluir &quot;{0}&quot;? Não é possível desfazer.</translation>
+        <source>Preferences</source>
+        <translation>Preferências</translation>
+    </message>
+    <message>
+        <source>Follow the system</source>
+        <translation>Seguir o sistema</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Claro</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Escuro</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>Azul</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>Verde</translation>
+    </message>
+    <message>
+        <source>Red</source>
+        <translation>Vermelho</translation>
+    </message>
+    <message>
+        <source>Dark gray</source>
+        <translation>Cinza escuro</translation>
+    </message>
+    <message>
+        <source>Change master password…</source>
+        <translation>Alterar a senha mestra…</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Salvar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>Tema</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>Cor</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Idioma</translation>
+    </message>
+    <message>
+        <source>Master password</source>
+        <translation>Senha mestra</translation>
+    </message>
+</context>
+<context>
+    <name>ShortcutsDialog</name>
+    <message>
+        <source>Keyboard shortcuts</source>
+        <translation>Atalhos do teclado</translation>
+    </message>
+    <message>
+        <source>Action</source>
+        <translation>Ação</translation>
+    </message>
+    <message>
+        <source>Shortcut</source>
+        <translation>Atalho</translation>
+    </message>
+    <message>
+        <source>Switch between the lists</source>
+        <translation>Alternar entre as listas</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Salvar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Restore defaults</source>
+        <translation>Restaurar padrões</translation>
+    </message>
+    <message>
+        <source>Lock</source>
+        <translation>Bloquear</translation>
+    </message>
+    <message>
+        <source>New category</source>
+        <translation>Nova categoria</translation>
+    </message>
+    <message>
+        <source>New credential</source>
+        <translation>Nova credencial</translation>
+    </message>
+    <message>
+        <source>Copy user name</source>
+        <translation>Copiar usuário</translation>
+    </message>
+    <message>
+        <source>Copy password</source>
+        <translation>Copiar senha</translation>
+    </message>
+    <message>
+        <source>Open URL</source>
+        <translation>Abrir URL</translation>
+    </message>
+    <message>
+        <source>Search credentials</source>
+        <translation>Pesquisar credenciais</translation>
+    </message>
+    <message>
+        <source>Save (in the edit windows)</source>
+        <translation>Salvar (nas janelas de edição)</translation>
+    </message>
+    <message>
+        <source>Cancel (in the edit windows)</source>
+        <translation>Cancelar (nas janelas de edição)</translation>
+    </message>
+    <message>
+        <source>Every action needs a shortcut.</source>
+        <translation>Toda ação precisa de um atalho.</translation>
+    </message>
+    <message>
+        <source>Two actions cannot use the same shortcut.</source>
+        <translation>Duas ações não podem usar o mesmo atalho.</translation>
+    </message>
+    <message>
+        <source>File menu</source>
+        <translation>Menu Arquivo</translation>
+    </message>
+    <message>
+        <source>Help menu</source>
+        <translation>Menu Ajuda</translation>
+    </message>
+    <message>
+        <source>User manual</source>
+        <translation>Manual do usuário</translation>
+    </message>
+    <message>
+        <source>Minimize to the system tray</source>
+        <translation>Minimizar para a bandeja do sistema</translation>
     </message>
 </context>
 <context>
@@ -580,6 +892,61 @@ Para restaurá-lo você precisará da senha mestra que tem agora.</translation>
     <message>
         <source>The file could not be read or written.</source>
         <translation>Não foi possível ler ou gravar o arquivo.</translation>
+    </message>
+</context>
+<context>
+    <name>TrashDialog</name>
+    <message>
+        <source>Trash</source>
+        <translation>Lixeira</translation>
+    </message>
+    <message>
+        <source>Deleted categories and credentials stay here until you delete them for good.</source>
+        <translation>As categorias e credenciais excluídas ficam aqui até você excluí-las de vez.</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nome</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Tipo</translation>
+    </message>
+    <message>
+        <source>Deleted on</source>
+        <translation>Excluído em</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Restaurar</translation>
+    </message>
+    <message>
+        <source>Delete permanently</source>
+        <translation>Excluir de vez</translation>
+    </message>
+    <message>
+        <source>Empty trash</source>
+        <translation>Esvaziar a lixeira</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fechar</translation>
+    </message>
+    <message>
+        <source>Category</source>
+        <translation>Categoria</translation>
+    </message>
+    <message>
+        <source>Credential</source>
+        <translation>Credencial</translation>
+    </message>
+    <message>
+        <source>Delete the selected items for good? This cannot be undone.</source>
+        <translation>Excluir de vez os itens selecionados? Isso não pode ser desfeito.</translation>
+    </message>
+    <message>
+        <source>Empty the trash? This cannot be undone.</source>
+        <translation>Esvaziar a lixeira? Isso não pode ser desfeito.</translation>
     </message>
 </context>
 <context>

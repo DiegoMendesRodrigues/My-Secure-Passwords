@@ -1,7 +1,7 @@
 """Vault stored in a local SQLite file."""
 
 import uuid
-from collections.abc import Iterator
+from collections.abc import Collection, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -16,6 +16,7 @@ from sqlalchemy import (
     create_engine,
     delete,
     event,
+    func,
     insert,
     select,
     update,
@@ -31,7 +32,11 @@ from my_secure_passwords.core.errors import (
     NotFoundError,
     VaultFormatError,
 )
-from my_secure_passwords.core.vault_format import RecordType, VaultHeader
+from my_secure_passwords.core.vault_format import (
+    MAX_ATTACHMENTS,
+    RecordType,
+    VaultHeader,
+)
 from my_secure_passwords.models.entities import EncryptedRecord
 
 # Stored in PRAGMA application_id and user_version to recognize vault files.
@@ -184,10 +189,21 @@ class SqliteRepository:
                 connection.execute(update(_header).values(**values))
         return expected_version + 1
 
-    def list_records(self) -> Iterator[EncryptedRecord]:
-        """Yield every record."""
+    def list_records(
+        self,
+        types: Collection[RecordType] | None = None,
+        parent_id: uuid.UUID | None = None,
+    ) -> Iterator[EncryptedRecord]:
+        """Yield the records, all or only some kinds or children."""
+        query = select(_records)
+        if types is not None:
+            query = query.where(
+                _records.c.type.in_([int(kind) for kind in types])
+            )
+        if parent_id is not None:
+            query = query.where(_records.c.parent_id == parent_id.bytes)
         with self._engine.connect() as connection:
-            rows = connection.execute(select(_records)).all()
+            rows = connection.execute(query).all()
         for row in rows:
             yield _to_record(row)
 
@@ -273,6 +289,26 @@ class SqliteRepository:
             query = query.where(_records.c.type == int(record_type))
         return connection.execute(query.limit(1)).first() is not None
 
+    def _check_attachment(
+        self, connection: Connection, record: EncryptedRecord
+    ) -> None:
+        """An attachment belongs to a credential, up to a limit."""
+        parent = (
+            None
+            if record.parent_id is None
+            else self._find(connection, record.parent_id)
+        )
+        if parent is None or parent.type != RecordType.CREDENTIAL:
+            raise HierarchyError("the credential does not exist")
+        if self._find(connection, record.id) is None:
+            count = connection.execute(
+                select(func.count())
+                .select_from(_records)
+                .where(_records.c.parent_id == parent.id)
+            ).scalar_one()
+            if count >= MAX_ATTACHMENTS:
+                raise HierarchyError("too many attachments")
+
     def _check_place(
         self, connection: Connection, record: EncryptedRecord
     ) -> None:
@@ -281,6 +317,9 @@ class SqliteRepository:
         expected_depth = int(is_category and record.parent_id is not None)
         if record.depth != expected_depth:
             raise HierarchyError("wrong depth")
+        if record.type == RecordType.ATTACHMENT:
+            self._check_attachment(connection, record)
+            return
         if record.parent_id is None:
             if not is_category:
                 raise HierarchyError("a credential needs a category")

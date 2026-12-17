@@ -1,5 +1,7 @@
 """Tests of the predefined icons and of their drawing."""
 
+from pathlib import Path
+
 import pytest
 from PySide6.QtCore import QFile, Qt
 from PySide6.QtGui import QColor, QGuiApplication, QIcon
@@ -15,6 +17,7 @@ from my_secure_passwords.ui.icons import (
     menu_icon,
 )
 
+ICONS_DIR = Path(__file__).resolve().parents[1] / "assets" / "icons"
 SCHEMES = (Qt.ColorScheme.Light, Qt.ColorScheme.Dark)
 # Icons of the menu items of the windows and dialogs.
 MENU_ICON_NAMES = (
@@ -68,8 +71,8 @@ def _rgb(hex_color: str) -> int:
 # Names
 
 
-def test_there_are_eighty_one_icons():
-    assert len(ICON_NAMES) == 81
+def test_there_are_one_hundred_twenty_icons():
+    assert len(ICON_NAMES) == 120
 
 
 def test_icon_names_are_unique():
@@ -104,6 +107,11 @@ def test_button_icons_are_not_offered_for_categories_or_credentials():
         "file-down",
         "file-up",
         "hard-drive-download",
+        "info",
+        "keyboard",
+        "paperclip",
+        "refresh-cw",
+        "trash",
     } == set(UI_ICON_NAMES)
 
 
@@ -112,6 +120,14 @@ def test_message_square_is_a_selectable_icon():
 
 
 # Drawings
+
+
+def test_every_icon_has_an_svg_file_in_the_assets():
+    names = ICON_NAMES + UI_ICON_NAMES
+    missing = [
+        name for name in names if not (ICONS_DIR / f"{name}.svg").is_file()
+    ]
+    assert missing == []
 
 
 def test_every_predefined_icon_has_a_drawing_in_the_resources(qapp):

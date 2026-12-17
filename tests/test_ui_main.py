@@ -15,6 +15,9 @@ from my_secure_passwords.ui.components.button_pulse import (
     ButtonPulse,
     PulseEffect,
 )
+from my_secure_passwords.ui.i18n import install_translators
+from my_secure_passwords.ui.preferences import Preferences
+from my_secure_passwords.ui.theme import set_scheme
 
 
 @pytest.fixture
@@ -27,13 +30,15 @@ def isolated_start(monkeypatch, tmp_path, vault_path):
     """Keep the registry and the Documents folder away from the tests.
 
     The event loop is replaced, so ``run`` returns once the unlock screen
-    is shown. The translators are not installed: they would stay on the
-    shared application and translate the texts of the other tests.
+    is shown. The preferences are stored in a file of the test and are
+    English, so the translators do not depend on the language of the
+    machine.
     """
-    monkeypatch.setattr(entry, "install_translators", lambda app: [])
     settings = QSettings(
         str(tmp_path / "settings.ini"), QSettings.Format.IniFormat
     )
+    Preferences(settings).store("system", "blue", "en")
+    monkeypatch.setattr(entry, "QSettings", lambda *a, **k: settings)
     monkeypatch.setattr(app_controller, "QSettings", lambda *a, **k: settings)
     monkeypatch.setattr(
         app_controller, "default_vault_path", lambda: vault_path
@@ -51,6 +56,9 @@ def application(qapp):
     yield qapp
     qapp.setQuitOnLastWindowClosed(True)
     qapp.setStyleSheet("")
+    set_scheme("blue")
+    qapp.styleHints().setColorScheme(Qt.ColorScheme.Unknown)
+    install_translators(qapp, "en")
     for watcher in qapp.findChildren(ButtonPulse):
         qapp.removeEventFilter(watcher)
         watcher.deleteLater()

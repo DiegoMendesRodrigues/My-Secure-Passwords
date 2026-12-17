@@ -269,7 +269,31 @@ final class Api
         if (!is_int($limit) || $limit < 1 || $limit > self::MAX_PAGE) {
             throw ApiError::badRequest('limit must be between 1 and 500');
         }
-        return $this->store->listRecords($vaultId, $cursor, $limit);
+        $types = $input['types'] ?? null;
+        if ($types !== null) {
+            if (!is_array($types) || $types === [] || count($types) > 3) {
+                throw ApiError::badRequest('types is not valid');
+            }
+            foreach ($types as $type) {
+                if ($type !== 1 && $type !== 2 && $type !== 3) {
+                    throw ApiError::badRequest('types is not valid');
+                }
+            }
+            $types = array_values(array_unique($types));
+        }
+        $parent = $input['parent_id'] ?? null;
+        if ($parent !== null
+            && (!is_string($parent) || preg_match(self::UUID, $parent) !== 1)
+        ) {
+            throw ApiError::badRequest('parent_id is not valid');
+        }
+        return $this->store->listRecords(
+            $vaultId,
+            $cursor,
+            $limit,
+            $types,
+            $parent
+        );
     }
 
     /**
@@ -285,7 +309,7 @@ final class Api
         $type = $raw['type'] ?? null;
         $depth = $raw['depth'] ?? null;
         $parent = $raw['parent_id'] ?? null;
-        if (($type !== 1 && $type !== 2)
+        if (($type !== 1 && $type !== 2 && $type !== 3)
             || ($depth !== 0 && $depth !== 1)
             || ($parent !== null
                 && (!is_string($parent)
@@ -297,7 +321,10 @@ final class Api
         if ($blob === '') {
             throw ApiError::badRequest('blob is empty');
         }
-        if (strlen($blob) > $this->config->maxBlobBytes()) {
+        $maxBlob = $type === 3
+            ? $this->config->maxAttachmentBytes()
+            : $this->config->maxBlobBytes();
+        if (strlen($blob) > $maxBlob) {
             throw ApiError::tooLarge();
         }
         $record = [

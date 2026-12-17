@@ -7,6 +7,9 @@ from my_secure_passwords.ui import resources_rc  # noqa: F401
 
 DEFAULT_LANGUAGE = "en"
 _BY_PREFIX = {"en": "en", "pt": "pt_BR", "es": "es"}
+#: Languages the user can choose, by code.
+LANGUAGES = ("en", "pt_BR", "es")
+_installed: list[QTranslator] = []
 
 
 def language_for(preferences: list[str]) -> str:
@@ -36,6 +39,9 @@ def install_translators(
     """
     if language is None:
         language = language_for(QLocale.system().uiLanguages())
+    for old in _installed:
+        app.removeTranslator(old)
+    _installed.clear()
     if language == DEFAULT_LANGUAGE:
         return []
     installed = []
@@ -51,4 +57,5 @@ def install_translators(
         if translator.load(name, folder):
             app.installTranslator(translator)
             installed.append(translator)
+    _installed.extend(installed)
     return installed

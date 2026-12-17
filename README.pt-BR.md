@@ -11,14 +11,24 @@ arquivo de cofre cifrado, que só a sua senha mestra abre.
 ## Recursos
 
 - Categorias, com um nível de subcategorias.
-- Credenciais com nome, descrição, URL, usuário, senha e um entre 81 ícones.
+- Credenciais com nome, descrição, URL, usuário, senha e um entre 120 ícones.
+- Até 3 anexos de 3 MB por credencial, cifrados como o resto; ver, abrir e
+  remover.
+- Data de expiração opcional (credenciais vencidas aparecem em vermelho) e
+  lixeira com restaurar, excluir de vez e esvaziar (*Arquivo > Lixeira*).
 - Gerador de senhas (8 a 32 caracteres) e nota de força de 0 a 10.
 - Botões de copiar com confirmação rápida; a área de transferência é limpa
   após 30 segundos e, no Windows, fica fora do histórico.
+- Atalhos do teclado (*Ajuda > Atalhos do teclado*), `Tab` para alternar entre
+  categorias e credenciais, e ao minimizar o aplicativo vai para a bandeja do
+  sistema.
 - O cofre é bloqueado após 3 minutos sem atividade (`Ctrl+L` bloqueia na
   hora).
 - Tema claro e escuro, conforme o sistema operacional.
 - Inglês, português do Brasil e espanhol, conforme o idioma do sistema.
+- *Arquivo > Preferências*: tema claro ou escuro, quatro cores (azul, verde,
+  vermelho, cinza escuro), idioma e senha mestra; tudo fica gravado.
+- Busca, ordenação por qualquer coluna e atalhos do teclado editáveis.
 - Importação e exportação de credenciais em CSV e XLSX (menu Arquivo). Os
   arquivos exportados têm as senhas em texto claro, por isso o programa pede
   confirmação. Também importa as exportações de KeePass, KeePassX, 1Password,

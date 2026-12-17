@@ -57,6 +57,10 @@ Adjust only if needed:
 - `'client_ip_header' => 'HTTP_X_FORWARDED_FOR'` (or the header your proxy
   sets) when every client appears with the same address; otherwise the rate
   limits apply to all users together.
+- `max_attachment_bytes`: size limit of an attachment record (default
+  4292608, about 4 MiB, for files of up to 3 MiB). The request limit
+  `max_body_bytes` is raised on its own when it is below what that needs, so an
+  old `config.php` keeps working; no database change is needed.
 - `limits`: attempts and window in seconds for refused tokens and invite
   codes, requests per address and requests per vault.
 

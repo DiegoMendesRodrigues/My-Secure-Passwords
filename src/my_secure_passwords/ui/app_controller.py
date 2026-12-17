@@ -13,9 +13,12 @@ from my_secure_passwords.core.vault_format import KdfParams
 from my_secure_passwords.core.vault_service import VaultService
 from my_secure_passwords.models.remote_repository import RemoteRepository
 from my_secure_passwords.models.sqlite_repository import SqliteRepository
+from my_secure_passwords.ui.preferences import Preferences
+from my_secure_passwords.ui.shortcuts import shortcuts
 from my_secure_passwords.ui.views.main_window import MainWindow
 from my_secure_passwords.ui.views.unlock_dialog import UnlockDialog
 from my_secure_passwords.ui.views.web_service import MoveResult
+from my_secure_passwords.utils import temp_files
 from my_secure_passwords.utils.clipboard import SecretClipboard
 
 _LAST_VAULT = "vault/last_path"
@@ -52,6 +55,8 @@ class AppController(QObject):
         self._app = app
         self._settings = settings if settings is not None else QSettings()
         self._kdf = kdf
+        self.preferences = Preferences(self._settings)
+        shortcuts.bind(self._settings)
         self._repository: SqliteRepository | RemoteRepository | None = None
         self.clipboard = SecretClipboard(parent=self)
         self.session: Session | None = None
@@ -101,13 +106,52 @@ class AppController(QObject):
             self._settings.setValue(_LAST_VAULT, str(repository.path))
         self.session = Session(service)
         self.session.add_lock_listener(self._locked)
-        self.window = MainWindow(
-            self.session, self.clipboard, secrets=self._secrets
-        )
-        self.window.closed.connect(self._quit)
-        self.window.vault_moved.connect(self._moved)
-        self.window.show()
+        self.window = self._new_window()
+        self.window.showMaximized()
         self._timer.start()
+
+    def _new_window(self) -> MainWindow:
+        window = MainWindow(
+            self.session,
+            self.clipboard,
+            secrets=self._secrets,
+            preferences=self.preferences,
+        )
+        window.closed.connect(self._quit)
+        window.vault_moved.connect(self._moved)
+        window.preferences_changed.connect(self._preferences_changed)
+        return window
+
+    def _preferences_changed(self) -> None:
+        """Apply the new preferences; a new language rebuilds the window."""
+        before = QApplication.translate("MainWindow", "File")
+        self.preferences.apply(self._app)
+        if (
+            QApplication.translate("MainWindow", "File") == before
+            or self.window is None
+            or self.session is None
+        ):
+            return
+        # Deferred: this runs inside an event of the old window.
+        QTimer.singleShot(0, self, self._rebuild_window)
+
+    def _rebuild_window(self) -> None:
+        """Replace the main window so that every text is translated."""
+        old = self.window
+        if old is None or self.session is None:
+            return
+        old.closed.disconnect(self._quit)
+        geometry = old.geometry()
+        maximized = old.isMaximized()
+        old.wipe()
+        old.hide()
+        old.deleteLater()
+        self.window = self._new_window()
+        self.window.setGeometry(geometry)
+        if maximized:
+            self.window.showMaximized()
+        else:
+            self.window.show()
 
     def _moved(self, result: MoveResult) -> None:
         """Remember where the vault went and ask for the password again."""
@@ -155,6 +199,7 @@ class AppController(QObject):
             return
         window, self.window = self.window, None
         window.wipe()
+        temp_files.cleanup()
         for widget in self._app.topLevelWidgets():
             if isinstance(widget, QDialog | QMenu) and widget.isVisible():
                 widget.close()

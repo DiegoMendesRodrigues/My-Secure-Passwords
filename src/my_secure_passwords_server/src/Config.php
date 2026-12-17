@@ -60,9 +60,20 @@ final class Config
         return is_string($name) && $name !== '' ? $name : null;
     }
 
+    /**
+     * The request size limit; never below what a record that may carry an
+     * attachment needs once it is base64 text in JSON.
+     */
     public function maxBodyBytes(): int
     {
-        return (int) ($this->values['max_body_bytes'] ?? 196608);
+        $configured = (int) ($this->values['max_body_bytes'] ?? 196608);
+        $needed = intdiv($this->maxAttachmentBytes() * 4, 3) + 65536;
+        return max($configured, $needed);
+    }
+
+    public function maxAttachmentBytes(): int
+    {
+        return (int) ($this->values['max_attachment_bytes'] ?? 4292608);
     }
 
     public function maxBlobBytes(): int

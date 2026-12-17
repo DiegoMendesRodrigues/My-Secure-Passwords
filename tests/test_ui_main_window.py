@@ -18,10 +18,12 @@ from PySide6.QtWidgets import (
     QTreeWidgetItemIterator,
 )
 
+from my_secure_passwords.core.errors import VaultError
 from my_secure_passwords.core.session import Session
 from my_secure_passwords.core.vault_service import VaultService
 from my_secure_passwords.models.sqlite_repository import SqliteRepository
 from my_secure_passwords.ui import theme
+from my_secure_passwords.ui.components.busy import BusyNotice
 from my_secure_passwords.ui.icons import ICON_NAMES, icon
 from my_secure_passwords.ui.views import main_window
 from my_secure_passwords.ui.views.category_dialog import CategoryDialog
@@ -643,7 +645,7 @@ def test_delete_empty_category_after_confirmation(
     window = make_window()
     _select_category(window, "Bank")
     window.delete_category()
-    assert messages["question"] == ['Delete "Bank"? This cannot be undone.']
+    assert messages["question"] == ['Move "Bank" to the trash?']
     assert _top_names(window.category_tree) == []
 
 
@@ -729,7 +731,7 @@ def test_delete_credential_after_confirmation(service, make_window, messages):
     window = _credential_window(service, make_window)
     category_id = window.current_category().id
     window.delete_credential()
-    assert messages["question"] == ['Delete "Mail"? This cannot be undone.']
+    assert messages["question"] == ['Move "Mail" to the trash?']
     assert service.credentials(category_id) == []
 
 
@@ -994,9 +996,16 @@ def test_toolbar_order_puts_new_buttons_left_and_the_rest_right(window):
         "New category",
         "New credential",
         "spacer",
+        "Trash",
         "Lock",
-        "Change master password",
     ]
+
+
+def test_toolbar_has_no_master_password_button(window):
+    """The master password is changed from the Preferences window."""
+    texts = [action.text() for action in window.toolbar.actions()]
+    assert "Change master password" not in texts
+    assert not hasattr(window, "password_action")
 
 
 @pytest.mark.parametrize(
@@ -1005,7 +1014,6 @@ def test_toolbar_order_puts_new_buttons_left_and_the_rest_right(window):
         ("new_category_action", "folder-plus"),
         ("new_credential_action", "user-round-plus"),
         ("lock_action", "lock"),
-        ("password_action", "rotate-ccw-key"),
     ],
 )
 def test_toolbar_buttons_draw_their_icons(window, action_name, icon_name):
@@ -1020,7 +1028,6 @@ def test_toolbar_buttons_draw_their_icons(window, action_name, icon_name):
         ("new_category_action", "New category"),
         ("new_credential_action", "New credential"),
         ("lock_action", "Lock"),
-        ("password_action", "Change master password"),
     ],
 )
 def test_toolbar_tooltips_show_the_names(window, action_name, tooltip):
@@ -1037,9 +1044,6 @@ def test_toolbar_buttons_have_the_same_height(window):
             window.new_credential_action
         ),
         "Lock": window.toolbar.widgetForAction(window.lock_action),
-        "Change master password": window.toolbar.widgetForAction(
-            window.password_action
-        ),
     }
     heights = {name: button.height() for name, button in buttons.items()}
     assert len(set(heights.values())) == 1, heights
@@ -1047,7 +1051,7 @@ def test_toolbar_buttons_have_the_same_height(window):
 
 def test_toolbar_buttons_are_visible_on_screen(window):
     window.show()
-    for action in (window.lock_action, window.password_action):
+    for action in (window.lock_action, window.new_category_action):
         assert window.toolbar.widgetForAction(action).isVisible()
 
 
@@ -1093,3 +1097,100 @@ def test_open_url_menu_item_opens_a_valid_address(
     )
     open_url.trigger()
     assert opened_urls == ["https://example.com/login"]
+
+
+# Saving shows a notice while the change is written
+
+
+def _notices(window: MainWindow) -> list[BusyNotice]:
+    return window.findChildren(BusyNotice)
+
+
+def test_saving_shows_a_notice_while_the_credential_is_written(
+    service, make_window, monkeypatch
+):
+    window = _credential_window(service, make_window)
+    seen = []
+    original = service.save_credential
+
+    def spy(credential):
+        shown = [notice for notice in _notices(window) if notice.isVisible()]
+        seen.append([notice.message.text() for notice in shown])
+        return original(credential)
+
+    monkeypatch.setattr(service, "save_credential", spy)
+    _dialog(
+        monkeypatch,
+        CredentialDialog,
+        change=lambda dialog: dialog.name.setText("Mail 2"),
+    )
+    window.edit_credential()
+    assert seen == [["Saving…"]]
+    assert service.credentials(window.current_category().id)[0].name == (
+        "Mail 2"
+    )
+
+
+def test_the_saving_notice_is_removed_after_the_save(
+    qtbot, service, make_window, monkeypatch
+):
+    window = _credential_window(service, make_window)
+    _dialog(
+        monkeypatch,
+        CredentialDialog,
+        change=lambda dialog: dialog.name.setText("Mail 2"),
+    )
+    window.edit_credential()
+    assert all(not notice.isVisible() for notice in _notices(window))
+    # The notice is deleted later, by the event loop, so wait for it.
+    qtbot.waitUntil(lambda: not _notices(window), timeout=5000)
+
+
+def test_the_saving_notice_is_removed_when_the_save_fails(
+    service, make_window, monkeypatch, messages
+):
+    window = _credential_window(service, make_window)
+
+    def broken(credential):
+        raise VaultError("the disk is full")
+
+    monkeypatch.setattr(service, "save_credential", broken)
+    _dialog(
+        monkeypatch,
+        CredentialDialog,
+        change=lambda dialog: dialog.name.setText("Mail 2"),
+    )
+    window.edit_credential()
+    assert len(messages["warning"]) == 1
+    assert all(not notice.isVisible() for notice in _notices(window))
+
+
+def test_the_saving_notice_is_centered_on_the_window(
+    service, make_window, monkeypatch
+):
+    window = _credential_window(service, make_window)
+    centers = []
+    original = service.save_credential
+
+    def spy(credential):
+        for notice in _notices(window):
+            if notice.isVisible():
+                centers.append(
+                    (
+                        notice.geometry().center(),
+                        window.geometry().center(),
+                    )
+                )
+        return original(credential)
+
+    monkeypatch.setattr(service, "save_credential", spy)
+    _dialog(
+        monkeypatch,
+        CredentialDialog,
+        change=lambda dialog: dialog.name.setText("Mail 2"),
+    )
+    window.edit_credential()
+    assert len(centers) == 1
+    notice_center, window_center = centers[0]
+    assert abs(notice_center.x() - window_center.x()) <= 2
+    assert abs(notice_center.y() - window_center.y()) <= 2
