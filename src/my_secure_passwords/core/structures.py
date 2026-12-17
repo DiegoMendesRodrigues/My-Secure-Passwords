@@ -717,6 +717,7 @@ STRUCTURES: tuple[Structure, ...] = (
         QT_TRANSLATE_NOOP("Structures", "SSH keys"),
         (
             _f("host", QT_TRANSLATE_NOOP("Structures", "Server or address")),
+            _f("port", QT_TRANSLATE_NOOP("Structures", "Port")),
             _f("key_name", QT_TRANSLATE_NOOP("Structures", "Key name")),
             _USER,
             _f(

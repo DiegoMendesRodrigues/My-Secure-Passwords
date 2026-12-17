@@ -11,6 +11,7 @@ DEFAULTS = {
     "copy_password": "Ctrl+C",
     "open_url": "Ctrl+U",
     "autotype": "Ctrl+Shift+T",
+    "ssh_connect": "Ctrl+Shift+H",
     "search": "Ctrl+F",
     "save": "Ctrl+S",
     "cancel": "Esc",

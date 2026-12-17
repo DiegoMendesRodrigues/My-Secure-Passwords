@@ -11,6 +11,9 @@ shiboken6              6.12.1   LGPL-3.0 (also GPL-2.0 or GPL-3.0)
 SQLAlchemy             2.1.10   MIT
 typing_extensions      4.16.0   PSF-2.0
 cryptography           51.0.1   Apache-2.0 or BSD-3-Clause
+bcrypt                 5.1.0    Apache-2.0
+paramiko               5.1.0    LGPL-2.1
+pyte                   0.8.2    LGPL-3.0
 argon2-cffi            25.1.0   MIT
 argon2-cffi-bindings   26.2.0   MIT
 cffi                   2.1.1    MIT-0

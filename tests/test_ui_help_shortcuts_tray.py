@@ -52,6 +52,7 @@ SHORTCUTS = [
     ("Copy password", "Ctrl+C"),
     ("Open URL", "Ctrl+U"),
     ("Auto-Type", "Ctrl+Shift+T"),
+    ("Connect with SSH", "Ctrl+Shift+H"),
     ("Search credentials", "Ctrl+F"),
     ("Save (in the edit windows)", "Ctrl+S"),
     ("Cancel (in the edit windows)", "Esc"),

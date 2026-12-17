@@ -302,7 +302,10 @@ def test_tools_menu_starts_with_the_security_audit_item(window):
     actions = window.tools_menu.actions()
     assert actions[0] is window.audit_action
     assert actions[1].isSeparator()
-    assert actions[2:] == [window.breach_action, window.breach_reports_action]
+    assert actions[2:4] == [window.breach_action, window.breach_reports_action]
+    assert actions[4].isSeparator()
+    assert actions[5] is window.ssh_agent_action
+    assert len(actions) == 6
 
 
 def test_file_menu_does_not_have_the_security_audit_item(window):

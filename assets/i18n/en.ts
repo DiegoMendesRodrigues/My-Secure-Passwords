@@ -715,6 +715,10 @@
         <translation>Preferences…</translation>
     </message>
     <message>
+        <source>Connect with SSH</source>
+        <translation>Connect with SSH</translation>
+    </message>
+    <message>
         <source>Tools</source>
         <translation>Tools</translation>
     </message>
@@ -725,6 +729,10 @@
     <message>
         <source>Saved leak reports…</source>
         <translation>Saved leak reports…</translation>
+    </message>
+    <message>
+        <source>SSH agent</source>
+        <translation>SSH agent</translation>
     </message>
     <message>
         <source>Help</source>
@@ -745,6 +753,10 @@
     <message>
         <source>Check for updates</source>
         <translation>Check for updates</translation>
+    </message>
+    <message>
+        <source>SSH agent running</source>
+        <translation>SSH agent running</translation>
     </message>
     <message>
         <source>Checking the passwords…</source>
@@ -773,6 +785,16 @@ The report is saved in the vault, with names and counts only. Continue?</transla
     <message>
         <source>The leak service could not be reached. Check the connection and try again.</source>
         <translation>The leak service could not be reached. Check the connection and try again.</translation>
+    </message>
+    <message>
+        <source>The SSH agent could not be started: the address is already in use or not allowed.</source>
+        <translation>The SSH agent could not be started: the address is already in use or not allowed.</translation>
+    </message>
+    <message>
+        <source>These SSH keys could not be read and are not served (the key is damaged or needs another passphrase):
+{0}</source>
+        <translation>These SSH keys could not be read and are not served (the key is damaged or needs another passphrase):
+{0}</translation>
     </message>
     <message>
         <source>Restore</source>
@@ -805,6 +827,14 @@ The report is saved in the vault, with names and counts only. Continue?</transla
     <message>
         <source>Auto-Type is not available on this system.</source>
         <translation>Auto-Type is not available on this system.</translation>
+    </message>
+    <message>
+        <source>Connecting with SSH needs a credential of the SSH keys structure.</source>
+        <translation>Connecting with SSH needs a credential of the SSH keys structure.</translation>
+    </message>
+    <message>
+        <source>Fill in the server and the user name of the credential to connect.</source>
+        <translation>Fill in the server and the user name of the credential to connect.</translation>
     </message>
     <message>
         <source>Auto-Type needs a credential structure with a user name and a password.</source>
@@ -890,6 +920,22 @@ The report is saved in the vault, with names and counts only. Continue?</transla
         <translation>Keeps the windows out of screenshots and screen sharing and stops other programs from reading the memory of the application. The memory protection starts the next time the application opens.</translation>
     </message>
     <message>
+        <source>Serve my SSH keys while the vault is open</source>
+        <translation>Serve my SSH keys while the vault is open</translation>
+    </message>
+    <message>
+        <source>Programs such as ssh and git can ask this application to sign in with the keys of the SSH keys credentials. Each use asks for your permission, and the keys never leave the application.</source>
+        <translation>Programs such as ssh and git can ask this application to sign in with the keys of the SSH keys credentials. Each use asks for your permission, and the keys never leave the application.</translation>
+    </message>
+    <message>
+        <source>{0} minutes</source>
+        <translation>{0} minutes</translation>
+    </message>
+    <message>
+        <source>Point the SSH client here: IdentityAgent in ~/.ssh/config on Windows, or SSH_AUTH_SOCK on Linux.</source>
+        <translation>Point the SSH client here: IdentityAgent in ~/.ssh/config on Windows, or SSH_AUTH_SOCK on Linux.</translation>
+    </message>
+    <message>
         <source>Change master password…</source>
         <translation>Change master password…</translation>
     </message>
@@ -916,6 +962,18 @@ The report is saved in the vault, with names and counts only. Continue?</transla
     <message>
         <source>Security</source>
         <translation>Security</translation>
+    </message>
+    <message>
+        <source>SSH agent</source>
+        <translation>SSH agent</translation>
+    </message>
+    <message>
+        <source>Allow a key for</source>
+        <translation>Allow a key for</translation>
+    </message>
+    <message>
+        <source>Agent address</source>
+        <translation>Agent address</translation>
     </message>
     <message>
         <source>Master password</source>
@@ -981,6 +1039,10 @@ The report is saved in the vault, with names and counts only. Continue?</transla
         <translation>Auto-Type</translation>
     </message>
     <message>
+        <source>Connect with SSH</source>
+        <translation>Connect with SSH</translation>
+    </message>
+    <message>
         <source>Search credentials</source>
         <translation>Search credentials</translation>
     </message>
@@ -1019,6 +1081,102 @@ The report is saved in the vault, with names and counts only. Continue?</transla
     <message>
         <source>Minimize to the system tray</source>
         <translation>Minimize to the system tray</translation>
+    </message>
+</context>
+<context>
+    <name>SshAgentController</name>
+    <message>
+        <source>a program</source>
+        <translation>a program</translation>
+    </message>
+    <message>
+        <source>{0} wants to sign in with the SSH key "{1}".</source>
+        <translation>{0} wants to sign in with the SSH key "{1}".</translation>
+    </message>
+    <message>
+        <source>Key {0}</source>
+        <translation>Key {0}</translation>
+    </message>
+    <message>
+        <source>Allow once</source>
+        <translation>Allow once</translation>
+    </message>
+    <message>
+        <source>Allow for {0} minutes</source>
+        <translation>Allow for {0} minutes</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>Deny</translation>
+    </message>
+</context>
+<context>
+    <name>SshTerminalWindow</name>
+    <message>
+        <source>Connecting to {0} port {1}…</source>
+        <translation>Connecting to {0} port {1}…</translation>
+    </message>
+    <message>
+        <source>WARNING: the key of {0} is not the one you accepted before.
+Someone may be pretending to be the server, or the server was reinstalled.
+
+New key ({1}):
+{2}
+
+Replace the saved key and connect anyway?</source>
+        <translation>WARNING: the key of {0} is not the one you accepted before.
+Someone may be pretending to be the server, or the server was reinstalled.
+
+New key ({1}):
+{2}
+
+Replace the saved key and connect anyway?</translation>
+    </message>
+    <message>
+        <source>This is the first connection to {0}.
+
+The key of the server ({1}) is:
+{2}
+
+Check it with the administrator of the server if you can. Trust it and connect?</source>
+        <translation>This is the first connection to {0}.
+
+The key of the server ({1}) is:
+{2}
+
+Check it with the administrator of the server if you can. Trust it and connect?</translation>
+    </message>
+    <message>
+        <source>Connected.</source>
+        <translation>Connected.</translation>
+    </message>
+    <message>
+        <source>The server refused the login. Check the user name and the password or the key.</source>
+        <translation>The server refused the login. Check the user name and the password or the key.</translation>
+    </message>
+    <message>
+        <source>The private key could not be read. Check the key and its passphrase (the Password field).</source>
+        <translation>The private key could not be read. Check the key and its passphrase (the Password field).</translation>
+    </message>
+    <message>
+        <source>The connection was stopped: the key of the server was not accepted.</source>
+        <translation>The connection was stopped: the key of the server was not accepted.</translation>
+    </message>
+    <message>
+        <source>Could not connect to the server. Check the address, the port and the network.</source>
+        <translation>Could not connect to the server. Check the address, the port and the network.</translation>
+    </message>
+    <message>
+        <source>The server or the user name of the credential is not valid.</source>
+        <translation>The server or the user name of the credential is not valid.</translation>
+    </message>
+    <message>
+        <source>The connection failed.</source>
+        <translation>The connection failed.</translation>
+    </message>
+    <message>
+        <source>Connection closed.</source>
+        <translation>Connection closed.</translation>
     </message>
 </context>
 <context>

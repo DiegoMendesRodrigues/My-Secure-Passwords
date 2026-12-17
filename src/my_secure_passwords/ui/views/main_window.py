@@ -2,6 +2,7 @@
 
 import uuid
 from collections.abc import Callable
+from pathlib import Path
 
 from PySide6.QtCore import (
     QCoreApplication,
@@ -9,6 +10,7 @@ from PySide6.QtCore import (
     QObject,
     QPoint,
     QSize,
+    QStandardPaths,
     Qt,
     QTimer,
     QUrl,
@@ -29,6 +31,7 @@ from PySide6.QtWidgets import (
     QApplication,
     QDialog,
     QHeaderView,
+    QLabel,
     QLineEdit,
     QMainWindow,
     QMenu,
@@ -46,7 +49,13 @@ from PySide6.QtWidgets import (
 )
 
 from my_secure_passwords.config import APP_NAME
-from my_secure_passwords.core import audit, breach, structures
+from my_secure_passwords.core import (
+    audit,
+    breach,
+    ssh_agent,
+    ssh_session,
+    structures,
+)
 from my_secure_passwords.core.credential_store import (
     CredentialStore,
     KeyringCredentialStore,
@@ -72,6 +81,7 @@ from my_secure_passwords.ui.icons import (
 from my_secure_passwords.ui.messages import describe
 from my_secure_passwords.ui.preferences import Preferences
 from my_secure_passwords.ui.shortcuts import shortcuts
+from my_secure_passwords.ui.ssh_agent_controller import SshAgentController
 from my_secure_passwords.ui.theme import colors, theme
 from my_secure_passwords.ui.views import transfer, web_service
 from my_secure_passwords.ui.views.audit_dialog import AuditDialog
@@ -87,8 +97,9 @@ from my_secure_passwords.ui.views.help_dialogs import (
 )
 from my_secure_passwords.ui.views.password_dialog import ChangePasswordDialog
 from my_secure_passwords.ui.views.preferences_dialog import PreferencesDialog
+from my_secure_passwords.ui.views.ssh_terminal_window import SshTerminalWindow
 from my_secure_passwords.ui.views.trash_dialog import TrashDialog
-from my_secure_passwords.utils import autotype
+from my_secure_passwords.utils import agent_channel, autotype
 from my_secure_passwords.utils.clipboard import SecretClipboard
 from my_secure_passwords.utils.urls import web_url
 
@@ -118,6 +129,16 @@ class _ExpiryDelegate(QStyledItemDelegate):
             option.palette.setColor(
                 group, QPalette.ColorRole.HighlightedText, color
             )
+
+
+def session_credentials(session: Session) -> Callable[[], list[Credential]]:
+    """Return a function that reads the credentials of an open session."""
+
+    def read() -> list[Credential]:
+        service = session.service
+        return [] if service is None else service.all_credentials()
+
+    return read
 
 
 def _structure_label(credential: Credential) -> str:
@@ -159,6 +180,7 @@ class MainWindow(QMainWindow):
         self._clipboard = clipboard
         self._categories: dict[uuid.UUID, Category] = {}
         self._credentials: dict[uuid.UUID, Credential] = {}
+        self._terminals: list[SshTerminalWindow] = []
         self.setWindowTitle(APP_NAME)
         self.resize(960, 600)
 
@@ -293,6 +315,9 @@ class MainWindow(QMainWindow):
         self.autotype_action = self._action(
             self.tr("Auto-Type"), self.autotype
         )
+        self.ssh_connect_action = self._action(
+            self.tr("Connect with SSH"), self.connect_ssh
+        )
         self.search_action = self._action(
             self.tr("Search credentials"), self.search.setFocus
         )
@@ -309,6 +334,7 @@ class MainWindow(QMainWindow):
             self.copy_password_action,
             self.open_url_action,
             self.autotype_action,
+            self.ssh_connect_action,
             self.minimize_action,
             self.search_action,
         ):
@@ -351,6 +377,11 @@ class MainWindow(QMainWindow):
         self.breach_reports_action = tools_menu.addAction(
             self.tr("Saved leak reports…"), self.show_breach_reports
         )
+        tools_menu.addSeparator()
+        self.ssh_agent_action = tools_menu.addAction(
+            self.tr("SSH agent"), self.toggle_ssh_agent
+        )
+        self.ssh_agent_action.setCheckable(True)
         help_menu = self.menuBar().addMenu(self.tr("Help"))
         self.manual_action = help_menu.addAction(self.tr("User manual"))
         self.manual_action.setEnabled(False)
@@ -396,12 +427,25 @@ class MainWindow(QMainWindow):
             self.backup_action: "hard-drive-download",
         }
         self._set_menu_icons()
+        self._ssh_label = QLabel(self.tr("SSH agent running"))
+        self.statusBar().addPermanentWidget(self._ssh_label)
+        self.statusBar().setVisible(False)
+        self._ssh_agent = SshAgentController(
+            session_credentials(self._session),
+            lambda: (
+                self._preferences.ssh_minutes() if self._preferences else 5
+            ),
+            self,
+        )
+        self._ssh_agent.state_changed.connect(self._ssh_state_changed)
         theme.changed.connect(self._theme_changed)
         self._expiry_timer = QTimer(self)
         self._expiry_timer.setInterval(30_000)
         self._expiry_timer.timeout.connect(self.refresh_expiry)
         self._expiry_timer.start()
         self.reload()
+        if preferences is not None and preferences.ssh_agent():
+            QTimer.singleShot(0, self._sync_ssh_agent)
 
     def apply_shortcuts(self) -> None:
         """Give every action the key sequence the user chose."""
@@ -413,6 +457,7 @@ class MainWindow(QMainWindow):
             ("copy_password", self.copy_password_action),
             ("open_url", self.open_url_action),
             ("autotype", self.autotype_action),
+            ("ssh_connect", self.ssh_connect_action),
             ("minimize", self.minimize_action),
             ("search", self.search_action),
             ("manual", self.manual_action),
@@ -638,6 +683,51 @@ class MainWindow(QMainWindow):
         dialog.deleteLater()
         self._edit_chosen(chosen)
 
+    def toggle_ssh_agent(self) -> None:
+        """Start or stop the SSH agent from the Tools menu."""
+        enabled = self.ssh_agent_action.isChecked()
+        if self._preferences is not None:
+            self._preferences.set_ssh_agent(enabled)
+        self._sync_ssh_agent()
+
+    def _sync_ssh_agent(self) -> None:
+        """Make the agent match the preference."""
+        wanted = (
+            self._preferences is not None and self._preferences.ssh_agent()
+        )
+        if not wanted or self._session.service is None:
+            self._ssh_agent.stop()
+            self.ssh_agent_action.setChecked(False)
+            return
+        if self._ssh_agent.running:
+            self._ssh_agent.refresh()
+            return
+        try:
+            result = self._ssh_agent.start()
+        except (agent_channel.ChannelError, VaultError):
+            if self._preferences is not None:
+                self._preferences.set_ssh_agent(False)
+            self.ssh_agent_action.setChecked(False)
+            self.warn(
+                self.tr(
+                    "The SSH agent could not be started: the address is "
+                    "already in use or not allowed."
+                )
+            )
+            return
+        self.ssh_agent_action.setChecked(True)
+        if result.skipped:
+            self.warn(
+                self.tr(
+                    "These SSH keys could not be read and are not served "
+                    "(the key is damaged or needs another passphrase):\n{0}"
+                ).format("\n".join(result.skipped))
+            )
+
+    def _ssh_state_changed(self, running: bool) -> None:
+        self.statusBar().setVisible(running)
+        self.ssh_agent_action.setChecked(running)
+
     def show_preferences(self) -> None:
         """Open the preferences and apply what the user changes."""
         if self._preferences is None:
@@ -647,6 +737,11 @@ class MainWindow(QMainWindow):
         if dialog.exec() == QDialog.DialogCode.Accepted:
             self._preferences.store(*dialog.choices())
             self._preferences.set_protect(dialog.protect.isChecked())
+            self._preferences.set_ssh_agent(dialog.ssh_agent.isChecked())
+            self._preferences.set_ssh_minutes(
+                int(dialog.ssh_minutes.currentData())
+            )
+            self._sync_ssh_agent()
             self.preferences_changed.emit()
         dialog.deleteLater()
 
@@ -766,6 +861,8 @@ class MainWindow(QMainWindow):
             self._bold_selection(self.category_tree)
         self.category_tree.blockSignals(False)
         self.reload_credentials()
+        if self._ssh_agent.running:
+            self._ssh_agent.refresh()
 
     def reload_credentials(self) -> None:
         """Show the credentials of the selected category, or the matches."""
@@ -862,6 +959,8 @@ class MainWindow(QMainWindow):
 
     def wipe(self) -> None:
         """Remove every decrypted value from the window."""
+        self._ssh_agent.stop()
+        self.close_terminals()
         if self._tray is not None:
             self._tray.hide()
         self.category_tree.blockSignals(True)
@@ -948,6 +1047,14 @@ class MainWindow(QMainWindow):
         )
         if not available:
             autotype_action.setToolTip(self._autotype_reason(reason))
+        ssh_action = menu.addAction(
+            self.tr("Connect with SSH"), self.connect_ssh
+        )
+        ssh_action.setEnabled(
+            credential is not None
+            and credential.kind == ssh_agent.SSH_KIND
+            and bool(credential.fields.get("host", "").strip())
+        )
         menu.addSeparator()
         menu.addAction(self.tr("Edit"), self.edit_credential)
         menu.addAction(self.tr("Duplicate"), self.duplicate_credential)
@@ -1073,6 +1180,62 @@ class MainWindow(QMainWindow):
                 "package manager of your system."
             )
         return self.tr("Auto-Type is not available on this system.")
+
+    def _known_hosts(self) -> ssh_session.KnownHosts:
+        """Return the file of the host keys the user accepted."""
+        folder = QStandardPaths.writableLocation(
+            QStandardPaths.StandardLocation.AppDataLocation
+        )
+        return ssh_session.KnownHosts(Path(folder) / "known_hosts.json")
+
+    def connect_ssh(self) -> None:
+        """Open a terminal window connected to the server of the credential."""
+        credential = self.current_credential()
+        if credential is None:
+            return
+        if credential.kind != ssh_agent.SSH_KIND:
+            QMessageBox.information(
+                self,
+                APP_NAME,
+                self.tr(
+                    "Connecting with SSH needs a credential of the SSH keys "
+                    "structure."
+                ),
+            )
+            return
+        try:
+            target = ssh_session.target_for(credential)
+        except ssh_session.SshError:
+            QMessageBox.warning(
+                self,
+                APP_NAME,
+                self.tr(
+                    "Fill in the server and the user name of the credential "
+                    "to connect."
+                ),
+            )
+            return
+        window = SshTerminalWindow(
+            target, credential, self._known_hosts(), self
+        )
+        self._terminals.append(window)
+        window.destroyed.connect(
+            lambda *_: (
+                self._terminals.remove(window)
+                if window in self._terminals
+                else None
+            )
+        )
+        window.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+        window.show()
+        window.start()
+
+    def close_terminals(self) -> None:
+        """Close every terminal window, ending its connection."""
+        for window in list(self._terminals):
+            window.shutdown()
+            window.close()
+        self._terminals.clear()
 
     def autotype(self) -> None:
         """Type the user name and the password into another window.
@@ -1303,6 +1466,8 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event: QCloseEvent) -> None:
         """Tell the controller that the user closed the application."""
+        self._ssh_agent.stop()
+        self.close_terminals()
         if self._tray is not None:
             self._tray.hide()
         super().closeEvent(event)

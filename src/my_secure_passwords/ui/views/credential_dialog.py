@@ -6,7 +6,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QDateTime, QLocale, Qt, QUrl
-from PySide6.QtGui import QDesktopServices, QKeySequence
+from PySide6.QtGui import QDesktopServices, QIntValidator, QKeySequence
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -378,6 +378,9 @@ class CredentialDialog(QDialog):
             self._chain.append(area)
             return area
         edit = QLineEdit(text or URL_PREFIX if item.kind == "url" else text)
+        if item.key == "port":
+            edit.setValidator(QIntValidator(1, 65535, edit))
+            edit.setPlaceholderText("22")
         edit.textChanged.connect(self._on_field_changed)
         self._inputs[item.key] = edit
         self._chain.append(edit)
@@ -679,9 +682,7 @@ class CredentialDialog(QDialog):
         answer = QMessageBox.question(
             self,
             APP_NAME,
-            self.tr('Remove "{0}" from the credential?').format(
-                files[row][0]
-            ),
+            self.tr('Remove "{0}" from the credential?').format(files[row][0]),
         )
         if answer != QMessageBox.StandardButton.Yes:
             return

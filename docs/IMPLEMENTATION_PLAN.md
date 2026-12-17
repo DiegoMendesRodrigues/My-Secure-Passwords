@@ -18,6 +18,7 @@ Base: `CLAUDE.md`.
 | F18 | Concluída e commitada (auditoria de segurança, menu Ferramentas) |
 | F19 | Implementada (verificação de vazamentos com relatório guardado no cofre, registro tipo 4; o serviço na Hostinger já foi atualizado em 17/12/2026); falta o commit |
 | F20 | Retirada do plano, não será executada |
+| F21 | Implementada (agente SSH: pipe no Windows, socket no Linux, confirmação a cada assinatura; terminal SSH integrado numa janela própria, com paramiko e pyte); falta o commit e a conferência com ssh e git |
 | F16 (detalhe) | Pedida em 17/12/2026; decisões: anexos em registros próprios, lixeira manual, Auto-Type em Windows e Linux X11 |
 
 Decisões tomadas durante a F5 e a F6, que valem sobre o texto original das fases:

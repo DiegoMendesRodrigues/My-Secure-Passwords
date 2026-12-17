@@ -18,6 +18,11 @@ in an encrypted vault file that only your master password opens.
   subscriptions, IT infrastructure) with 34 credential structures, each
   with its own fields (cards, bank accounts, passports, SSH keys, API keys,
   recovery codes and more).
+- Built-in SSH terminal: *Connect with SSH* on a credential of the *SSH keys*
+  structure opens a terminal window and logs in (key or password), checking
+  the host key
+- SSH agent (off by default): serves the keys of your *SSH keys* credentials
+  to `ssh` and `git` while the vault is open, asking before every use
 - Leak check (Tools menu): compares the passwords with the Have I Been
   Pwned list sending only a 5-character hash prefix, after your approval,
   and saves the report in the vault to be read again later

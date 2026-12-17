@@ -8,12 +8,18 @@ from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QFormLayout,
+    QLineEdit,
     QPushButton,
     QWidget,
 )
 
-from my_secure_passwords.ui.preferences import MODES, Preferences
+from my_secure_passwords.ui.preferences import (
+    MODES,
+    SSH_CHOICES,
+    Preferences,
+)
 from my_secure_passwords.ui.theme import SCHEMES
+from my_secure_passwords.utils import agent_channel
 
 
 def _swatch(color: str) -> QIcon:
@@ -74,6 +80,32 @@ class PreferencesDialog(QDialog):
             )
         )
         self.protect.setChecked(preferences.protect())
+        self.ssh_agent = QCheckBox(
+            self.tr("Serve my SSH keys while the vault is open")
+        )
+        self.ssh_agent.setToolTip(
+            self.tr(
+                "Programs such as ssh and git can ask this application to "
+                "sign in with the keys of the SSH keys credentials. Each "
+                "use asks for your permission, and the keys never leave "
+                "the application."
+            )
+        )
+        self.ssh_agent.setChecked(preferences.ssh_agent())
+        self.ssh_minutes = QComboBox()
+        for minutes in SSH_CHOICES:
+            self.ssh_minutes.addItem(
+                self.tr("{0} minutes").format(minutes), minutes
+            )
+        self._select(self.ssh_minutes, preferences.ssh_minutes())
+        self.ssh_location = QLineEdit(agent_channel.default_location())
+        self.ssh_location.setReadOnly(True)
+        self.ssh_location.setToolTip(
+            self.tr(
+                "Point the SSH client here: IdentityAgent in ~/.ssh/config "
+                "on Windows, or SSH_AUTH_SOCK on Linux."
+            )
+        )
         self.password_button = QPushButton(self.tr("Change master password…"))
         self.password_button.setProperty("tall", True)
         self.password_button.clicked.connect(self.password_requested.emit)
@@ -96,6 +128,9 @@ class PreferencesDialog(QDialog):
         layout.addRow(self.tr("Color"), self.color)
         layout.addRow(self.tr("Language"), self.language)
         layout.addRow(self.tr("Security"), self.protect)
+        layout.addRow(self.tr("SSH agent"), self.ssh_agent)
+        layout.addRow(self.tr("Allow a key for"), self.ssh_minutes)
+        layout.addRow(self.tr("Agent address"), self.ssh_location)
         layout.addRow(self.tr("Master password"), self.password_button)
         layout.addRow(buttons)
 

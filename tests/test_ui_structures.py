@@ -20,6 +20,7 @@ from my_secure_passwords.core.session import Session
 from my_secure_passwords.core.vault_service import VaultService
 from my_secure_passwords.models.entities import Credential
 from my_secure_passwords.models.sqlite_repository import SqliteRepository
+from my_secure_passwords.ui.i18n import install_translators
 from my_secure_passwords.ui.icons import ICON_NAMES
 from my_secure_passwords.ui.views import main_window
 from my_secure_passwords.ui.views.credential_dialog import CredentialDialog
@@ -896,3 +897,72 @@ def test_menu_item_texts_do_not_change(card_window):
     ]
     assert texts[:3] == ["Copy user name", "Copy password", "Open URL"]
     assert "Auto-Type" in texts
+
+
+# SSH keys: the port field
+
+
+def _ssh_dialog(qtbot, **fields) -> CredentialDialog:
+    return _dialog(qtbot, _credential(kind="ssh_key", fields=fields))
+
+
+def test_host_and_port_share_a_line_in_the_ssh_form(qtbot):
+    dialog = _ssh_dialog(qtbot)
+    host = dialog._inputs["host"]
+    port = dialog._inputs["port"]
+    assert _grid_row(dialog, host) == _grid_row(dialog, port)
+    assert _grid_column(dialog, host) == 1
+    assert _grid_column(dialog, port) == 3
+
+
+def test_ssh_form_arranges_host_port_then_key_name_then_user_and_password():
+    keys = _keys_of_lines(structures.structure("ssh_key").fields)
+    assert keys[:3] == [
+        ["host", "port"],
+        ["key_name"],
+        ["username", "password"],
+    ]
+
+
+def test_port_field_shows_22_as_its_placeholder(qtbot):
+    dialog = _ssh_dialog(qtbot)
+    assert dialog._inputs["port"].placeholderText() == "22"
+
+
+def test_port_field_refuses_letters_and_numbers_out_of_range(qtbot):
+    dialog = _ssh_dialog(qtbot)
+    port = dialog._inputs["port"]
+    port.setText("2200")
+    assert port.hasAcceptableInput()
+    port.setText("abc")
+    assert not port.hasAcceptableInput()
+    port.setText("70000")
+    assert not port.hasAcceptableInput()
+
+
+def test_port_value_is_saved_in_the_fields_and_read_back(qtbot):
+    dialog = _ssh_dialog(qtbot)
+    dialog.name.setText("Server")
+    dialog._inputs["host"].setText("example.com")
+    dialog._inputs["port"].setText("2200")
+    saved = dialog.result_credential()
+    assert saved.fields["port"] == "2200"
+    assert saved.fields["host"] == "example.com"
+
+    reopened = _dialog(qtbot, saved)
+    assert reopened._inputs["port"].text() == "2200"
+
+
+@pytest.mark.parametrize(
+    ("language", "label"), [("pt_BR", "Porta"), ("es", "Puerto")]
+)
+def test_port_label_is_translated(qtbot, qapp, language, label):
+    translators = install_translators(qapp, language)
+    try:
+        dialog = _ssh_dialog(qtbot)
+        labels = [item.text() for item in dialog.findChildren(QLabel)]
+        assert label in labels
+        assert "Port" not in labels
+    finally:
+        for translator in translators:
+            qapp.removeTranslator(translator)

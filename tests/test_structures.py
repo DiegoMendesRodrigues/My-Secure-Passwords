@@ -241,9 +241,10 @@ def test_registration_email_user_name_is_labelled_e_mail():
     assert username.label == "E-mail"
 
 
-def test_ssh_key_has_host_key_name_user_name_password_and_keys():
+def test_ssh_key_has_host_port_key_name_user_name_password_and_keys():
     assert structures.field_keys("ssh_key") == (
         "host",
+        "port",
         "key_name",
         "username",
         "password",
@@ -251,6 +252,14 @@ def test_ssh_key_has_host_key_name_user_name_password_and_keys():
         "public_key",
     )
     assert "passphrase" not in structures.field_keys("ssh_key")
+
+
+def test_ssh_key_has_an_optional_port_right_after_the_host():
+    item = structures.structure("ssh_key")
+    port = next(field for field in item.fields if field.key == "port")
+    assert port.label == "Port"
+    assert not port.required
+    assert structures.field_keys("ssh_key")[:2] == ("host", "port")
 
 
 def test_ssh_key_needs_user_name_and_password_but_not_the_private_key():

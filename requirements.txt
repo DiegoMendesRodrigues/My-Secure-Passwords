@@ -1,6 +1,9 @@
 PySide6>=6.8
 SQLAlchemy>=2.0
 cryptography>=43
+bcrypt>=4
+paramiko>=3
+pyte>=0.8
 argon2-cffi>=23.1
 zxcvbn>=4.4
 openpyxl>=3.1

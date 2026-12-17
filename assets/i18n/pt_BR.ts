@@ -715,6 +715,10 @@
         <translation>Preferências…</translation>
     </message>
     <message>
+        <source>Connect with SSH</source>
+        <translation>Conectar com SSH</translation>
+    </message>
+    <message>
         <source>Tools</source>
         <translation>Ferramentas</translation>
     </message>
@@ -725,6 +729,10 @@
     <message>
         <source>Saved leak reports…</source>
         <translation>Relatórios de vazamentos salvos…</translation>
+    </message>
+    <message>
+        <source>SSH agent</source>
+        <translation>Agente SSH</translation>
     </message>
     <message>
         <source>Help</source>
@@ -745,6 +753,10 @@
     <message>
         <source>Check for updates</source>
         <translation>Verificar por atualizações</translation>
+    </message>
+    <message>
+        <source>SSH agent running</source>
+        <translation>Agente SSH ativo</translation>
     </message>
     <message>
         <source>Checking the passwords…</source>
@@ -773,6 +785,16 @@ O relatório é salvo no cofre, somente com nomes e quantidades. Continuar?</tra
     <message>
         <source>The leak service could not be reached. Check the connection and try again.</source>
         <translation>Não foi possível acessar o serviço de vazamentos. Verifique a conexão e tente novamente.</translation>
+    </message>
+    <message>
+        <source>The SSH agent could not be started: the address is already in use or not allowed.</source>
+        <translation>Não foi possível iniciar o agente SSH: o endereço já está em uso ou não é permitido.</translation>
+    </message>
+    <message>
+        <source>These SSH keys could not be read and are not served (the key is damaged or needs another passphrase):
+{0}</source>
+        <translation>Estas chaves SSH não puderam ser lidas e não serão atendidas (a chave está danificada ou exige outra frase secreta):
+{0}</translation>
     </message>
     <message>
         <source>Restore</source>
@@ -805,6 +827,14 @@ O relatório é salvo no cofre, somente com nomes e quantidades. Continuar?</tra
     <message>
         <source>Auto-Type is not available on this system.</source>
         <translation>O Auto-Type não está disponível neste sistema.</translation>
+    </message>
+    <message>
+        <source>Connecting with SSH needs a credential of the SSH keys structure.</source>
+        <translation>Conectar com SSH exige uma credencial da estrutura Chaves SSH.</translation>
+    </message>
+    <message>
+        <source>Fill in the server and the user name of the credential to connect.</source>
+        <translation>Preencha o servidor e o usuário da credencial para conectar.</translation>
     </message>
     <message>
         <source>Auto-Type needs a credential structure with a user name and a password.</source>
@@ -890,6 +920,22 @@ O relatório é salvo no cofre, somente com nomes e quantidades. Continuar?</tra
         <translation>Mantém as janelas fora de capturas e do compartilhamento de tela e impede que outros programas leiam a memória do aplicativo. A proteção da memória começa na próxima vez que o aplicativo abrir.</translation>
     </message>
     <message>
+        <source>Serve my SSH keys while the vault is open</source>
+        <translation>Atender as minhas chaves SSH enquanto o cofre estiver aberto</translation>
+    </message>
+    <message>
+        <source>Programs such as ssh and git can ask this application to sign in with the keys of the SSH keys credentials. Each use asks for your permission, and the keys never leave the application.</source>
+        <translation>Programas como o ssh e o git podem pedir a este aplicativo que autentique com as chaves das credenciais de Chaves SSH. Cada uso pede a sua permissão, e as chaves nunca saem do aplicativo.</translation>
+    </message>
+    <message>
+        <source>{0} minutes</source>
+        <translation>{0} minutos</translation>
+    </message>
+    <message>
+        <source>Point the SSH client here: IdentityAgent in ~/.ssh/config on Windows, or SSH_AUTH_SOCK on Linux.</source>
+        <translation>Aponte o cliente SSH para cá: IdentityAgent em ~/.ssh/config no Windows, ou SSH_AUTH_SOCK no Linux.</translation>
+    </message>
+    <message>
         <source>Change master password…</source>
         <translation>Alterar a senha mestra…</translation>
     </message>
@@ -916,6 +962,18 @@ O relatório é salvo no cofre, somente com nomes e quantidades. Continuar?</tra
     <message>
         <source>Security</source>
         <translation>Segurança</translation>
+    </message>
+    <message>
+        <source>SSH agent</source>
+        <translation>Agente SSH</translation>
+    </message>
+    <message>
+        <source>Allow a key for</source>
+        <translation>Permitir uma chave por</translation>
+    </message>
+    <message>
+        <source>Agent address</source>
+        <translation>Endereço do agente</translation>
     </message>
     <message>
         <source>Master password</source>
@@ -981,6 +1039,10 @@ O relatório é salvo no cofre, somente com nomes e quantidades. Continuar?</tra
         <translation>Auto-Type</translation>
     </message>
     <message>
+        <source>Connect with SSH</source>
+        <translation>Conectar com SSH</translation>
+    </message>
+    <message>
         <source>Search credentials</source>
         <translation>Pesquisar credenciais</translation>
     </message>
@@ -1019,6 +1081,102 @@ O relatório é salvo no cofre, somente com nomes e quantidades. Continuar?</tra
     <message>
         <source>Minimize to the system tray</source>
         <translation>Minimizar para a bandeja do sistema</translation>
+    </message>
+</context>
+<context>
+    <name>SshAgentController</name>
+    <message>
+        <source>a program</source>
+        <translation>um programa</translation>
+    </message>
+    <message>
+        <source>{0} wants to sign in with the SSH key &quot;{1}&quot;.</source>
+        <translation>{0} quer autenticar com a chave SSH &quot;{1}&quot;.</translation>
+    </message>
+    <message>
+        <source>Key {0}</source>
+        <translation>Chave {0}</translation>
+    </message>
+    <message>
+        <source>Allow once</source>
+        <translation>Permitir uma vez</translation>
+    </message>
+    <message>
+        <source>Allow for {0} minutes</source>
+        <translation>Permitir por {0} minutos</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>Negar</translation>
+    </message>
+</context>
+<context>
+    <name>SshTerminalWindow</name>
+    <message>
+        <source>Connecting to {0} port {1}…</source>
+        <translation>Conectando a {0} porta {1}…</translation>
+    </message>
+    <message>
+        <source>WARNING: the key of {0} is not the one you accepted before.
+Someone may be pretending to be the server, or the server was reinstalled.
+
+New key ({1}):
+{2}
+
+Replace the saved key and connect anyway?</source>
+        <translation>ATENÇÃO: a chave de {0} não é a que você aceitou antes.
+Alguém pode estar se passando pelo servidor, ou o servidor foi reinstalado.
+
+Nova chave ({1}):
+{2}
+
+Substituir a chave salva e conectar mesmo assim?</translation>
+    </message>
+    <message>
+        <source>This is the first connection to {0}.
+
+The key of the server ({1}) is:
+{2}
+
+Check it with the administrator of the server if you can. Trust it and connect?</source>
+        <translation>Esta é a primeira conexão com {0}.
+
+A chave do servidor ({1}) é:
+{2}
+
+Confira-a com o administrador do servidor, se puder. Confiar nela e conectar?</translation>
+    </message>
+    <message>
+        <source>Connected.</source>
+        <translation>Conectado.</translation>
+    </message>
+    <message>
+        <source>The server refused the login. Check the user name and the password or the key.</source>
+        <translation>O servidor recusou o login. Confira o usuário e a senha ou a chave.</translation>
+    </message>
+    <message>
+        <source>The private key could not be read. Check the key and its passphrase (the Password field).</source>
+        <translation>Não foi possível ler a chave privada. Confira a chave e a sua frase secreta (o campo Senha).</translation>
+    </message>
+    <message>
+        <source>The connection was stopped: the key of the server was not accepted.</source>
+        <translation>A conexão foi interrompida: a chave do servidor não foi aceita.</translation>
+    </message>
+    <message>
+        <source>Could not connect to the server. Check the address, the port and the network.</source>
+        <translation>Não foi possível conectar ao servidor. Confira o endereço, a porta e a rede.</translation>
+    </message>
+    <message>
+        <source>The server or the user name of the credential is not valid.</source>
+        <translation>O servidor ou o usuário da credencial não é válido.</translation>
+    </message>
+    <message>
+        <source>The connection failed.</source>
+        <translation>A conexão falhou.</translation>
+    </message>
+    <message>
+        <source>Connection closed.</source>
+        <translation>Conexão encerrada.</translation>
     </message>
 </context>
 <context>

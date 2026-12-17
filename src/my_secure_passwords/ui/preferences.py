@@ -16,6 +16,11 @@ _MODE = "ui/mode"
 _COLOR = "ui/color"
 _LANGUAGE = "ui/language"
 _PROTECT = "security/protect"
+_SSH_AGENT = "ssh_agent/enabled"
+_SSH_MINUTES = "ssh_agent/minutes"
+SSH_MINUTES = (1, 60, 5)
+# The times a signature can be allowed for.
+SSH_CHOICES = (1, 5, 10, 15, 30, 60)
 MODES = ("system", "light", "dark")
 _QT_MODES = {
     "system": Qt.ColorScheme.Unknown,
@@ -53,6 +58,30 @@ class Preferences:
     def set_protect(self, enabled: bool) -> None:
         """Choose whether captures and memory reads are blocked."""
         self._settings.setValue(_PROTECT, bool(enabled))
+
+    def ssh_agent(self) -> bool:
+        """Tell whether the SSH agent starts with the open vault (off)."""
+        return str(self._settings.value(_SSH_AGENT)).lower() in ("true", "1")
+
+    def set_ssh_agent(self, enabled: bool) -> None:
+        """Choose whether the SSH agent starts with the open vault."""
+        self._settings.setValue(_SSH_AGENT, bool(enabled))
+
+    def ssh_minutes(self) -> int:
+        """Return for how many minutes a signature can be allowed."""
+        low, high, default = SSH_MINUTES
+        try:
+            value = int(self._settings.value(_SSH_MINUTES, default))
+        except (TypeError, ValueError):
+            return default
+        return min(max(value, low), high)
+
+    def set_ssh_minutes(self, minutes: int) -> None:
+        """Store the minutes a signature can be allowed for."""
+        low, high, _default = SSH_MINUTES
+        self._settings.setValue(
+            _SSH_MINUTES, min(max(int(minutes), low), high)
+        )
 
     def store(self, mode: str, color: str, language: str) -> None:
         """Store the choices; unknown values mean the defaults."""

@@ -462,6 +462,7 @@ SHORTCUT_ACTIONS = [
     "Copy password",
     "Open URL",
     "Auto-Type",
+    "Connect with SSH",
     "Search credentials",
     "Save (in the edit windows)",
     "Cancel (in the edit windows)",

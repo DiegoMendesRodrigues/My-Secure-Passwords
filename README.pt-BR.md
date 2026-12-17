@@ -17,6 +17,12 @@ arquivo de cofre cifrado, que só a sua senha mestra abre.
   assinaturas, infraestrutura de TI) com 34 estruturas de credencial, cada
   uma com seus próprios campos (cartões, contas bancárias, passaportes,
   chaves SSH, chaves de API, códigos de recuperação e mais).
+- Terminal SSH integrado: *Conectar com SSH* numa credencial da estrutura
+  *Chaves SSH* abre uma janela de terminal e faz o login (chave ou senha),
+  conferindo a chave do servidor
+- Agente SSH (desligado por padrão): atende o `ssh` e o `git` com as chaves
+  das credenciais *Chaves SSH* enquanto o cofre está aberto, perguntando a
+  cada uso
 - Verificação de vazamentos (menu Ferramentas): compara as senhas com a lista
   do Have I Been Pwned enviando só 5 caracteres de um hash, com a sua
   aprovação, e guarda o relatório no cofre para consulta futura
