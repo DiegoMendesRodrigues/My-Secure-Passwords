@@ -23,6 +23,8 @@ htmlcov/
 # Local configuration and data (never commit secrets or local vaults)
 config.php
 *.db
+# The Config class matches the pattern above on case-insensitive systems.
+!src/my_secure_passwords_server/src/Config.php
 
 # Local assistant instructions
 CLAUDE.md
