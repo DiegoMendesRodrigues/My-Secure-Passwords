@@ -16,10 +16,12 @@ argon2-cffi-bindings   26.2.0   MIT
 cffi                   2.1.1    MIT-0
 pycparser              3.12     BSD-3-Clause
 zxcvbn (Python)        4.5.0    MIT
+openpyxl               3.1.5    MIT
+et_xmlfile             2.0.0    MIT
 Lucide icons           1.93.0   ISC, parts MIT (from Feather)
 
 The full Lucide and Feather notices are in assets/icons/LICENSE.
 
 Listed in the project dependencies for later features, and not used yet:
-openpyxl, keyring and httpx. Their notices will be added with the features.
+keyring and httpx. Their notices will be added with the features.
 The installers, once they exist, must include the license texts above.

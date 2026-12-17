@@ -19,6 +19,11 @@ arquivo de cofre cifrado, que só a sua senha mestra abre.
   hora).
 - Tema claro e escuro, conforme o sistema operacional.
 - Inglês, português do Brasil e espanhol, conforme o idioma do sistema.
+- Importação e exportação de credenciais em CSV e XLSX (menu Arquivo). Os
+  arquivos exportados têm as senhas em texto claro, por isso o programa pede
+  confirmação.
+- Backup cifrado do cofre inteiro (`.mspbackup`), restaurado pelo botão de
+  pasta da primeira tela em um novo arquivo de cofre.
 
 ## Segurança
 
@@ -34,13 +39,12 @@ O projeto não passou por auditoria de segurança independente.
 ## O arquivo do cofre
 
 O padrão é `Documentos/My Secure Passwords/vault.msp`. O botão de pasta da
-primeira tela abre outro arquivo ou cria um novo. Copie esse arquivo para
-ter uma cópia de segurança.
+primeira tela abre outro arquivo ou cria um novo. Use
+*Arquivo > Fazer backup do cofre* para um backup cifrado.
 
 ## Ainda não disponível
 
-Importação e exportação (CSV e XLSX), backup cifrado com restauração,
-serviço web e armazenamento remoto, instaladores e o pacote da Microsoft
+Serviço web e armazenamento remoto, instaladores e o pacote da Microsoft
 Store. A ordem do trabalho está em
 [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 

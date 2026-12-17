@@ -8,7 +8,12 @@ image is not available, a tile with the first letter of its name is used.
 from PySide6.QtCore import QByteArray, QFile, QRectF, Qt
 from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
+from PySide6.QtWidgets import QApplication
 
+from my_secure_passwords.core.vault_service import (  # noqa: F401
+    DEFAULT_CATEGORY_ICON,
+    DEFAULT_CREDENTIAL_ICON,
+)
 from my_secure_passwords.ui import resources_rc  # noqa: F401
 from my_secure_passwords.ui.theme import colors
 
@@ -31,11 +36,10 @@ ICON_NAMES = tuple(
 UI_ICON_NAMES = tuple(
     """
     copy external-link eye eye-off save x folder-plus
-    user-round-plus rotate-ccw-key
+    user-round-plus rotate-ccw-key archive-restore file-down file-up
+    hard-drive-download
     """.split()
 )
-DEFAULT_CATEGORY_ICON = "folder"
-DEFAULT_CREDENTIAL_ICON = "key-round"
 
 _SIZE = 48
 
@@ -71,6 +75,11 @@ def icon(name: str, color_name: str | None = None) -> QIcon:
         )
     painter.end()
     return QIcon(pixmap)
+
+
+def menu_icon(name: str) -> QIcon:
+    """Return an icon for a menu, in the text color of the system menus."""
+    return icon(name, QApplication.palette().windowText().color().name())
 
 
 def app_icon() -> QIcon:

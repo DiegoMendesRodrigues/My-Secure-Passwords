@@ -141,6 +141,18 @@
         <translation>Hay un campo vacío, no válido o demasiado largo.</translation>
     </message>
     <message>
+        <source>The file is not a supported backup.</source>
+        <translation>El archivo no es una copia de seguridad compatible.</translation>
+    </message>
+    <message>
+        <source>The file could not be read as a list of credentials.</source>
+        <translation>No se pudo leer el archivo como una lista de credenciales.</translation>
+    </message>
+    <message>
+        <source>A text is too long or has characters that XLSX cannot hold. Export as CSV instead.</source>
+        <translation>Un texto es demasiado largo o tiene caracteres que XLSX no admite. Exporte como CSV.</translation>
+    </message>
+    <message>
         <source>The file is not a supported vault.</source>
         <translation>El archivo no es una bóveda compatible.</translation>
     </message>
@@ -189,6 +201,84 @@
     </message>
 </context>
 <context>
+    <name>ImportDialog</name>
+    <message>
+        <source>Category</source>
+        <translation>Categoría</translation>
+    </message>
+    <message>
+        <source>Subcategory</source>
+        <translation>Subcategoría</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nombre</translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation>Descripción</translation>
+    </message>
+    <message>
+        <source>URL</source>
+        <translation>URL</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>Usuario</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Contraseña</translation>
+    </message>
+</context>
+<context>
+    <name>ImportMappingDialog</name>
+    <message>
+        <source>Import credentials</source>
+        <translation>Importar credenciales</translation>
+    </message>
+    <message>
+        <source>Field</source>
+        <translation>Campo</translation>
+    </message>
+    <message>
+        <source>Column of the file</source>
+        <translation>Columna del archivo</translation>
+    </message>
+    <message>
+        <source>Example</source>
+        <translation>Ejemplo</translation>
+    </message>
+    <message>
+        <source>(none)</source>
+        <translation>(ninguna)</translation>
+    </message>
+    <message>
+        <source>Imported (new category)</source>
+        <translation>Importadas (nueva categoría)</translation>
+    </message>
+    <message>
+        <source>* Required. The URL and the other fields are optional. Rows without a category go to the category chosen below.</source>
+        <translation>* Obligatorio. La URL y los demás campos son opcionales. Las filas sin categoría van a la categoría elegida abajo.</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Importar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Category for rows without one</source>
+        <translation>Categoría para las filas sin categoría</translation>
+    </message>
+    <message>
+        <source>Column {0}</source>
+        <translation>Columna {0}</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>Categories</source>
@@ -221,6 +311,22 @@
     <message>
         <source>Change master password</source>
         <translation>Cambiar contraseña maestra</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Archivo</translation>
+    </message>
+    <message>
+        <source>Import credentials…</source>
+        <translation>Importar credenciales…</translation>
+    </message>
+    <message>
+        <source>Export credentials…</source>
+        <translation>Exportar credenciales…</translation>
+    </message>
+    <message>
+        <source>Back up the vault…</source>
+        <translation>Hacer copia de seguridad de la bóveda…</translation>
     </message>
     <message>
         <source>Edit</source>
@@ -260,6 +366,141 @@
     </message>
 </context>
 <context>
+    <name>Transfer</name>
+    <message>
+        <source>The file will contain every password in clear text, and anyone who gets it can read them. Delete it as soon as you no longer need it.
+
+Export anyway?</source>
+        <translation>El archivo contendrá todas las contraseñas en texto claro, y cualquiera que lo obtenga podrá leerlas. Bórrelo en cuanto ya no lo necesite.
+
+¿Exportar de todos modos?</translation>
+    </message>
+    <message>
+        <source>Export credentials</source>
+        <translation>Exportar credenciales</translation>
+    </message>
+    <message>
+        <source>{0} credentials were exported to {1}.</source>
+        <translation>Se exportaron {0} credenciales a {1}.</translation>
+    </message>
+    <message>
+        <source>Import credentials</source>
+        <translation>Importar credenciales</translation>
+    </message>
+    <message>
+        <source>Imported</source>
+        <translation>Importadas</translation>
+    </message>
+    <message>
+        <source>no name</source>
+        <translation>sin nombre</translation>
+    </message>
+    <message>
+        <source>no user name</source>
+        <translation>sin usuario</translation>
+    </message>
+    <message>
+        <source>no password</source>
+        <translation>sin contraseña</translation>
+    </message>
+    <message>
+        <source>already in the vault</source>
+        <translation>ya está en la bóveda</translation>
+    </message>
+    <message>
+        <source>a field is too large</source>
+        <translation>un campo es demasiado grande</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Archivo</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Fecha</translation>
+    </message>
+    <message>
+        <source>line</source>
+        <translation>línea</translation>
+    </message>
+    <message>
+        <source>Import report</source>
+        <translation>Informe de importación</translation>
+    </message>
+    <message>
+        <source>{0} credentials imported, {1} categories created.</source>
+        <translation>{0} credenciales importadas, {1} categorías creadas.</translation>
+    </message>
+    <message>
+        <source>{0} rows not imported.</source>
+        <translation>{0} filas no importadas.</translation>
+    </message>
+    <message>
+        <source>Imported ({0})</source>
+        <translation>Importadas ({0})</translation>
+    </message>
+    <message>
+        <source>Not imported ({0})</source>
+        <translation>No importadas ({0})</translation>
+    </message>
+    <message>
+        <source>Passwords are not written in this report.</source>
+        <translation>Las contraseñas no se escriben en este informe.</translation>
+    </message>
+    <message>
+        <source>{0} rows were not imported.</source>
+        <translation>{0} filas no se importaron.</translation>
+    </message>
+    <message>
+        <source>A report was saved to {0}.</source>
+        <translation>Se guardó un informe en {0}.</translation>
+    </message>
+    <message>
+        <source>The report could not be saved.</source>
+        <translation>No se pudo guardar el informe.</translation>
+    </message>
+    <message>
+        <source>The file holds passwords in clear text; delete it if you no longer need it.</source>
+        <translation>El archivo contiene contraseñas en texto claro; bórrelo si ya no lo necesita.</translation>
+    </message>
+    <message>
+        <source>Back up the vault</source>
+        <translation>Hacer copia de seguridad de la bóveda</translation>
+    </message>
+    <message>
+        <source>The backup was saved to {0}.
+
+To restore it you will need the master password you have now.</source>
+        <translation>La copia de seguridad se guardó en {0}.
+
+Para restaurarla necesitará la contraseña maestra que tiene ahora.</translation>
+    </message>
+    <message>
+        <source>Restore a backup</source>
+        <translation>Restaurar una copia de seguridad</translation>
+    </message>
+    <message>
+        <source>Master password of the backup</source>
+        <translation>Contraseña maestra de la copia de seguridad</translation>
+    </message>
+    <message>
+        <source>Save the restored vault as</source>
+        <translation>Guardar la bóveda restaurada como</translation>
+    </message>
+    <message>
+        <source>Choose a file name that does not exist yet. An existing vault is never overwritten.</source>
+        <translation>Elija un nombre de archivo que aún no exista. Una bóveda existente nunca se sobrescribe.</translation>
+    </message>
+    <message>
+        <source>The backup was restored to {0}. Unlock it with the master password of the backup.</source>
+        <translation>La copia de seguridad se restauró en {0}. Desbloquéela con la contraseña maestra de la copia.</translation>
+    </message>
+    <message>
+        <source>The file could not be read or written.</source>
+        <translation>No se pudo leer o escribir el archivo.</translation>
+    </message>
+</context>
+<context>
     <name>UnlockDialog</name>
     <message>
         <source>The master password cannot be recovered. If you forget it, the vault is lost. Use at least {0} characters.</source>
@@ -276,6 +517,10 @@
     <message>
         <source>New vault…</source>
         <translation>Nueva bóveda…</translation>
+    </message>
+    <message>
+        <source>Restore a backup…</source>
+        <translation>Restaurar una copia de seguridad…</translation>
     </message>
     <message>
         <source>Use the web service (coming soon)</source>

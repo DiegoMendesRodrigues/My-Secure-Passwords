@@ -79,7 +79,7 @@ is always 0 for a credential.
 `depth` and `version` are stored in clear and are not authenticated. The
 application checks `depth` against the decrypted hierarchy.
 
-## Encrypted backup (`.mspbackup`, implemented in Phase 7)
+## Encrypted backup (`.mspbackup`)
 
 ```
 "MSPB" | backup_version (2) | vault header (108) | created_at (8, Unix seconds)
@@ -89,9 +89,18 @@ application checks `depth` against the decrypted hierarchy.
 - Key: HKDF-SHA256 of the DEK, no salt, info `MSP-BACKUP-v1`, 32 bytes.
 - Authenticated data: every byte before the nonce.
 - Plaintext: the zlib-compressed JSON list of the records, still encrypted,
-  with their clear fields.
+  with their clear fields. Each item has `id` and `parent_id` (UUID text or
+  `null`), `type` (1 or 2), `depth` and `blob` (Base64 of the stored blob).
+  `version` and `updated_at` are not saved; restored records start at
+  version 1.
+- Reading refuses plaintext above 512 MiB once decompressed.
+- The header is checked like any vault header (including the Argon2id
+  range) before the password is used.
 
-Restoring asks for the master password in use when the backup was made.
+Restoring asks for the master password in use when the backup was made,
+even if the password changed later. It writes a new vault file with the
+header of the backup and checks that every record decrypts and that the
+category tree is sound.
 
 ## What the format does not protect
 

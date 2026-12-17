@@ -29,6 +29,21 @@ def describe(error: Exception) -> str:
         return QCoreApplication.translate(
             "Errors", "A field is empty, invalid or too long."
         )
+    if isinstance(error, errors.BackupFormatError):
+        return QCoreApplication.translate(
+            "Errors", "The file is not a supported backup."
+        )
+    if isinstance(error, errors.ImportFormatError):
+        return QCoreApplication.translate(
+            "Errors",
+            "The file could not be read as a list of credentials.",
+        )
+    if isinstance(error, errors.ExportFormatError):
+        return QCoreApplication.translate(
+            "Errors",
+            "A text is too long or has characters that XLSX cannot hold. "
+            "Export as CSV instead.",
+        )
     if isinstance(error, errors.VaultFormatError):
         return QCoreApplication.translate(
             "Errors", "The file is not a supported vault."

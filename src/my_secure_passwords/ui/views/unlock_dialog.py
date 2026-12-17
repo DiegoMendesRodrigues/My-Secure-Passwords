@@ -27,8 +27,9 @@ from my_secure_passwords.core.vault_format import KdfParams
 from my_secure_passwords.core.vault_service import VaultService
 from my_secure_passwords.models.sqlite_repository import SqliteRepository
 from my_secure_passwords.ui.components.strength_bar import StrengthBar
-from my_secure_passwords.ui.icons import app_icon, icon
+from my_secure_passwords.ui.icons import app_icon, icon, menu_icon
 from my_secure_passwords.ui.messages import describe
+from my_secure_passwords.ui.views import transfer
 
 VAULT_FILTER = "My Secure Passwords (*.msp)"
 
@@ -131,12 +132,25 @@ class UnlockDialog(QDialog):
         self.open_action.triggered.connect(lambda *_: self._choose_existing())
         self.new_action = self.files_menu.addAction(self.tr("New vault…"))
         self.new_action.triggered.connect(lambda *_: self._choose_new())
+        self.restore_action = self.files_menu.addAction(
+            self.tr("Restore a backup…")
+        )
+        self.restore_action.triggered.connect(
+            lambda *_: self._restore_backup()
+        )
         self.files_menu.addSeparator()
         # The remote mode does not exist yet.
         self.service_action = self.files_menu.addAction(
             self.tr("Use the web service (coming soon)")
         )
         self.service_action.setEnabled(False)
+        for action, name in (
+            (self.open_action, "folder-open"),
+            (self.new_action, "folder-plus"),
+            (self.restore_action, "archive-restore"),
+            (self.service_action, "globe"),
+        ):
+            action.setIcon(menu_icon(name))
 
         self.source_button = QToolButton()
         self.source_button.setIcon(icon("folder-open", "#ffffff"))
@@ -249,6 +263,11 @@ class UnlockDialog(QDialog):
         )
         if name:
             self.set_path(Path(name))
+
+    def _restore_backup(self) -> None:
+        restored = transfer.restore_backup(self, self.path.parent)
+        if restored is not None:
+            self.set_path(restored)
 
     def _choose_new(self) -> None:
         name, _filter = QFileDialog.getSaveFileName(

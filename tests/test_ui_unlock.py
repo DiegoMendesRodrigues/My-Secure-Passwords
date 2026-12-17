@@ -148,14 +148,28 @@ def test_files_menu_lists_open_new_and_the_disabled_service(
     actions = dialog.files_menu.actions()
     assert actions[0] is dialog.open_action
     assert actions[1] is dialog.new_action
-    assert actions[2].isSeparator()
-    assert actions[3] is dialog.service_action
+    assert actions[2] is dialog.restore_action
+    assert actions[3].isSeparator()
+    assert actions[4] is dialog.service_action
     assert _menu_texts(dialog) == [
         "Open another file…",
         "New vault…",
+        "Restore a backup…",
         "",
         "Use the web service (coming soon)",
     ]
+
+
+def test_files_menu_actions_have_icons(qtbot, vault_file, kdf):
+    dialog = UnlockDialog(vault_file, kdf)
+    qtbot.addWidget(dialog)
+    for action in (
+        dialog.open_action,
+        dialog.new_action,
+        dialog.restore_action,
+        dialog.service_action,
+    ):
+        assert not action.icon().isNull()
 
 
 def test_web_service_action_is_disabled(qtbot, vault_file, kdf):

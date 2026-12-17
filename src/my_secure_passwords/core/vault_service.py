@@ -5,7 +5,7 @@ import unicodedata
 import uuid
 from typing import Any
 
-from my_secure_passwords.core import crypto
+from my_secure_passwords.core import backup, crypto
 from my_secure_passwords.core.errors import (
     AlreadyExistsError,
     IntegrityError,
@@ -26,6 +26,8 @@ from my_secure_passwords.models.entities import (
 )
 
 PAYLOAD_VERSION = 1
+DEFAULT_CATEGORY_ICON = "folder"
+DEFAULT_CREDENTIAL_ICON = "key-round"
 # The web service refuses larger records, so both storages do.
 MAX_BLOB_SIZE = 64 * 1024
 
@@ -99,6 +101,40 @@ class VaultService:
         header, _version = repository.get_header()
         return cls(repository, header, crypto.unlock_vault(header, password))
 
+    @classmethod
+    def restore_backup(
+        cls, repository: VaultRepository, data: bytes, password: str
+    ) -> "VaultService":
+        """Fill an empty repository from an encrypted backup.
+
+        The vault keeps the master password of the backup. When this
+        raises, the repository may hold part of the data and should be
+        discarded.
+
+        Raises:
+            AlreadyExistsError: The repository already holds a vault.
+            BackupFormatError: The data is not a supported backup.
+            UnlockError: The password is wrong or the header was modified.
+            IntegrityError: The backup or a record was modified.
+        """
+        try:
+            repository.get_header()
+        except NotFoundError:
+            pass
+        else:
+            raise AlreadyExistsError("a vault already exists")
+        contents = backup.open_backup(data, password)
+        repository.put_header(contents.header, 0)
+        # Roots first, then subcategories, then credentials.
+        for record in sorted(
+            contents.records,
+            key=lambda item: (item.type == RecordType.CREDENTIAL, item.depth),
+        ):
+            repository.upsert(dataclasses.replace(record, version=0), 0)
+        service = cls(repository, contents.header, contents.dek)
+        service.check_integrity()
+        return service
+
     @property
     def is_locked(self) -> bool:
         """Tell whether the data key was dropped."""
@@ -125,6 +161,34 @@ class VaultService:
             header, current_password, new_password, kdf
         )
         self._repository.put_header(new_header, version)
+
+    def backup(self) -> bytes:
+        """Return an encrypted backup of the whole vault.
+
+        It is protected by the master password in use now; restoring it
+        asks for that password, even after the password is changed.
+        """
+        dek = self._key()
+        header, _version = self._repository.get_header()
+        return backup.build_backup(
+            header, dek, list(self._repository.list_records())
+        )
+
+    def check_integrity(self) -> int:
+        """Decrypt every record and check the tree.
+
+        Returns:
+            The number of records.
+
+        Raises:
+            IntegrityError: A record or the category tree is damaged.
+        """
+        count = len(self.categories())
+        for record in self._repository.list_records():
+            if record.type == RecordType.CREDENTIAL:
+                self._open_credential(record)
+                count += 1
+        return count
 
     # Reading
 

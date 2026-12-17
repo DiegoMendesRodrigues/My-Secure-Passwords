@@ -17,7 +17,9 @@ from typing import Any
 from argon2.exceptions import HashingError
 from argon2.low_level import Type, hash_secret_raw
 from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 from my_secure_passwords.core.errors import (
     IntegrityError,
@@ -197,3 +199,37 @@ def open_record(
     if not isinstance(payload, dict):
         raise IntegrityError(f"record {record_id} is unreadable")
     return payload
+
+
+BACKUP_KEY_INFO = b"MSP-BACKUP-v1"
+
+
+def derive_backup_key(dek: bytes) -> bytes:
+    """Derive from the data key the key that encrypts backups.
+
+    It is separate from the data key, so a backup never reuses the key of
+    the records inside it.
+    """
+    return HKDF(
+        algorithm=hashes.SHA256(),
+        length=KEY_SIZE,
+        salt=None,
+        info=BACKUP_KEY_INFO,
+    ).derive(dek)
+
+
+def encrypt_backup(dek: bytes, plaintext: bytes, aad: bytes) -> bytes:
+    """Return ``nonce || ciphertext || tag`` of a backup body."""
+    return _encrypt(derive_backup_key(dek), plaintext, aad)
+
+
+def decrypt_backup(dek: bytes, body: bytes, aad: bytes) -> bytes:
+    """Decrypt a backup body.
+
+    Raises:
+        IntegrityError: The body or the authenticated data changed.
+    """
+    try:
+        return _decrypt(derive_backup_key(dek), body, aad)
+    except InvalidTag:
+        raise IntegrityError("the backup was modified") from None

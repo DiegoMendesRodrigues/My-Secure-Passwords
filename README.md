@@ -19,6 +19,10 @@ in an encrypted vault file that only your master password opens.
 - The vault locks after 3 minutes without activity (`Ctrl+L` locks it now).
 - Light and dark, following the operating system.
 - English, Brazilian Portuguese and Spanish, following the system language.
+- Import and export of credentials as CSV and XLSX (File menu). Exported
+  files hold passwords in clear text, so the program asks you to confirm.
+- Encrypted backup of the whole vault (`.mspbackup`), restored from the
+  folder button of the first screen into a new vault file.
 
 ## Security
 
@@ -33,13 +37,13 @@ The project has not had an independent security audit.
 ## Your vault file
 
 The default is `Documents/My Secure Passwords/vault.msp`. The folder button
-on the first screen opens another file or creates a new one. Copy that file
-to keep a backup.
+on the first screen opens another file or creates a new one. Use
+*File > Back up the vault* for an encrypted backup.
 
 ## Not yet available
 
-Import and export (CSV and XLSX), encrypted backup and restore, the web
-service and remote storage, installers and the Microsoft Store package.
+The web service and remote storage, installers and the Microsoft Store
+package.
 The order of work is in
 [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) (Portuguese).
 

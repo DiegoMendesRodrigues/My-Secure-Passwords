@@ -1,5 +1,6 @@
 <RCC>
   <qresource prefix="icons">
+    <file alias="archive-restore.svg">icons/archive-restore.svg</file>
     <file alias="at-sign.svg">icons/at-sign.svg</file>
     <file alias="badge-check.svg">icons/badge-check.svg</file>
     <file alias="banknote.svg">icons/banknote.svg</file>
@@ -27,7 +28,9 @@
     <file alias="external-link.svg">icons/external-link.svg</file>
     <file alias="eye-off.svg">icons/eye-off.svg</file>
     <file alias="eye.svg">icons/eye.svg</file>
+    <file alias="file-down.svg">icons/file-down.svg</file>
     <file alias="file-text.svg">icons/file-text.svg</file>
+    <file alias="file-up.svg">icons/file-up.svg</file>
     <file alias="film.svg">icons/film.svg</file>
     <file alias="fingerprint-pattern.svg">icons/fingerprint-pattern.svg</file>
     <file alias="folder-open.svg">icons/folder-open.svg</file>
@@ -37,6 +40,7 @@
     <file alias="gift.svg">icons/gift.svg</file>
     <file alias="globe.svg">icons/globe.svg</file>
     <file alias="graduation-cap.svg">icons/graduation-cap.svg</file>
+    <file alias="hard-drive-download.svg">icons/hard-drive-download.svg</file>
     <file alias="hard-drive.svg">icons/hard-drive.svg</file>
     <file alias="headphones.svg">icons/headphones.svg</file>
     <file alias="heart-pulse.svg">icons/heart-pulse.svg</file>

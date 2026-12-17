@@ -51,3 +51,15 @@ class ValidationError(VaultError):
 
 class LockedError(VaultError):
     """The operation needs an unlocked vault."""
+
+
+class BackupFormatError(VaultFormatError):
+    """The data is not a supported encrypted backup."""
+
+
+class ImportFormatError(VaultError):
+    """The file cannot be read as a list of credentials."""
+
+
+class ExportFormatError(VaultError):
+    """The credentials cannot be written in the chosen format."""

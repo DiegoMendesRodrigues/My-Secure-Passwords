@@ -12,9 +12,20 @@ from my_secure_passwords.ui.icons import (
     UI_ICON_NAMES,
     app_icon,
     icon,
+    menu_icon,
 )
 
 SCHEMES = (Qt.ColorScheme.Light, Qt.ColorScheme.Dark)
+# Icons of the menu items of the windows and dialogs.
+MENU_ICON_NAMES = (
+    "folder-open",
+    "folder-plus",
+    "archive-restore",
+    "globe",
+    "file-down",
+    "file-up",
+    "hard-drive-download",
+)
 
 
 class _FakeHints:
@@ -89,6 +100,10 @@ def test_button_icons_are_not_offered_for_categories_or_credentials():
         "folder-plus",
         "user-round-plus",
         "rotate-ccw-key",
+        "archive-restore",
+        "file-down",
+        "file-up",
+        "hard-drive-download",
     } == set(UI_ICON_NAMES)
 
 
@@ -125,6 +140,18 @@ def test_every_predefined_icon_gives_a_non_empty_icon(qapp, name):
 @pytest.mark.parametrize("name", UI_ICON_NAMES)
 def test_every_button_icon_gives_a_non_empty_icon(qapp, name):
     qicon = icon(name, "#ffffff")
+    assert not qicon.isNull()
+    assert not qicon.pixmap(48, 48).isNull()
+
+
+@pytest.mark.parametrize("name", MENU_ICON_NAMES)
+def test_every_menu_icon_has_a_drawing_in_the_resources(qapp, name):
+    assert QFile.exists(f":/icons/{name}.svg")
+
+
+@pytest.mark.parametrize("name", MENU_ICON_NAMES)
+def test_every_menu_icon_gives_a_non_empty_icon(qapp, name):
+    qicon = menu_icon(name)
     assert not qicon.isNull()
     assert not qicon.pixmap(48, 48).isNull()
 

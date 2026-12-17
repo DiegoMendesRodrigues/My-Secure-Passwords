@@ -7,7 +7,8 @@ Base: `CLAUDE.md`.
 | Fases | Situação |
 |---|---|
 | F0 a F6 | Concluídas, no repositório, com CI em Windows e Ubuntu 22.04 |
-| F7 a F12 | Pendentes |
+| F7 | Implementada; falta o commit e a revisão do usuário |
+| F8 a F12 | Pendentes |
 
 Decisões tomadas durante a F5 e a F6, que valem sobre o texto original das fases:
 
@@ -19,6 +20,15 @@ Decisões tomadas durante a F5 e a F6, que valem sobre o texto original das fase
 - Senhas geradas sem espaços e sem `' " ` + "`" + ` ´ ^ ~ ¨ , .`; o que o usuário digita não é restringido.
 - Somente endereços `http` e `https` são abertos.
 - Idioma conforme o sistema, sem seletor no aplicativo.
+
+Decisões da F7:
+
+- Importar, exportar e fazer backup ficam no menu Arquivo da janela principal; restaurar fica no botão de pasta da tela de autenticação, pois serve para quem perdeu ou danificou o cofre.
+- A restauração sempre cria um arquivo de cofre novo e nunca sobrescreve um existente.
+- Importação: uma janela de mapeamento associa as colunas do arquivo aos campos do aplicativo (sugestão automática pelos títulos) e deixa escolher a categoria das linhas sem categoria; um relatório em texto, sem senhas, é gravado ao lado do arquivo importado. Cada linha precisa de nome, usuário e senha (URL opcional); as demais são ignoradas e listadas. Uma credencial idêntica (categoria, nome, URL, usuário e senha) a uma que já existe é ignorada, então importar o mesmo arquivo de novo não duplica. Linhas sem categoria (com ou sem subcategoria) vão para a categoria escolhida na janela, por padrão 'Importadas'; categorias ausentes são criadas com ícone de pasta e as credenciais recebem o ícone de chave.
+- O arquivo exportado em CSV leva BOM UTF-8 (para o Excel) e, onde o sistema permite, só o dono o lê.
+- Limites de importação: 32 MiB e 100 mil linhas; o XLSX lê só a primeira planilha.
+- O CSV não exporta os ícones nem categorias vazias.
 
 ## Ambiente
 

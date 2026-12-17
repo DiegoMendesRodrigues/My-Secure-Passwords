@@ -34,9 +34,11 @@ from my_secure_passwords.ui.icons import (
     DEFAULT_CATEGORY_ICON,
     DEFAULT_CREDENTIAL_ICON,
     icon,
+    menu_icon,
 )
 from my_secure_passwords.ui.messages import describe
 from my_secure_passwords.ui.theme import theme
+from my_secure_passwords.ui.views import transfer
 from my_secure_passwords.ui.views.category_dialog import CategoryDialog
 from my_secure_passwords.ui.views.credential_dialog import CredentialDialog
 from my_secure_passwords.ui.views.password_dialog import ChangePasswordDialog
@@ -146,12 +148,35 @@ class MainWindow(QMainWindow):
         toolbar.addWidget(spacer)
         toolbar.addAction(self.lock_action)
         toolbar.addAction(self.password_action)
+        file_menu = self.menuBar().addMenu(self.tr("File"))
+        self.import_action = file_menu.addAction(
+            self.tr("Import credentials…"), self.import_credentials
+        )
+        self.export_action = file_menu.addAction(
+            self.tr("Export credentials…"), self.export_credentials
+        )
+        file_menu.addSeparator()
+        self.backup_action = file_menu.addAction(
+            self.tr("Back up the vault…"), self.backup_vault
+        )
+        self._menu_icons = {
+            self.import_action: "file-down",
+            self.export_action: "file-up",
+            self.backup_action: "hard-drive-download",
+        }
+        self._set_menu_icons()
         theme.changed.connect(self._theme_changed)
         self.reload()
 
     def _theme_changed(self) -> None:
         """Redraw the icons, whose color follows the theme."""
+        self._set_menu_icons()
         self.reload()
+
+    def _set_menu_icons(self) -> None:
+        """Give the File menu items icons in the color of the menu text."""
+        for action, name in self._menu_icons.items():
+            action.setIcon(menu_icon(name))
 
     # Data
 
@@ -425,6 +450,25 @@ class MainWindow(QMainWindow):
             current, new = dialog.current.text(), dialog.new.text()
             self._apply(lambda s: s.change_password(current, new))
         dialog.deleteLater()
+
+    def import_credentials(self) -> None:
+        """Add the credentials of a CSV or XLSX file."""
+        service = self._session.service
+        if service is not None:
+            transfer.import_credentials(self, service)
+            self.reload()
+
+    def export_credentials(self) -> None:
+        """Write the credentials to a CSV or XLSX file, in clear text."""
+        service = self._session.service
+        if service is not None:
+            transfer.export_credentials(self, service)
+
+    def backup_vault(self) -> None:
+        """Save an encrypted backup of the whole vault."""
+        service = self._session.service
+        if service is not None:
+            transfer.backup_vault(self, service)
 
     # Helpers
 
