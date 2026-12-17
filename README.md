@@ -1,3 +1,5 @@
+<p align="center"><img src="https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white" alt="Python"> <img src="https://img.shields.io/badge/Qt-PySide6-41CD52?logo=qt&logoColor=white" alt="Qt"> <img src="https://img.shields.io/badge/SQLite-SQLAlchemy_2.0-003B57?logo=sqlite&logoColor=white" alt="SQLite"> <img src="https://img.shields.io/badge/AES--256--GCM-cryptography-0A66C2?logo=letsencrypt&logoColor=white" alt="AES--256--GCM"> <img src="https://img.shields.io/badge/Argon2id-argon2--cffi-6E40C9?logo=keepassxc&logoColor=white" alt="Argon2id"> <img src="https://img.shields.io/badge/SSH-paramiko-000000?logo=openssh&logoColor=white" alt="SSH"> <img src="https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white" alt="PHP"> <img src="https://img.shields.io/badge/MySQL-web_service-4479A1?logo=mysql&logoColor=white" alt="MySQL"> <img src="https://img.shields.io/badge/pytest-tests-0A9EDC?logo=pytest&logoColor=white" alt="pytest"> <img src="https://img.shields.io/badge/ruff-lint-D7FF64?logo=ruff&logoColor=black" alt="ruff"> <img src="https://img.shields.io/badge/License-GPL--3.0-blue?logo=gnu&logoColor=white" alt="License"> <img src="https://img.shields.io/badge/Windows_11-|_Linux-0078D6?logo=windows&logoColor=white" alt="Windows_11"></p>
+
 # My Secure Passwords
 
 [Português (Brasil)](README.pt-BR.md)
@@ -43,7 +45,10 @@ in an encrypted vault file that only your master password opens.
   categories and credentials, and minimizing sends the app to the system
   tray.
 - Light and dark, following the operating system.
-- English, Brazilian Portuguese and Spanish, following the system language.
+- English, Brazilian Portuguese, European Portuguese, Spanish, French and
+  German, following the system language (or the one you choose).
+- User manual in the six languages, with screenshots (*Help > User manual*,
+  `F1`), with a table of contents and search.
 - *File > Preferences*: light or dark theme, four colors (blue, green, red,
   dark gray), language and the master password; kept between runs.
 - Search, sorting by any column and editable keyboard shortcuts.
@@ -62,7 +67,10 @@ in an encrypted vault file that only your master password opens.
   stored. **It cannot be recovered**: if you forget it, the vault is lost.
 - The format is described in [docs/vault-format.md](docs/vault-format.md).
 
-The project has not had an independent security audit.
+The project has not had an independent security audit. See the
+[threat model](docs/THREAT_MODEL.md) for what is and is not protected and the
+[privacy policy](PRIVACY_POLICY.md) for what leaves your computer (only the
+optional web service and the optional leak check).
 
 ## Your vault file
 
@@ -92,7 +100,8 @@ administrator, who issues it on a password-protected page (`new.php`, valid
 for 48 hours, one use) or with `php bin/invite.php`; see
 [docs/INSTALL-SERVER.md](docs/INSTALL-SERVER.md).
 *File > Move the vault* copies a vault between a local file and the service,
-checking the copy; the old local file is renamed, not deleted.
+checking the copy; the old local file is renamed, not deleted. The HTTP
+interface is described in [docs/API.md](docs/API.md).
 
 ## Not yet available
 
@@ -105,5 +114,6 @@ The order of work is in
 Website: <https://mysecurepasswords.aplicativoia.online/>
 Contact: <support@mysecurepasswords.aplicativoia.online>
 
-Licensed under the [GPL-3.0](LICENSE.md). Third-party components are listed
+Please read the [Code of Conduct](CODE_OF_CONDUCT.md). Licensed under the
+[GPL-3.0](LICENSE.md). Third-party components are listed
 in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

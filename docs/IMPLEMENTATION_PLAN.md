@@ -20,6 +20,8 @@ Base: `CLAUDE.md`.
 | F20 | Retirada do plano, não será executada |
 | F21 | Implementada (agente SSH: pipe no Windows, socket no Linux, confirmação a cada assinatura; terminal SSH integrado numa janela própria, com paramiko e pyte); commitada e conferida pelo desenvolvedor com servidor real, ssh e git |
 | Manual | Implementado (Ajuda > Manual do usuário, F1, em en, pt_BR e es, com capturas de tela de cada idioma); aguarda conferência do desenvolvedor |
+| Idiomas | Implementados pt_PT, fr e de (interface e manual), 6 idiomas no total |
+| F11 | Implementada: PRIVACY_POLICY.md e CODE_OF_CONDUCT.md (en e pt-BR), docs/THREAT_MODEL.md, docs/API.md; READMEs com selos |
 | F16 (detalhe) | Pedida em 17/12/2026; decisões: anexos em registros próprios, lixeira manual, Auto-Type em Windows e Linux X11 |
 
 Decisões tomadas durante a F5 e a F6, que valem sobre o texto original das fases:

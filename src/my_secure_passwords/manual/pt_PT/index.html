@@ -1,0 +1,260 @@
+<html>
+<head><meta charset="utf-8"><title>My Secure Passwords - Manual do utilizador</title></head>
+<body>
+
+<h1>My Secure Passwords - Manual do utilizador</h1>
+<p>O My Secure Passwords guarda as suas palavras-passe, cartões, documentos, notas, licenças e chaves de servidores num único cofre cifrado, que só você pode abrir. Este manual explica, passo a passo, todas as partes da aplicação.</p>
+
+<h2><a name="intro">1. O que a aplicação faz</a></h2>
+<p>Tudo o que guarda é cifrado com <b>AES-256</b> antes de ser gravado em qualquer lado. Abre o cofre com uma única <b>palavra-passe mestra</b>. A palavra-passe mestra nunca é guardada: nem num ficheiro, nem no serviço web, nem na área de transferência. <b>Se a esquecer, ninguém consegue recuperar os seus dados</b>, por isso escolha uma que consiga memorizar e guarde uma cópia de segurança do cofre.</p>
+<p>Principais funcionalidades:</p>
+<ul>
+<li>Credenciais com nome, descrição, endereço, nome de utilizador, palavra-passe e, opcionalmente, uma data de expiração e até três ficheiros anexados;</li>
+<li>Seis tipos de informação com 34 estruturas de credenciais (acessos a sites, cartões, contas bancárias, passaportes, notas, licenças, servidores, chaves SSH...), cada uma com os seus próprios campos;</li>
+<li>Categorias (com um nível de subcategorias) e uma reciclagem que o protege de eliminar algo por engano;</li>
+<li>Um gerador de palavras-passe, com indicador de força;</li>
+<li>Uma auditoria de segurança e uma verificação de fugas das suas palavras-passe;</li>
+<li>Um agente SSH e um terminal SSH integrados na aplicação;</li>
+<li>Importação e exportação de listas, cópias de segurança cifradas e um serviço web opcional para manter o cofre online;</li>
+<li>Temas claro e escuro, quatro cores, e seis idiomas (inglês, português do Brasil, português de Portugal, espanhol, francês e alemão).</li>
+</ul>
+
+<h2><a name="start">2. Primeiros passos</a></h2>
+<h3>2.1 Criar o seu cofre</h3>
+<p>Na primeira vez que abre a aplicação ainda não existe nenhum cofre. A janela inicial mostra o caminho onde o cofre será criado (por predefinição, <i>Documentos\My Secure Passwords\vault.msp</i>). Escreva a palavra-passe mestra duas vezes. A barra por baixo do primeiro campo mostra a força da palavra-passe: procure chegar ao verde. A palavra-passe mestra tem de ter pelo menos 8 caracteres, mas uma frase longa é bem melhor. Depois carregue em <b>Criar cofre</b>.</p>
+<p align="center"><img src="create_vault.png" width="650"></p>
+<p align="center"><i>Criar um cofre: palavra-passe mestra, repetição e barra de força.</i></p>
+<p><b>Atenção:</b> a palavra-passe mestra não pode ser recuperada. Escreva-a e guarde-a num local seguro.</p>
+
+<h3>2.2 Desbloquear o cofre</h3>
+<p>Das próximas vezes, a aplicação volta a abrir o último cofre que utilizou. Escreva a palavra-passe mestra e carregue em <b>Desbloquear</b>. <b>Cancelar</b> fecha a aplicação.</p>
+<p align="center"><img src="unlock.png" width="650"></p>
+<p align="center"><i>A janela de desbloqueio.</i></p>
+
+<h3>2.3 Outros cofres, cópias de segurança e o serviço web</h3>
+<p>O botão com ícone de pasta ao lado do caminho permite:</p>
+<ul>
+<li><b>Abrir outro ficheiro…</b>: utilizar um ficheiro de cofre que esteja noutro local;</li>
+<li><b>Novo cofre…</b>: criar mais um ficheiro de cofre;</li>
+<li><b>Restaurar uma cópia de segurança…</b>: criar um novo ficheiro de cofre a partir de uma cópia de segurança (um cofre existente nunca é substituído);</li>
+<li><b>Utilizar o serviço web…</b>: guardar o cofre num serviço web (ver capítulo 14).</li>
+</ul>
+<p>O cofre é um único ficheiro. Faça cópias dele (ou use <i>Ficheiro &gt; Fazer cópia de segurança do cofre…</i>) para que um disco avariado não leve consigo as suas palavras-passe.</p>
+
+<h2><a name="main">3. A janela principal</a></h2>
+<p>À esquerda estão as <b>categorias</b>; à direita, as <b>credenciais</b> da categoria selecionada. A caixa de pesquisa por cima das credenciais procura em todas as categorias.</p>
+<p align="center"><img src="main.png" width="980"></p>
+<p align="center"><i>A janela principal.</i></p>
+<p>A barra de ferramentas tem apenas ícones; pouse o rato sobre um deles para ver o nome. À esquerda: <b>Nova categoria</b> e <b>Nova credencial</b>. À direita: <b>Reciclagem</b> e <b>Bloquear</b>. O item selecionado aparece a negrito. Prima <b>Tab</b> e <b>Shift+Tab</b> para passar de uma lista para a outra, e <b>Enter</b> para editar o item selecionado.</p>
+
+<h3>Os menus</h3>
+<table border="1" cellspacing="0" cellpadding="6">
+<tr><td valign="top"><img src="menu_file.png" width="237"></td>
+<td valign="top"><b>Ficheiro</b> (Alt+F): importar e exportar credenciais, fazer cópia de segurança do cofre, mover o cofre para o serviço web ou para um ficheiro local, a reciclagem e as preferências.</td></tr>
+<tr><td valign="top"><img src="menu_tools.png" width="241"></td>
+<td valign="top"><b>Ferramentas</b> (Ctrl+T): a auditoria de segurança, a verificação de fugas, os relatórios de fugas guardados e a opção do agente SSH.</td></tr>
+<tr><td valign="top"><img src="menu_help.png" width="173"></td>
+<td valign="top"><b>Ajuda</b> (Alt+H): este manual (F1), os atalhos do teclado e a janela Sobre.</td></tr>
+</table>
+<p>Ao minimizar a janela (botão ou Ctrl+M), a aplicação vai para a área de notificação do sistema. Clique no ícone dela para a restaurar. O menu dessa área tem <b>Restaurar</b>, <b>Bloquear</b> e <b>Sair</b>.</p>
+
+<h2><a name="categories">4. Categorias</a></h2>
+<p>As categorias organizam as suas credenciais. Uma categoria pode conter subcategorias, mas apenas <b>um nível</b> de profundidade (uma categoria principal e uma subcategoria). As categorias são listadas por ordem crescente, sem distinguir maiúsculas nem acentos.</p>
+<ul>
+<li><b>Criar:</b> o botão <i>Nova categoria</i>, Ctrl+Shift+N, ou clique com o botão direito na área das categorias e escolha <b>Nova categoria</b>.</li>
+<li><b>Editar:</b> duplo clique, Enter, ou botão direito &gt; <b>Editar</b>. Pode alterar o nome, o ícone (há 120 ícones à escolha) e a categoria principal.</li>
+<li><b>Duplicar:</b> botão direito &gt; <b>Duplicar</b>. Só o nome e o ícone são copiados.</li>
+<li><b>Eliminar:</b> botão direito &gt; <b>Eliminar</b>. Uma categoria só pode ser eliminada quando não tem credenciais nem subcategorias; caso contrário, a opção fica desativada. A categoria vai para a reciclagem.</li>
+</ul>
+<p align="center"><img src="category.png" width="420"></p>
+<p align="center"><i>A janela da categoria.</i></p>
+<p align="center"><img src="menu_category.png" width="107"></p>
+<p align="center"><i>O menu de uma categoria.</i></p>
+
+<h2><a name="credentials">5. Credenciais</a></h2>
+<h3>5.1 Criar uma credencial</h3>
+<p>Selecione uma categoria e carregue em <b>Nova credencial</b> (Ctrl+N), ou clique com o botão direito na área das credenciais. Preencha o formulário de cima para baixo:</p>
+<ol>
+<li><b>Tipo de informação</b> e <b>Estrutura da credencial</b> (ambos obrigatórios): escolha o que está a guardar. Os campos em baixo mudam conforme a estrutura;</li>
+<li><b>Nome</b> (obrigatório) e <b>Categoria</b>;</li>
+<li><b>Descrição</b>;</li>
+<li>Os <b>campos da estrutura</b>;</li>
+<li><b>Anexos</b>, <b>Expiração</b> e o <b>Ícone</b>.</li>
+</ol>
+<p>Carregue em <b>Guardar</b> (Ctrl+S) para a gravar, ou em <b>Cancelar</b> (Esc) para sair sem gravar.</p>
+<p align="center"><img src="credential_new.png" width="820"></p>
+<p align="center"><i>Uma nova credencial: o tipo de informação e a estrutura vêm primeiro.</i></p>
+
+<h3>5.2 Tipos de informação e estruturas</h3>
+<table border="1" cellspacing="0" cellpadding="6">
+<tr><td><b>Tipo de informação</b></td><td><b>Estruturas de credenciais</b></td></tr>
+<tr><td>Credenciais de acesso</td><td>Nome de utilizador e palavra-passe de sites; e-mails e contas online; chaves de acesso (passkeys); palavras-passe de aplicações e serviços</td></tr>
+<tr><td>Informações financeiras</td><td>Cartões de crédito e débito; contas bancárias; dados de balcão e conta; PIN bancários; carteiras de criptomoedas e frases de recuperação</td></tr>
+<tr><td>Documentos e identificação pessoal</td><td>Passaportes; cartões de identificação e cartas de condução; dados pessoais e moradas; documentos digitalizados; registos médicos; informações de seguros</td></tr>
+<tr><td>Notas seguras</td><td>Informações confidenciais; códigos de recuperação; perguntas e respostas de segurança; procedimentos operacionais; informações de emergência; dados sem categoria específica</td></tr>
+<tr><td>Licenças e subscrições</td><td>Chaves de licença de software; números de série; versões de produtos; e-mails de registo; ligações de transferência e de ativação; programas de fidelização e associações</td></tr>
+<tr><td>Infraestrutura e desenvolvimento de TI</td><td>Servidores e acessos administrativos; credenciais de bases de dados; chaves SSH; chaves de API e tokens; fornecedores de nuvem; routers e redes Wi-Fi; acesso ao serviço de e-mail</td></tr>
+</table>
+<p>A estrutura de cada credencial aparece na lista, à direita do nome. As credenciais criadas antes das estruturas existirem são <b>Nome de utilizador e palavra-passe de sites</b>.</p>
+
+<h3>5.3 Acessos a sites</h3>
+<p>O campo <b>Site</b> começa por <i>https://</i>. Os campos <b>Nome de utilizador</b> e <b>Palavra-passe</b> são obrigatórios. Ao lado da palavra-passe há três botões: mostrar a palavra-passe (olho), gerar uma palavra-passe (engrenagem, ver capítulo 6) e copiar. A barra por baixo da palavra-passe mostra a sua força de 0 a 10.</p>
+<p align="center"><img src="credential_web.png" width="820"></p>
+<p align="center"><i>Um acesso a um site.</i></p>
+
+<h3>5.4 Cartões e outras estruturas</h3>
+<p>Cada estrutura tem os seus próprios campos. Por exemplo, um cartão tem titular, número, data de validade, código de segurança, PIN e banco. Os campos secretos (como o código e o PIN) ficam ocultos até carregar no botão do olho. Ao lado de cada campo há um botão de cópia. Os campos marcados com * são obrigatórios.</p>
+<p align="center"><img src="credential_card.png" width="820"></p>
+<p align="center"><i>Um cartão de crédito.</i></p>
+
+<h3>5.5 Anexos</h3>
+<p>Cada credencial pode ter até <b>3 ficheiros de até 3 MB cada</b> (por exemplo, um documento digitalizado). No campo <b>Anexos</b>, use <b>Adicionar…</b> para escolher um ficheiro, <b>Ver</b> para o visualizar dentro da aplicação (imagem ou texto), <b>Abrir</b> para o abrir no computador, e <b>Remover</b> para o retirar (a aplicação pede confirmação primeiro). Um ficheiro que abre é uma cópia temporária decifrada; é eliminada quando bloquear o cofre ou fechar a aplicação. Programas e scripts nunca são abertos.</p>
+
+<h3>5.6 Expiração</h3>
+<p>Marque <b>Expira em</b> e escolha a data e a hora. Uma credencial expirada aparece a <span style="color:#c0392b">vermelho</span> na lista, e a auditoria de segurança avisa-o antes de ela expirar.</p>
+
+<h3>5.7 Trabalhar com uma credencial</h3>
+<p>Clique com o botão direito numa credencial para ver o seu menu. Faça duplo clique nela (ou prima Enter) para a editar.</p>
+<p align="center"><img src="menu_credential.png" width="161"></p>
+<p align="center"><i>O menu de uma credencial.</i></p>
+<ul>
+<li><b>Copiar nome de utilizador</b> (Ctrl+B) e <b>Copiar palavra-passe</b> (Ctrl+C): aparece um pequeno balão <i>Copiado</i>. A área de transferência é apagada passados 30 segundos;</li>
+<li><b>Abrir URL</b> (Ctrl+U): abre o endereço no seu navegador. Só são abertos endereços http e https;</li>
+<li><b>Auto-Type</b> (Ctrl+Shift+T): ver capítulo 12;</li>
+<li><b>Ligar por SSH</b> (Ctrl+Shift+H): para credenciais de chaves SSH, ver capítulo 11;</li>
+<li><b>Editar</b>, <b>Duplicar</b> (copia também os anexos) e <b>Eliminar</b> (move a credencial para a reciclagem, depois de pedir confirmação).</li>
+</ul>
+
+<h2><a name="generator">6. O gerador de palavras-passe</a></h2>
+<p>Carregue no botão da engrenagem ao lado de uma palavra-passe. Escolha o <b>comprimento</b> (de 8 a 32) e os tipos de caracteres: maiúsculas, minúsculas, números, caracteres especiais e caracteres latinos (acentuados). A palavra-passe gerada nunca tem espaços nem os caracteres isolados <b>' " ` &acute; ^ ~ &uml; , .</b>. Carregue em <b>Gerar outra</b> para obter uma nova. A barra mostra a força de 0 (vermelho) a 10 (verde). Carregue em <b>Aceitar</b> para a usar.</p>
+<p align="center"><img src="generator.png" width="420"></p>
+<p align="center"><i>O gerador de palavras-passe.</i></p>
+
+<h2><a name="search">7. Pesquisa e ordenação</a></h2>
+<p>Prima Ctrl+F ou clique na caixa de pesquisa e escreva: a aplicação procura no nome, na descrição, no URL, no nome de utilizador e na estrutura de cada credencial, em todas as categorias (nunca na palavra-passe). Clique no título de uma coluna para ordenar por ela. A lista é sempre apresentada sem distinguir maiúsculas nem acentos.</p>
+
+<h2><a name="trash">8. A reciclagem</a></h2>
+<p>Eliminar uma categoria ou uma credencial apenas as move para a reciclagem (<i>Ficheiro &gt; Reciclagem…</i> ou o botão da barra). Não há eliminação automática. Na reciclagem pode <b>Restaurar</b> itens (restaurar uma credencial restaura também a sua categoria, se esta também estiver na reciclagem), <b>Eliminar definitivamente</b> os itens selecionados, ou <b>Esvaziar reciclagem</b>. A eliminação definitiva pede sempre confirmação e não pode ser desfeita.</p>
+<p align="center"><img src="trash.png" width="560"></p>
+<p align="center"><i>A reciclagem.</i></p>
+
+<h2><a name="audit">9. Auditoria de segurança</a></h2>
+<p><i>Ferramentas &gt; Auditoria de segurança…</i> verifica as palavras-passe das suas credenciais e dá uma pontuação geral de 0 a 100:</p>
+<ul>
+<li><b>Fracas</b>: palavras-passe com força inferior a 5;</li>
+<li><b>Repetidas</b>: palavras-passe iguais, mostradas em grupos;</li>
+<li><b>Antigas</b>: palavras-passe que não são alteradas há mais de 365 dias;</li>
+<li><b>Expiradas</b> e as <b>prestes a expirar</b> (dentro de 30 dias).</li>
+</ul>
+<p>As credenciais que estão na reciclagem não são incluídas. Nada é guardado e nenhuma palavra-passe aparece no relatório. Faça duplo clique numa credencial para a editar e resolver o problema.</p>
+<p align="center"><img src="audit.png" width="620"></p>
+<p align="center"><i>A auditoria de segurança.</i></p>
+
+<h2><a name="leaks">10. Verificação de fugas</a></h2>
+<p><i>Ferramentas &gt; Verificação de fugas…</i> compara as suas palavras-passe com a lista do Have I Been Pwned, com as palavras-passe que surgiram em fugas de dados. As suas palavras-passe continuam privadas: é enviado apenas o <b>início de 5 caracteres de um hash unidirecional</b> de cada palavra-passe, e a comparação é feita no seu computador. A aplicação pede a sua autorização sempre que é executada.</p>
+<p>O resultado é um relatório com as credenciais cuja palavra-passe foi encontrada e o número de vezes. O <b>relatório fica guardado no cofre</b> (cifrado, apenas com nomes e contagens, nunca com uma palavra-passe), para poder ser consultado mais tarde em <i>Ferramentas &gt; Relatórios de fugas guardados…</i>, onde pode abrir ou eliminar cada um. Altere as palavras-passe indicadas num relatório e nunca mais as utilize.</p>
+<p align="center"><img src="breach_report.png" width="620"></p>
+<p align="center"><i>Um relatório de verificação de fugas.</i></p>
+<p align="center"><img src="breach_history.png" width="560"></p>
+<p align="center"><i>Os relatórios de fugas guardados.</i></p>
+
+<h2><a name="ssh">11. Chaves SSH, terminal e agente</a></h2>
+<h3>11.1 A credencial de chaves SSH</h3>
+<p>Escolha o tipo de informação <i>Infraestrutura e desenvolvimento de TI</i> e a estrutura <b>Chaves SSH</b>. Preencha o <b>servidor ou endereço</b> e a <b>porta</b> (vazio significa 22), o <b>nome de utilizador</b> e a <b>palavra-passe ou frase-passe</b>. A <b>chave privada</b> é opcional.</p>
+<ul>
+<li>Com uma chave privada, é a chave que é usada para iniciar sessão, e o campo Palavra-passe é a sua frase-passe (nunca é enviada ao servidor);</li>
+<li>Sem chave, inicia-se sessão com a palavra-passe.</li>
+</ul>
+<p align="center"><img src="credential_ssh.png" width="820"></p>
+<p align="center"><i>Uma credencial de chaves SSH.</i></p>
+
+<h3>11.2 O terminal SSH</h3>
+<p>Clique com o botão direito na credencial e escolha <b>Ligar por SSH</b> (Ctrl+Shift+H). Abre-se uma janela de terminal, que mostra o comando executado (<i>$ ssh utilizador@servidor</i>), liga-se ao servidor e apresenta-lhe a linha de comandos dele. Pode abrir uma janela para cada servidor. Copie com <b>Ctrl+Shift+C</b>, cole com <b>Ctrl+Shift+V</b> e desloque-se com a roda do rato.</p>
+<p>Na primeira vez que se liga a um servidor, a aplicação mostra a <b>impressão digital da chave</b> dele. Confirme-a com o administrador do servidor, se possível, e aceite apenas se estiver correta. As chaves aceites ficam memorizadas. Se a chave de um servidor conhecido mudar, a aplicação avisa de uma possível tentativa de ataque e só continua se você confirmar. Bloquear o cofre fecha todos os terminais.</p>
+<p align="center"><img src="ssh_host_key.png" width="477"></p>
+<p align="center"><i>A primeira ligação a um servidor.</i></p>
+<p align="center"><img src="ssh_terminal.png" width="760"></p>
+<p align="center"><i>O terminal SSH.</i></p>
+
+<h3>11.3 O agente SSH</h3>
+<p>O agente SSH permite que outros programas, como o <b>ssh</b> e o <b>git</b>, se autentiquem com as chaves privadas das suas credenciais de chaves SSH, sem que as chaves saiam da aplicação ou sejam gravadas num ficheiro. Está <b>desativado por predefinição</b>. Ative-o em <i>Ferramentas &gt; Agente SSH</i> ou nas preferências. Só funciona enquanto o cofre estiver desbloqueado; uma linha de estado mostra <i>Agente SSH em execução</i>.</p>
+<p>Aponte o cliente SSH para o endereço do agente que aparece nas preferências:</p>
+<ul>
+<li><b>Windows:</b> acrescente <i>IdentityAgent \\.\pipe\msp-ssh-agent</i> ao ficheiro <i>~/.ssh/config</i>;</li>
+<li><b>Linux:</b> defina a variável <i>SSH_AUTH_SOCK</i> com o caminho indicado.</li>
+</ul>
+<p>Sempre que um programa pede uma assinatura, a aplicação pergunta-lhe: <b>Permitir uma vez</b>, <b>Permitir durante N minutos</b> (escolhe N nas preferências) ou <b>Recusar</b>. Bloquear o cofre ou fechar a aplicação termina o agente e esquece as chaves.</p>
+<p align="center"><img src="ssh_agent_question.png" width="464"></p>
+<p align="center"><i>A pergunta antes de cada assinatura.</i></p>
+
+<h2><a name="autotype">12. Auto-Type</a></h2>
+<p>O Auto-Type escreve o nome de utilizador e a palavra-passe noutra janela, sem usar a área de transferência. Selecione uma credencial com nome de utilizador e palavra-passe e carregue em <b>Ctrl+Shift+T</b> (ou escolha <b>Auto-Type</b> no seu menu). Depois de confirmar, a aplicação minimiza-se e, <b>passados 6 segundos</b>, escreve o nome de utilizador, um Tab e a palavra-passe no local onde estiver o foco. <b>Não</b> prime Enter. Use os 6 segundos para clicar na janela e no campo corretos. No Windows funciona logo; no Linux com X11 precisa do programa <i>xdotool</i>; não funciona em Wayland.</p>
+
+<h2><a name="transfer">13. Importação, exportação e cópias de segurança</a></h2>
+<h3>13.1 Importar</h3>
+<p><i>Ficheiro &gt; Importar credenciais…</i> lê listas em CSV e XLSX e as exportações de outros gestores de palavras-passe: XML genérico, KeePass (XML e CSV da versão 1.x, XML da versão 2.x), KeePassX XML, nPassword, 1Password (1pux e CSV), 1Password Pro, LastPass, Passphrase Keeper e CodeWallet. O formato é reconhecido pelo conteúdo. Qualquer outro CSV passa por uma janela em que indica a coluna que vai para cada campo.</p>
+<p align="center"><img src="import_mapping.png" width="560"></p>
+<p align="center"><i>A escolha das colunas do ficheiro.</i></p>
+<p>Cada linha precisa de um nome, de um nome de utilizador e de uma palavra-passe (o URL é opcional). As linhas sem eles são ignoradas e listadas. As linhas que já existem no cofre (mesma categoria, nome, URL, nome de utilizador e palavra-passe) também são ignoradas, por isso importar o mesmo ficheiro duas vezes não duplica nada. As categorias que não existem são criadas, e as linhas sem categoria vão para <b>Importadas</b>. No fim, é guardado um relatório de texto (sem palavras-passe) na mesma pasta do ficheiro.</p>
+<h3>13.2 Exportar</h3>
+<p><i>Ficheiro &gt; Exportar credenciais…</i> grava um ficheiro CSV ou XLSX. Estes ficheiros <b>não são cifrados</b>: a aplicação avisa-o e pede confirmação. Elimine o ficheiro assim que deixar de precisar dele.</p>
+<h3>13.3 Fazer e restaurar cópias de segurança</h3>
+<p><i>Ficheiro &gt; Fazer cópia de segurança do cofre…</i> cria uma cópia cifrada (<i>.mspbackup</i>) de todo o cofre. Está protegida pela palavra-passe mestra que tiver <b>na altura da cópia</b>. Para a restaurar, use <i>Restaurar uma cópia de segurança…</i> na janela inicial; isto cria um novo ficheiro de cofre e nunca substitui um existente.</p>
+
+<h2><a name="web">14. O serviço web</a></h2>
+<p>Em vez de um ficheiro no seu computador, o cofre pode estar num serviço web. Tudo fica no serviço (não há cópia local) e o serviço guarda apenas dados cifrados: nunca recebe a sua palavra-passe mestra nem as suas chaves.</p>
+<p>Na janela inicial escolha <b>Utilizar o serviço web…</b>. Escreva o <b>endereço</b> do serviço (tem de ser https; http só é aceite para o seu próprio computador) e, quer o <b>token de acesso</b> de um cofre existente, quer um <b>código de convite</b> para criar um cofre novo (quem administra o serviço fornece-lho). Ao criar um cofre, a aplicação gera o token de acesso, guarda-o no cofre de credenciais do sistema (Gestor de Credenciais do Windows ou Secret Service do Linux) e mostra-o <b>apenas uma vez</b>: guarde uma cópia.</p>
+<p align="center"><img src="web_service.png" width="560"></p>
+<p align="center"><i>A ligação ao serviço web.</i></p>
+<p>Use <i>Ficheiro &gt; Mover o cofre para o serviço web…</i> ou <i>Mover o cofre para um ficheiro local…</i> para transferir um cofre de um sítio para o outro. A cópia mantém a mesma palavra-passe mestra e é verificada registo a registo. O antigo ficheiro local é renomeado, nunca eliminado, e a cópia no serviço web não é eliminada quando volta a um ficheiro.</p>
+
+<h2><a name="settings">15. Preferências, atalhos e ajuda</a></h2>
+<h3>15.1 Preferências</h3>
+<p><i>Ficheiro &gt; Preferências…</i> define o <b>tema</b> (seguir o sistema, claro ou escuro), a <b>cor</b> (azul, verde, vermelho ou cinzento escuro), o <b>idioma</b> (seguir o sistema, inglês, português do Brasil, português de Portugal, espanhol, francês ou alemão), a proteção do processo (bloqueia a captura de ecrã e a leitura da memória), o agente SSH e o tempo durante o qual uma chave fica permitida, e abre a alteração da palavra-passe mestra. Ao mudar o idioma, a janela é reconstruída sem bloquear o cofre.</p>
+<p align="center"><img src="preferences.png" width="560"></p>
+<p align="center"><i>As preferências.</i></p>
+<h3>15.2 Alterar a palavra-passe mestra</h3>
+<p>Use <b>Alterar palavra-passe mestra…</b> nas preferências. Escreva a palavra-passe atual e a nova duas vezes. Apenas a chave que protege os seus dados é recifrada, por isso é rápido, e o conteúdo do cofre não muda.</p>
+<p align="center"><img src="change_password.png" width="420"></p>
+<p align="center"><i>Alterar a palavra-passe mestra.</i></p>
+<h3>15.3 Atalhos do teclado</h3>
+<p><i>Ajuda &gt; Atalhos do teclado</i> mostra todos eles, e pode alterá-los nessa janela.</p>
+<p align="center"><img src="shortcuts.png" width="500"></p>
+<p align="center"><i>Os atalhos do teclado.</i></p>
+<table border="1" cellspacing="0" cellpadding="4">
+<tr><td>Ctrl+L</td><td>Bloquear</td><td>Ctrl+N</td><td>Nova credencial</td></tr>
+<tr><td>Ctrl+Shift+N</td><td>Nova categoria</td><td>Ctrl+B</td><td>Copiar nome de utilizador</td></tr>
+<tr><td>Ctrl+C</td><td>Copiar palavra-passe</td><td>Ctrl+U</td><td>Abrir URL</td></tr>
+<tr><td>Ctrl+Shift+T</td><td>Auto-Type</td><td>Ctrl+Shift+H</td><td>Ligar por SSH</td></tr>
+<tr><td>Ctrl+F</td><td>Pesquisar</td><td>Ctrl+M</td><td>Minimizar</td></tr>
+<tr><td>Alt+F</td><td>Menu Ficheiro</td><td>Ctrl+T</td><td>Menu Ferramentas</td></tr>
+<tr><td>Alt+H</td><td>Menu Ajuda</td><td>F1</td><td>Este manual</td></tr>
+<tr><td>Ctrl+S</td><td>Guardar (nos formulários)</td><td>Esc</td><td>Cancelar (nos formulários)</td></tr>
+</table>
+<h3>15.4 Sobre</h3>
+<p><i>Ajuda &gt; Sobre</i> mostra o nome, a versão, a licença (GPL-3.0), o site, o repositório e o e-mail da aplicação.</p>
+<p align="center"><img src="about.png" width="420"></p>
+<p align="center"><i>A janela Sobre.</i></p>
+
+<h2><a name="security">16. Como os seus dados são protegidos</a></h2>
+<ul>
+<li><b>Cifra:</b> a palavra-passe mestra passa pelo <b>Argon2id</b> para gerar uma chave; essa chave protege uma chave de dados aleatória; a chave de dados cifra cada registo com <b>AES-256-GCM</b>. Os registos não podem ser trocados, reescritos nem movidos sem que a aplicação o detete;</li>
+<li><b>Bloqueio automático</b> após 3 minutos sem atividade; ao bloquear, tudo o que estava decifrado é retirado da janela e da memória;</li>
+<li><b>Área de transferência:</b> as palavras-passe copiadas são apagadas passados 30 segundos;</li>
+<li><b>Proteção do processo</b> (ativa por predefinição): as janelas ficam fora das capturas de ecrã e da partilha de ecrã, e outros programas não conseguem ler a memória da aplicação. Pode desativá-la nas preferências;</li>
+<li>A palavra-passe mestra nunca é guardada; o token de acesso do serviço web fica no cofre de credenciais do sistema;</li>
+<li><b>Eliminar pede sempre confirmação.</b></li>
+</ul>
+<p>Bons hábitos: use uma palavra-passe mestra longa que não utilize em mais lado nenhum, guarde uma cópia de segurança cifrada noutro local, faça de vez em quando a auditoria de segurança e a verificação de fugas, e bloqueie o cofre quando se afastar do computador (Ctrl+L).</p>
+
+<h2><a name="faq">17. Perguntas e problemas</a></h2>
+<p><b>Esqueci-me da palavra-passe mestra.</b> Não pode ser recuperada. Se tiver uma cópia de segurança feita com uma palavra-passe que se lembre, restaure-a.</p>
+<p><b>O cofre diz que os dados estão danificados.</b> O ficheiro pode estar corrompido. Restaure a cópia de segurança mais recente.</p>
+<p><b>O Auto-Type não faz nada.</b> Confirme que a janela certa tem o foco quando acabarem os 6 segundos. No Linux, instale o <i>xdotool</i> e use uma sessão X11.</p>
+<p><b>O terminal SSH diz que o início de sessão foi recusado.</b> Verifique o nome de utilizador, a palavra-passe ou a chave da credencial, e também o servidor e a porta.</p>
+<p><b>O agente SSH não conseguiu arrancar.</b> Outro programa ou outra cópia da aplicação está a usar o endereço do agente.</p>
+<p><b>Não consigo ligar ao serviço web.</b> Verifique o endereço (https), o token de acesso e a sua ligação à rede.</p>
+<p>Para mais ajuda, escreva para <i>support@mysecurepasswords.aplicativoia.online</i> ou visite <i>https://mysecurepasswords.aplicativoia.online/</i>.</p>
+
+</body>
+</html>

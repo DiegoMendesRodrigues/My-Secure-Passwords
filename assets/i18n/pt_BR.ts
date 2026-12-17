@@ -881,7 +881,7 @@ O relatório é salvo no cofre, somente com nomes e quantidades. Continuar?</tra
     <name>ManualDialog</name>
     <message>
         <source>User manual</source>
-        <extracomment>A blue rule that separates the areas of the manual.</extracomment>
+        <extracomment>A blue rule, with room around it, that separates the areas of the manual. The chapter number in a blue square, then the title. One blank line.</extracomment>
         <translation>Manual do usuário</translation>
     </message>
     <message>

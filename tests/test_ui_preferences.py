@@ -22,7 +22,14 @@ from my_secure_passwords.utils.clipboard import SecretClipboard
 PASSWORD = "correct horse battery"
 COLORS = ("blue", "green", "red", "charcoal")
 MODES = ("light", "dark")
-FILE_MENU = {"en": "File", "pt_BR": "Arquivo", "es": "Archivo"}
+FILE_MENU = {
+    "en": "File",
+    "pt_BR": "Arquivo",
+    "pt_PT": "Ficheiro",
+    "es": "Archivo",
+    "fr": "Fichier",
+    "de": "Datei",
+}
 DEFAULTS = ("system", "blue", "system")
 
 
@@ -132,13 +139,13 @@ def test_defaults_follow_the_system_and_use_blue(settings):
 def test_invalid_stored_values_fall_back_to_the_defaults(settings):
     settings.setValue("ui/mode", "neon")
     settings.setValue("ui/color", "pink")
-    settings.setValue("ui/language", "fr")
+    settings.setValue("ui/language", "it")
 
     assert _read(settings) == DEFAULTS
 
 
 def test_unknown_choices_are_stored_as_the_defaults(settings):
-    Preferences(settings).store("neon", "pink", "fr")
+    Preferences(settings).store("neon", "pink", "it")
 
     assert _read(settings) == DEFAULTS
 
@@ -148,7 +155,10 @@ def test_unknown_choices_are_stored_as_the_defaults(settings):
     [
         ("light", "blue", "en"),
         ("dark", "green", "pt_BR"),
+        ("light", "red", "pt_PT"),
         ("system", "red", "es"),
+        ("dark", "green", "fr"),
+        ("light", "charcoal", "de"),
         ("dark", "charcoal", "system"),
     ],
 )
@@ -289,7 +299,22 @@ def test_dialog_offers_every_choice(dialog):
     ] == list(COLORS)
     assert [
         dialog.language.itemData(i) for i in range(dialog.language.count())
-    ] == ["system", "en", "pt_BR", "es"]
+    ] == ["system", "en", "pt_BR", "pt_PT", "es", "fr", "de"]
+
+
+def test_dialog_offers_the_languages_in_their_own_names(dialog):
+    names = [
+        dialog.language.itemText(i) for i in range(dialog.language.count())
+    ]
+    assert names == [
+        "Follow the system",
+        "English",
+        "Português (Brasil)",
+        "Português (Portugal)",
+        "Español",
+        "Français",
+        "Deutsch",
+    ]
 
 
 def test_dialog_starts_with_the_stored_choices(dialog):
@@ -299,12 +324,31 @@ def test_dialog_starts_with_the_stored_choices(dialog):
     assert dialog.language.currentData() == "pt_BR"
 
 
+@pytest.mark.parametrize("language", ["pt_PT", "fr", "de"])
+def test_dialog_starts_with_each_new_stored_language(
+    qtbot, settings, language
+):
+    Preferences(settings).store("dark", "red", language)
+    window = PreferencesDialog(Preferences(settings))
+    qtbot.addWidget(window)
+
+    assert window.choices() == ("dark", "red", language)
+    assert window.language.currentData() == language
+
+
 def test_choices_returns_the_selected_codes(dialog):
     _pick(dialog.mode, "light")
     _pick(dialog.color, "charcoal")
     _pick(dialog.language, "es")
 
     assert dialog.choices() == ("light", "charcoal", "es")
+
+
+@pytest.mark.parametrize("language", ["pt_PT", "fr", "de"])
+def test_choices_returns_each_new_language(dialog, language):
+    _pick(dialog.language, language)
+
+    assert dialog.choices() == ("dark", "red", language)
 
 
 def test_password_button_asks_for_a_new_master_password(qtbot, dialog):

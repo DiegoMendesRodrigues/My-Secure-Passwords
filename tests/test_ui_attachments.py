@@ -354,7 +354,7 @@ def test_removing_question_names_the_file(qtbot, messages):
     assert text == 'Remove "contract.pdf" from the credential?'
 
 
-@pytest.mark.parametrize("language", ["pt_BR", "es"])
+@pytest.mark.parametrize("language", ["pt_BR", "pt_PT", "es", "fr", "de"])
 def test_removing_question_is_translated_with_the_name(
     qtbot, messages, qapp, language
 ):
@@ -797,7 +797,7 @@ NEW_TEXTS = (
 )
 
 
-@pytest.mark.parametrize("language", ["pt_BR", "es"])
+@pytest.mark.parametrize("language", ["pt_BR", "pt_PT", "es", "fr", "de"])
 def test_attachment_texts_are_translated(language):
     entries = {
         entry.source: entry for entry in read_ts(I18N / f"{language}.ts")

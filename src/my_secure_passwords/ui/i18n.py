@@ -6,9 +6,11 @@ from PySide6.QtWidgets import QApplication
 from my_secure_passwords.ui import resources_rc  # noqa: F401
 
 DEFAULT_LANGUAGE = "en"
-_BY_PREFIX = {"en": "en", "pt": "pt_BR", "es": "es"}
+_BY_PREFIX = {"en": "en", "pt": "pt_BR", "es": "es", "fr": "fr", "de": "de"}
 #: Languages the user can choose, by code.
-LANGUAGES = ("en", "pt_BR", "es")
+LANGUAGES = ("en", "pt_BR", "pt_PT", "es", "fr", "de")
+#: The language whose Qt texts stand in for one Qt does not ship.
+_QT_FALLBACK = {"pt_PT": "pt_BR"}
 _installed: list[QTranslator] = []
 _current = [DEFAULT_LANGUAGE]
 
@@ -25,7 +27,10 @@ def language_for(preferences: list[str]) -> str:
         preferences: Language tags, most wanted first, such as ``pt-BR``.
     """
     for tag in preferences:
-        prefix = tag.replace("_", "-").split("-")[0].lower()
+        parts = tag.replace("_", "-").lower().split("-")
+        prefix = parts[0]
+        if prefix == "pt" and len(parts) > 1 and parts[1] == "pt":
+            return "pt_PT"
         if prefix in _BY_PREFIX:
             return _BY_PREFIX[prefix]
     return DEFAULT_LANGUAGE
@@ -55,7 +60,7 @@ def install_translators(
     for name, folder in (
         # Buttons such as Save and Cancel and the menus of the text fields.
         (
-            f"qtbase_{language}",
+            f"qtbase_{_QT_FALLBACK.get(language, language)}",
             QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath),
         ),
         (language, ":/i18n"),

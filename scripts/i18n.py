@@ -18,7 +18,14 @@ CORE = ROOT / "src" / "my_secure_passwords" / "core"
 FOLDER = ROOT / "assets" / "i18n"
 SOURCE_LANGUAGE = "en"
 # Without the target language in the file, lupdate refuses to update it.
-LANGUAGES = {SOURCE_LANGUAGE: "en_US", "pt_BR": "pt_BR", "es": "es_ES"}
+LANGUAGES = {
+    SOURCE_LANGUAGE: "en_US",
+    "pt_BR": "pt_BR",
+    "pt_PT": "pt_PT",
+    "es": "es_ES",
+    "fr": "fr_FR",
+    "de": "de_DE",
+}
 
 
 def sources() -> list[str]:

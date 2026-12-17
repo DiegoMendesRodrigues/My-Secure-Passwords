@@ -1,3 +1,5 @@
+<p align="center"><img src="https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white" alt="Python"> <img src="https://img.shields.io/badge/Qt-PySide6-41CD52?logo=qt&logoColor=white" alt="Qt"> <img src="https://img.shields.io/badge/SQLite-SQLAlchemy_2.0-003B57?logo=sqlite&logoColor=white" alt="SQLite"> <img src="https://img.shields.io/badge/AES--256--GCM-cryptography-0A66C2?logo=letsencrypt&logoColor=white" alt="AES--256--GCM"> <img src="https://img.shields.io/badge/Argon2id-argon2--cffi-6E40C9?logo=keepassxc&logoColor=white" alt="Argon2id"> <img src="https://img.shields.io/badge/SSH-paramiko-000000?logo=openssh&logoColor=white" alt="SSH"> <img src="https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white" alt="PHP"> <img src="https://img.shields.io/badge/MySQL-web_service-4479A1?logo=mysql&logoColor=white" alt="MySQL"> <img src="https://img.shields.io/badge/pytest-tests-0A9EDC?logo=pytest&logoColor=white" alt="pytest"> <img src="https://img.shields.io/badge/ruff-lint-D7FF64?logo=ruff&logoColor=black" alt="ruff"> <img src="https://img.shields.io/badge/License-GPL--3.0-blue?logo=gnu&logoColor=white" alt="License"> <img src="https://img.shields.io/badge/Windows_11-|_Linux-0078D6?logo=windows&logoColor=white" alt="Windows_11"></p>
+
 # My Secure Passwords
 
 [English](README.md)
@@ -43,7 +45,10 @@ arquivo de cofre cifrado, que só a sua senha mestra abre.
 - O cofre é bloqueado após 3 minutos sem atividade (`Ctrl+L` bloqueia na
   hora).
 - Tema claro e escuro, conforme o sistema operacional.
-- Inglês, português do Brasil e espanhol, conforme o idioma do sistema.
+- Inglês, português do Brasil, português de Portugal, espanhol, francês e
+  alemão, conforme o idioma do sistema (ou o que você escolher).
+- Manual do usuário nos seis idiomas, com capturas de tela (*Ajuda > Manual
+  do usuário*, `F1`), com sumário e busca.
 - *Arquivo > Preferências*: tema claro ou escuro, quatro cores (azul, verde,
   vermelho, cinza escuro), idioma e senha mestra; tudo fica gravado.
 - Busca, ordenação por qualquer coluna e atalhos do teclado editáveis.
@@ -63,7 +68,11 @@ arquivo de cofre cifrado, que só a sua senha mestra abre.
   perdido.
 - O formato está descrito em [docs/vault-format.md](docs/vault-format.md).
 
-O projeto não passou por auditoria de segurança independente.
+O projeto não passou por auditoria de segurança independente. Veja o
+[modelo de ameaças](docs/THREAT_MODEL.md) para saber o que é e o que não é
+protegido, e a [política de privacidade](PRIVACY_POLICY.pt-BR.md) para saber
+o que sai do seu computador (só o serviço web e a verificação de vazamentos,
+ambos opcionais).
 
 ## O arquivo do cofre
 
@@ -93,7 +102,8 @@ do administrador, emitido em uma página protegida por senha (`new.php`, válido
 por 48 horas, uso único) ou por `php bin/invite.php`; veja
 [docs/INSTALL-SERVER.pt-BR.md](docs/INSTALL-SERVER.pt-BR.md).
 *Arquivo > Mover o cofre* copia um cofre entre um arquivo local e o serviço,
-conferindo a cópia; o arquivo local antigo é renomeado, não apagado.
+conferindo a cópia; o arquivo local antigo é renomeado, não apagado. A
+interface HTTP está descrita em [docs/API.md](docs/API.md) (em inglês).
 
 ## Ainda não disponível
 
@@ -105,5 +115,6 @@ Instaladores e o pacote da Microsoft Store. A ordem do trabalho está em
 Site: <https://mysecurepasswords.aplicativoia.online/>
 Contato: <support@mysecurepasswords.aplicativoia.online>
 
-Licenciado sob a [GPL-3.0](LICENSE.md). Os componentes de terceiros estão em
+Leia o [Código de Conduta](CODE_OF_CONDUCT.pt-BR.md). Licenciado sob a
+[GPL-3.0](LICENSE.md). Os componentes de terceiros estão em
 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

@@ -39,7 +39,7 @@ from my_secure_passwords.utils.clipboard import SecretClipboard
 ROOT = Path(__file__).resolve().parents[1]
 I18N = ROOT / "assets" / "i18n"
 UI = ROOT / "src" / "my_secure_passwords" / "ui"
-LANGUAGES = ("en", "pt_BR", "es")
+LANGUAGES = ("en", "pt_BR", "pt_PT", "es", "fr", "de")
 PLACEHOLDER = re.compile(r"\{\d+\}")
 PASSWORD = "correct horse battery"
 
@@ -124,19 +124,26 @@ class _FakeBoard:
     ("preferences", "expected"),
     [
         (["pt-BR"], "pt_BR"),
-        (["pt-PT"], "pt_BR"),
+        (["pt-PT"], "pt_PT"),
+        (["pt_PT"], "pt_PT"),
         (["pt_BR"], "pt_BR"),
         (["pt"], "pt_BR"),
         (["es-MX"], "es"),
         (["en-US"], "en"),
         (["EN-us"], "en"),
-        (["fr"], "en"),
-        (["fr-FR", "en-GB"], "en"),
+        (["fr"], "fr"),
+        (["fr-FR"], "fr"),
+        (["fr-FR", "en-GB"], "fr"),
+        (["de"], "de"),
+        (["de-DE"], "de"),
+        (["ja-JP", "de-AT"], "de"),
         ([], "en"),
-        (["fr-FR", "es-MX"], "es"),
-        (["de-DE", "pt-BR", "en-US"], "pt_BR"),
+        (["it-IT"], "en"),
+        (["fr-FR", "es-MX"], "fr"),
+        (["de-DE", "pt-BR", "en-US"], "de"),
         (["es-MX", "pt-BR"], "es"),
         (["pt-BR", "es-MX"], "pt_BR"),
+        (["pt-PT", "pt-BR"], "pt_PT"),
     ],
 )
 def test_language_for_follows_the_preference_order(preferences, expected):
@@ -168,6 +175,36 @@ def test_install_translators_in_spanish(qapp, install):
     )
 
 
+@pytest.mark.parametrize(
+    ("language", "unlock", "file_menu"),
+    [
+        ("pt_PT", "Desbloquear", "Ficheiro"),
+        ("fr", "Déverrouiller", "Fichier"),
+        ("de", "Entsperren", "Datei"),
+    ],
+)
+def test_install_translators_loads_the_new_languages(
+    qapp, install, language, unlock, file_menu
+):
+    assert len(install(language)) == 2
+
+    assert QCoreApplication.translate("UnlockDialog", "Unlock") == unlock
+    assert QCoreApplication.translate("MainWindow", "File") == file_menu
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_install_translators_loads_every_language(qapp, install, language):
+    translators = install(language)
+    unlock = QCoreApplication.translate("UnlockDialog", "Unlock")
+
+    if language == "en":
+        assert translators == []
+        assert unlock == "Unlock"
+    else:
+        assert len(translators) == 2
+        assert unlock != "Unlock", f"{language} does not translate the dialogs"
+
+
 def test_install_translators_installs_nothing_in_english(qapp, install):
     assert install("en") == []
 
@@ -175,7 +212,7 @@ def test_install_translators_installs_nothing_in_english(qapp, install):
     assert QCoreApplication.translate("QPlatformTheme", "Save") == "Save"
 
 
-# Catalogs of the three languages
+# Catalogs of the six languages
 
 
 def test_catalogs_have_the_same_texts():
@@ -188,8 +225,8 @@ def test_catalogs_have_the_same_texts():
 
     for language, keys in texts.items():
         assert len(keys) == len(set(keys)), f"duplicate text in {language}"
-    assert set(texts["pt_BR"]) == set(texts["en"])
-    assert set(texts["es"]) == set(texts["en"])
+    for language in LANGUAGES:
+        assert set(texts[language]) == set(texts["en"]), language
 
 
 @pytest.mark.parametrize("language", LANGUAGES)

@@ -791,7 +791,11 @@ def _catalog(language: str) -> dict[tuple[str, str], tuple[str, str]]:
     return result
 
 
-@pytest.mark.parametrize("language", ["pt_BR", "es"])
+# Words that a language writes exactly as English does ("Date" in French).
+SAME_IN_LANGUAGE = {("fr", "Date")}
+
+
+@pytest.mark.parametrize("language", ["pt_BR", "pt_PT", "es", "fr", "de"])
 @pytest.mark.parametrize(
     ("context", "source"),
     [
@@ -807,10 +811,11 @@ def test_leak_dialog_texts_are_translated(language, context, source):
     translation, kind = catalog[(context, source)]
     assert kind != "unfinished"
     assert translation.strip()
-    assert translation != source
+    if (language, source) not in SAME_IN_LANGUAGE:
+        assert translation != source
 
 
-@pytest.mark.parametrize("language", ["pt_BR", "es"])
+@pytest.mark.parametrize("language", ["pt_BR", "pt_PT", "es", "fr", "de"])
 def test_leak_check_menu_and_question_texts_are_translated(language):
     catalog = _catalog(language)
     menu_items = [
@@ -835,13 +840,15 @@ def test_leak_check_menu_and_question_texts_are_translated(language):
         assert translation != key[1]
 
 
-@pytest.mark.parametrize("language", ["pt_BR", "es"])
+@pytest.mark.parametrize("language", ["pt_BR", "pt_PT", "es", "fr", "de"])
 def test_leak_texts_compile_into_the_translator(qapp, install, language):
     install(language)
 
     for context, sources in REQUIRED.items():
         for source in sources:
             translated = QCoreApplication.translate(context, source)
+            if (language, source) in SAME_IN_LANGUAGE:
+                continue
             assert translated != source, f"{source!r} is not compiled"
 
 

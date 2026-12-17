@@ -1,7 +1,7 @@
 """Take the screenshots of the user manual, in one language.
 
 Usage: ``python scripts/make_manual_shots.py LANGUAGE`` with LANGUAGE one of
-``en``, ``pt_BR`` and ``es``. The images go to
+``en``, ``pt_BR``, ``pt_PT``, ``es``, ``fr`` and ``de``. The images go to
 ``src/my_secure_passwords/manual/<LANGUAGE>``.
 
 The shots come from a demo vault made in a temporary folder, with made-up
@@ -118,6 +118,45 @@ DEMO = {
         "shop": "Tienda en línea",
         "bankacct": "Cuenta de ahorros",
         "gitlab": "Repositorio de código",
+    },
+    "pt_PT": {
+        "personal": "Pessoal",
+        "work": "Trabalho",
+        "mail": "Correio eletrónico",
+        "bank": "Bancos",
+        "servers": "Servidores",
+        "webmail": "Webmail",
+        "card": "Cartão de crédito principal",
+        "ssh": "Servidor de produção",
+        "shop": "Loja online",
+        "bankacct": "Conta poupança",
+        "gitlab": "Repositório de código",
+    },
+    "fr": {
+        "personal": "Personnel",
+        "work": "Travail",
+        "mail": "Messagerie",
+        "bank": "Banques",
+        "servers": "Serveurs",
+        "webmail": "Webmail",
+        "card": "Carte bancaire principale",
+        "ssh": "Serveur de production",
+        "shop": "Boutique en ligne",
+        "bankacct": "Compte d'épargne",
+        "gitlab": "Dépôt de code",
+    },
+    "de": {
+        "personal": "Privat",
+        "work": "Arbeit",
+        "mail": "E-Mail",
+        "bank": "Banken",
+        "servers": "Server",
+        "webmail": "Webmail",
+        "card": "Haupt-Kreditkarte",
+        "ssh": "Produktionsserver",
+        "shop": "Online-Shop",
+        "bankacct": "Sparkonto",
+        "gitlab": "Code-Repository",
     },
 }
 
@@ -261,7 +300,7 @@ def build_vault(folder: Path, language: str) -> VaultService:
 def main() -> None:
     language = sys.argv[1] if len(sys.argv) > 1 else "en"
     if language not in DEMO:
-        raise SystemExit("language must be en, pt_BR or es")
+        raise SystemExit("language must be one of " + ", ".join(DEMO))
     out = ROOT / "src" / "my_secure_passwords" / "manual" / language
     app = QApplication([])
     QLocale.setDefault(QLocale(language))

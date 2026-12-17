@@ -29,7 +29,10 @@ PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 TITLES = {
     "en": "User manual",
     "pt_BR": "Manual do usuário",
+    "pt_PT": "Manual do utilizador",
     "es": "Manual del usuario",
+    "fr": "Manuel de l'utilisateur",
+    "de": "Benutzerhandbuch",
 }
 # The sections of the manual that other pages and the links point to.
 ANCHORS = {
@@ -157,8 +160,8 @@ def test_languages_show_the_same_pictures() -> None:
         language: sorted(_scan(MANUAL_DIR / language / "index.html").images)
         for language in TITLES
     }
-    assert pictures["pt_BR"] == pictures["en"]
-    assert pictures["es"] == pictures["en"]
+    for language in TITLES:
+        assert pictures[language] == pictures["en"], language
 
 
 @pytest.mark.parametrize("language", list(TITLES))
@@ -167,7 +170,7 @@ def test_manual_path_of_each_language(language: str) -> None:
 
 
 def test_unknown_language_falls_back_to_english() -> None:
-    path = manual_path("fr")
+    path = manual_path("it")
     assert path == MANUAL_DIR / "en" / "index.html"
     assert path.is_file()
 
@@ -256,6 +259,15 @@ def test_current_language_follows_the_translators(
     install_translators(qapp, "en")
     assert current_language() == "en"
     assert manual_path() == MANUAL_DIR / "en" / "index.html"
+
+
+@pytest.mark.parametrize("language", ["pt_PT", "fr", "de"])
+def test_manual_follows_the_newest_languages(
+    qapp: QApplication, restore_language, language: str
+) -> None:
+    install_translators(qapp, language)
+    assert current_language() == language
+    assert manual_path() == MANUAL_DIR / language / "index.html"
 
 
 SMALL_PAGE = (

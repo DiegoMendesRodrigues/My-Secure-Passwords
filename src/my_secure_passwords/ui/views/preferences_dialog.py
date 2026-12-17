@@ -38,7 +38,7 @@ class PreferencesDialog(QDialog):
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Preferences"))
-        self.setMinimumWidth(420)
+        self.setMinimumWidth(560)
         self.mode = QComboBox()
         for code, text in (
             ("system", self.tr("Follow the system")),
@@ -62,7 +62,10 @@ class PreferencesDialog(QDialog):
             ("system", self.tr("Follow the system")),
             ("en", "English"),
             ("pt_BR", "Português (Brasil)"),
+            ("pt_PT", "Português (Portugal)"),
             ("es", "Español"),
+            ("fr", "Français"),
+            ("de", "Deutsch"),
         ):
             self.language.addItem(text, code)
         self._select(self.mode, preferences.mode())

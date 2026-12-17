@@ -147,8 +147,11 @@
     <file alias="app_icon.png">img/app_icon.png</file>
   </qresource>
   <qresource prefix="i18n">
+    <file alias="de.qm">i18n/de.qm</file>
     <file alias="en.qm">i18n/en.qm</file>
     <file alias="es.qm">i18n/es.qm</file>
+    <file alias="fr.qm">i18n/fr.qm</file>
     <file alias="pt_BR.qm">i18n/pt_BR.qm</file>
+    <file alias="pt_PT.qm">i18n/pt_PT.qm</file>
   </qresource>
 </RCC>
