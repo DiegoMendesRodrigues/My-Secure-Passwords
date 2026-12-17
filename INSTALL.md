@@ -28,6 +28,9 @@ Qt may need system libraries (on Debian and Ubuntu, `libegl1`, `libgl1`,
 `libxkbcommon-x11-0` and `libxcb-cursor0`). Automated tests run on Ubuntu
 22.04; the interface has not yet been checked by hand on Linux.
 
+Auto-Type needs an X11 session and the `xdotool` package (`sudo apt install
+xdotool`); on Wayland it is turned off.
+
 ## Development
 
 | Task | Command (inside the virtual environment) |

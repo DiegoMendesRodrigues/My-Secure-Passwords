@@ -10,6 +10,7 @@ DEFAULTS = {
     "copy_username": "Ctrl+B",
     "copy_password": "Ctrl+C",
     "open_url": "Ctrl+U",
+    "autotype": "Ctrl+T",
     "search": "Ctrl+F",
     "save": "Ctrl+S",
     "cancel": "Esc",

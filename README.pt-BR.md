@@ -12,6 +12,8 @@ arquivo de cofre cifrado, que só a sua senha mestra abre.
 
 - Categorias, com um nível de subcategorias.
 - Credenciais com nome, descrição, URL, usuário, senha e um entre 120 ícones.
+- Auto-Type do usuário e da senha em outra janela (Windows e Linux X11) e
+  proteção contra captura de tela e leitura da memória.
 - Até 3 anexos de 3 MB por credencial, cifrados como o resto; ver, abrir e
   remover.
 - Data de expiração opcional (credenciais vencidas aparecem em vermelho) e

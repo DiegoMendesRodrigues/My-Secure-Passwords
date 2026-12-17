@@ -1,5 +1,6 @@
 """Tests of the application entry point."""
 
+import types
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ from my_secure_passwords import main as entry
 from my_secure_passwords.config import APP_NAME
 from my_secure_passwords.ui import app_controller
 from my_secure_passwords.ui.app_controller import AppController
+from my_secure_passwords.ui.capture_guard import guard as capture_guard
 from my_secure_passwords.ui.components.button_pulse import (
     ButtonPulse,
     PulseEffect,
@@ -18,6 +20,7 @@ from my_secure_passwords.ui.components.button_pulse import (
 from my_secure_passwords.ui.i18n import install_translators
 from my_secure_passwords.ui.preferences import Preferences
 from my_secure_passwords.ui.theme import set_scheme
+from my_secure_passwords.utils import hardening
 
 
 @pytest.fixture
@@ -62,6 +65,29 @@ def application(qapp):
     for watcher in qapp.findChildren(ButtonPulse):
         qapp.removeEventFilter(watcher)
         watcher.deleteLater()
+
+
+@pytest.fixture(autouse=True)
+def protection_spies(monkeypatch):
+    """Record the process protection calls instead of making them.
+
+    The real calls would change the pytest process and the windows of the
+    other tests.
+    """
+    calls = types.SimpleNamespace(protect=0, install=[], enabled=[])
+
+    def protect_process():
+        calls.protect += 1
+        return []
+
+    monkeypatch.setattr(hardening, "protect_process", protect_process)
+    monkeypatch.setattr(
+        capture_guard, "install", lambda app: calls.install.append(app)
+    )
+    monkeypatch.setattr(
+        capture_guard, "set_enabled", lambda on: calls.enabled.append(on)
+    )
+    return calls
 
 
 def _controllers(app) -> list[AppController]:
@@ -135,6 +161,31 @@ def test_run_pulses_the_buttons_of_the_application(
         qtbot.waitExposed(button)
         QTest.mouseClick(button, Qt.MouseButton.LeftButton)
         assert isinstance(button.graphicsEffect(), PulseEffect)
+    finally:
+        _release_controllers(application)
+
+
+def test_run_protects_the_process_when_the_preference_is_on(
+    application, isolated_start, protection_spies
+):
+    try:
+        entry.run(["my-secure-passwords"])
+        assert protection_spies.protect == 1
+        assert protection_spies.install == [application]
+        assert protection_spies.enabled == [True]
+    finally:
+        _release_controllers(application)
+
+
+def test_run_leaves_the_process_alone_when_the_preference_is_off(
+    application, isolated_start, protection_spies
+):
+    Preferences(isolated_start).set_protect(False)
+    try:
+        entry.run(["my-secure-passwords"])
+        assert protection_spies.protect == 0
+        assert protection_spies.install == []
+        assert protection_spies.enabled == [False]
     finally:
         _release_controllers(application)
 

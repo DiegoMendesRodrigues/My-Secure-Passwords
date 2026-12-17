@@ -3,6 +3,7 @@
 from PySide6.QtCore import QSize, Signal
 from PySide6.QtGui import QColor, QIcon, QPixmap
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QDialog,
     QDialogButtonBox,
@@ -61,6 +62,18 @@ class PreferencesDialog(QDialog):
         self._select(self.mode, preferences.mode())
         self._select(self.color, preferences.color())
         self._select(self.language, preferences.language())
+        self.protect = QCheckBox(
+            self.tr("Block screen capture and reading of the memory")
+        )
+        self.protect.setToolTip(
+            self.tr(
+                "Keeps the windows out of screenshots and screen sharing "
+                "and stops other programs from reading the memory of the "
+                "application. The memory protection starts the next time "
+                "the application opens."
+            )
+        )
+        self.protect.setChecked(preferences.protect())
         self.password_button = QPushButton(self.tr("Change master password…"))
         self.password_button.setProperty("tall", True)
         self.password_button.clicked.connect(self.password_requested.emit)
@@ -82,6 +95,7 @@ class PreferencesDialog(QDialog):
         layout.addRow(self.tr("Theme"), self.mode)
         layout.addRow(self.tr("Color"), self.color)
         layout.addRow(self.tr("Language"), self.language)
+        layout.addRow(self.tr("Security"), self.protect)
         layout.addRow(self.tr("Master password"), self.password_button)
         layout.addRow(buttons)
 

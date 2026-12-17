@@ -29,6 +29,9 @@ O Qt pode precisar de bibliotecas do sistema (no Debian e no Ubuntu,
 automatizados rodam no Ubuntu 22.04; a interface ainda não foi conferida
 manualmente no Linux.
 
+O Auto-Type precisa de uma sessão X11 e do pacote `xdotool` (`sudo apt install
+xdotool`); no Wayland ele fica desligado.
+
 ## Desenvolvimento
 
 | Tarefa | Comando (dentro do ambiente virtual) |

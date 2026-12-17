@@ -13,7 +13,8 @@ Base: `CLAUDE.md`.
 | F13 | Implementada (preferências, 4 cores, idioma, atalhos editáveis, busca, ordenação, seleção única, Enter edita); falta o commit |
 | F14 | Implementada (120 ícones, expiração com linha vermelha, lixeira); falta o commit |
 | F15 | Implementada (anexos: registro tipo 3, servidor, tela, cópia temporária); falta o commit |
-| F16 | Pedida em 17/12/2026; decisões: anexos em registros próprios, lixeira manual, Auto-Type em Windows e Linux X11 |
+| F16 | Implementada (Auto-Type e proteção do processo); falta o commit |
+| F16 (detalhe) | Pedida em 17/12/2026; decisões: anexos em registros próprios, lixeira manual, Auto-Type em Windows e Linux X11 |
 
 Decisões tomadas durante a F5 e a F6, que valem sobre o texto original das fases:
 

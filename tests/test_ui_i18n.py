@@ -461,6 +461,7 @@ SHORTCUT_ACTIONS = [
     "Copy user name",
     "Copy password",
     "Open URL",
+    "Auto-Type",
     "Search credentials",
     "Save (in the edit windows)",
     "Cancel (in the edit windows)",
@@ -495,7 +496,7 @@ HELP_TEXTS = [
     ("AboutDialog", "Developer: {0}"),
 ]
 # These texts may stay the same in some languages, as in Spanish.
-SAME_AS_ENGLISH_OK = {"About", "Restore", "Open URL"}
+SAME_AS_ENGLISH_OK = {"About", "Restore", "Open URL", "Auto-Type"}
 HELP_MENU = {
     "pt_BR": (
         "Ajuda",
@@ -751,3 +752,64 @@ def test_saving_notice_is_translated(language, expected):
     entry = entries["Saving…"]
     assert entry.kind != "unfinished"
     assert entry.translation == expected
+
+
+# Auto-Type and the screen capture protection
+
+AUTOTYPE_TEXTS = (
+    ("MainWindow", "Auto-Type"),
+    (
+        "MainWindow",
+        "Auto-Type does not work on Wayland, which does not let a program "
+        "type into another one. Log in to an X11 session to use it.",
+    ),
+    (
+        "MainWindow",
+        "Auto-Type needs the xdotool program. Install it with the package "
+        "manager of your system.",
+    ),
+    ("MainWindow", "Auto-Type is not available on this system."),
+    (
+        "MainWindow",
+        "This window will minimize and, after {0} seconds, the user name, a "
+        "Tab and the password will be typed in the window that has the focus "
+        "then. Switch to the right window and field. Continue?",
+    ),
+    (
+        "MainWindow",
+        "The user name and the password could not be typed.",
+    ),
+    ("ShortcutsDialog", "Auto-Type"),
+    ("PreferencesDialog", "Security"),
+    (
+        "PreferencesDialog",
+        "Block screen capture and reading of the memory",
+    ),
+    (
+        "PreferencesDialog",
+        "Keeps the windows out of screenshots and screen sharing and stops "
+        "other programs from reading the memory of the application. The "
+        "memory protection starts the next time the application opens.",
+    ),
+)
+
+
+@pytest.mark.parametrize("language", ["pt_BR", "es"])
+def test_autotype_and_protection_texts_are_translated(language):
+    entries = {
+        (entry.context, entry.source): entry
+        for entry in read_ts(I18N / f"{language}.ts")
+    }
+    problems = []
+    for key in AUTOTYPE_TEXTS:
+        entry = entries.get(key)
+        if entry is None:
+            problems.append(("missing", key))
+        elif entry.kind == "unfinished" or not entry.translation.strip():
+            problems.append(("unfinished", key))
+        elif entry.translation == entry.source and (
+            key[1] not in SAME_AS_ENGLISH_OK
+        ):
+            problems.append(("english", key))
+
+    assert problems == []

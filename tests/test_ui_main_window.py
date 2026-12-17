@@ -397,6 +397,7 @@ def test_credential_menu_items_with_separator(service, make_window, menus):
         "Copy user name",
         "Copy password",
         "Open URL",
+        "Auto-Type",
         "-",
         "Edit",
         "Duplicate",

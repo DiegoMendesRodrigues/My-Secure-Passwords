@@ -80,11 +80,14 @@ from my_secure_passwords.ui.views.help_dialogs import (
 from my_secure_passwords.ui.views.password_dialog import ChangePasswordDialog
 from my_secure_passwords.ui.views.preferences_dialog import PreferencesDialog
 from my_secure_passwords.ui.views.trash_dialog import TrashDialog
+from my_secure_passwords.utils import autotype
 from my_secure_passwords.utils.clipboard import SecretClipboard
 from my_secure_passwords.utils.urls import web_url
 
 _ROLE = Qt.ItemDataRole.UserRole
 _CATEGORY_COLUMN = 3
+# Time to switch to the target window before Auto-Type starts typing.
+AUTOTYPE_DELAY_MS = 3000
 
 
 class _ExpiryDelegate(QStyledItemDelegate):
@@ -269,6 +272,9 @@ class MainWindow(QMainWindow):
             self.tr("Copy password"), self.copy_password
         )
         self.open_url_action = self._action(self.tr("Open URL"), self.open_url)
+        self.autotype_action = self._action(
+            self.tr("Auto-Type"), self.autotype
+        )
         self.search_action = self._action(
             self.tr("Search credentials"), self.search.setFocus
         )
@@ -284,6 +290,7 @@ class MainWindow(QMainWindow):
             self.copy_username_action,
             self.copy_password_action,
             self.open_url_action,
+            self.autotype_action,
             self.minimize_action,
             self.search_action,
         ):
@@ -371,6 +378,7 @@ class MainWindow(QMainWindow):
             ("copy_username", self.copy_username_action),
             ("copy_password", self.copy_password_action),
             ("open_url", self.open_url_action),
+            ("autotype", self.autotype_action),
             ("minimize", self.minimize_action),
             ("search", self.search_action),
             ("manual", self.manual_action),
@@ -456,6 +464,7 @@ class MainWindow(QMainWindow):
         dialog.password_requested.connect(self.change_password)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             self._preferences.store(*dialog.choices())
+            self._preferences.set_protect(dialog.protect.isChecked())
             self.preferences_changed.emit()
         dialog.deleteLater()
 
@@ -730,6 +739,11 @@ class MainWindow(QMainWindow):
         open_url.setEnabled(
             credential is not None and web_url(credential.url) is not None
         )
+        autotype_action = menu.addAction(self.tr("Auto-Type"), self.autotype)
+        available, reason = autotype.availability()
+        autotype_action.setEnabled(credential is not None and available)
+        if not available:
+            autotype_action.setToolTip(self._autotype_reason(reason))
         menu.addSeparator()
         menu.addAction(self.tr("Edit"), self.edit_credential)
         menu.addAction(self.tr("Duplicate"), self.duplicate_credential)
@@ -832,6 +846,69 @@ class MainWindow(QMainWindow):
         if credential is not None and not self._session.check():
             self._clipboard.copy(credential.password)
             show_toast(self, self.tr("Copied"))
+
+    def _autotype_reason(self, reason: str) -> str:
+        """Say why Auto-Type is not available here."""
+        if reason == "wayland":
+            return self.tr(
+                "Auto-Type does not work on Wayland, which does not let a "
+                "program type into another one. Log in to an X11 session "
+                "to use it."
+            )
+        if reason == "no-xdotool":
+            return self.tr(
+                "Auto-Type needs the xdotool program. Install it with the "
+                "package manager of your system."
+            )
+        return self.tr("Auto-Type is not available on this system.")
+
+    def autotype(self) -> None:
+        """Type the user name and the password into another window.
+
+        The window is minimized, and after a few seconds the user name, a
+        Tab and the password are typed where the focus is. Enter is not
+        pressed.
+        """
+        credential = self.current_credential()
+        if credential is None:
+            return
+        available, reason = autotype.availability()
+        if not available:
+            QMessageBox.warning(self, APP_NAME, self._autotype_reason(reason))
+            return
+        seconds = AUTOTYPE_DELAY_MS // 1000
+        answer = QMessageBox.question(
+            self,
+            APP_NAME,
+            self.tr(
+                "This window will minimize and, after {0} seconds, the "
+                "user name, a Tab and the password will be typed in the "
+                "window that has the focus then. Switch to the right "
+                "window and field. Continue?"
+            ).format(seconds),
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        username, password = credential.username, credential.password
+        self.minimize_to_tray()
+        QTimer.singleShot(
+            AUTOTYPE_DELAY_MS,
+            lambda: self._type_credential(username, password),
+        )
+
+    def _type_credential(self, username: str, password: str) -> None:
+        # The vault may have been locked while the user switched windows.
+        if self._session.service is None:
+            return
+        try:
+            autotype.type_credential(username, password)
+        except autotype.AutoTypeError:
+            self.restore_from_tray()
+            QMessageBox.warning(
+                self,
+                APP_NAME,
+                self.tr("The user name and the password could not be typed."),
+            )
 
     def open_url(self) -> None:
         """Open the address of the selected credential."""

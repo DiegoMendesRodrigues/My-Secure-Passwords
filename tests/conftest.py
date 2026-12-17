@@ -41,6 +41,17 @@ def restore_theme() -> Iterator[None]:
         app.setStyleSheet(style)
 
 
+@pytest.fixture(autouse=True)
+def no_process_protection(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep the test process out of the real memory and capture protection.
+
+    The protection would deny other programs access to the process, and
+    hide the windows from the screen, so the tests run with it turned off.
+    Tests that need the real logic remove the variable themselves.
+    """
+    monkeypatch.setenv("MSP_NO_PROTECTION", "1")
+
+
 @pytest.fixture
 def kdf() -> KdfParams:
     """Return reduced Argon2id parameters with a fresh salt."""

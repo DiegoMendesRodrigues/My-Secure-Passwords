@@ -13,6 +13,8 @@ in an encrypted vault file that only your master password opens.
 - Categories, with one level of subcategories.
 - Credentials with name, description, URL, user name, password and one of
   120 icons.
+- Auto-Type of the user name and password into another window (Windows and
+  Linux X11), and protection against screen capture and memory reading.
 - Up to 3 attachments of 3 MB per credential, encrypted like everything
   else; view, open and remove them.
 - Optional expiry date (expired credentials show in red) and a trash with

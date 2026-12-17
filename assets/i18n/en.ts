@@ -482,6 +482,10 @@
         <translation>Trash</translation>
     </message>
     <message>
+        <source>Auto-Type</source>
+        <translation>Auto-Type</translation>
+    </message>
+    <message>
         <source>Minimize to the system tray</source>
         <translation>Minimize to the system tray</translation>
     </message>
@@ -558,6 +562,26 @@
         <translation>Delete</translation>
     </message>
     <message>
+        <source>Auto-Type does not work on Wayland, which does not let a program type into another one. Log in to an X11 session to use it.</source>
+        <translation>Auto-Type does not work on Wayland, which does not let a program type into another one. Log in to an X11 session to use it.</translation>
+    </message>
+    <message>
+        <source>Auto-Type needs the xdotool program. Install it with the package manager of your system.</source>
+        <translation>Auto-Type needs the xdotool program. Install it with the package manager of your system.</translation>
+    </message>
+    <message>
+        <source>Auto-Type is not available on this system.</source>
+        <translation>Auto-Type is not available on this system.</translation>
+    </message>
+    <message>
+        <source>This window will minimize and, after {0} seconds, the user name, a Tab and the password will be typed in the window that has the focus then. Switch to the right window and field. Continue?</source>
+        <translation>This window will minimize and, after {0} seconds, the user name, a Tab and the password will be typed in the window that has the focus then. Switch to the right window and field. Continue?</translation>
+    </message>
+    <message>
+        <source>The user name and the password could not be typed.</source>
+        <translation>The user name and the password could not be typed.</translation>
+    </message>
+    <message>
         <source>Saving…</source>
         <translation>Saving…</translation>
     </message>
@@ -621,6 +645,14 @@
         <translation>Dark gray</translation>
     </message>
     <message>
+        <source>Block screen capture and reading of the memory</source>
+        <translation>Block screen capture and reading of the memory</translation>
+    </message>
+    <message>
+        <source>Keeps the windows out of screenshots and screen sharing and stops other programs from reading the memory of the application. The memory protection starts the next time the application opens.</source>
+        <translation>Keeps the windows out of screenshots and screen sharing and stops other programs from reading the memory of the application. The memory protection starts the next time the application opens.</translation>
+    </message>
+    <message>
         <source>Change master password…</source>
         <translation>Change master password…</translation>
     </message>
@@ -643,6 +675,10 @@
     <message>
         <source>Language</source>
         <translation>Language</translation>
+    </message>
+    <message>
+        <source>Security</source>
+        <translation>Security</translation>
     </message>
     <message>
         <source>Master password</source>
@@ -702,6 +738,10 @@
     <message>
         <source>Open URL</source>
         <translation>Open URL</translation>
+    </message>
+    <message>
+        <source>Auto-Type</source>
+        <translation>Auto-Type</translation>
     </message>
     <message>
         <source>Search credentials</source>

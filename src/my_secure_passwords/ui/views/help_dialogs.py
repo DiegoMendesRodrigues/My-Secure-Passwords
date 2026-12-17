@@ -105,6 +105,7 @@ class ShortcutsDialog(QDialog):
             "copy_username": self.tr("Copy user name"),
             "copy_password": self.tr("Copy password"),
             "open_url": self.tr("Open URL"),
+            "autotype": self.tr("Auto-Type"),
             "search": self.tr("Search credentials"),
             "save": self.tr("Save (in the edit windows)"),
             "cancel": self.tr("Cancel (in the edit windows)"),

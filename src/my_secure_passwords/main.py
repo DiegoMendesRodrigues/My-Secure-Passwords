@@ -8,12 +8,14 @@ from PySide6.QtWidgets import QApplication
 
 from my_secure_passwords.config import APP_NAME
 from my_secure_passwords.ui.app_controller import AppController
+from my_secure_passwords.ui.capture_guard import guard as capture_guard
 from my_secure_passwords.ui.components.button_pulse import (
     install_button_pulse,
 )
 from my_secure_passwords.ui.icons import app_icon
 from my_secure_passwords.ui.preferences import Preferences
 from my_secure_passwords.ui.theme import apply_theme
+from my_secure_passwords.utils import hardening
 
 
 def _identify_on_windows() -> None:
@@ -42,7 +44,11 @@ def run(argv: list[str] | None = None) -> int:
     # Locking hides the main window before the unlock screen appears.
     app.setQuitOnLastWindowClosed(False)
     apply_theme(app)
-    Preferences(QSettings()).apply(app)
+    preferences = Preferences(QSettings())
+    if preferences.protect():
+        hardening.protect_process()
+        capture_guard.install(app)
+    preferences.apply(app)
     install_button_pulse(app)
     app.setWindowIcon(app_icon())
     controller = AppController(app)
