@@ -368,11 +368,18 @@ def test_issued_code_creates_a_vault_on_the_api(
     set_password(command, service, VALID)
     code, _ = issue(client, service.url)
 
-    repository = RemoteRepository.create(service.url, code, new_token())
-    repository.close()
+    # The page runs without a router; the API needs its front controller,
+    # on the same database (the built-in server of some PHP versions does
+    # not fall back to index.php for paths with a dot).
+    api = PhpService(command, service.folder, router=True)
+    try:
+        repository = RemoteRepository.create(api.url, code, new_token())
+        repository.close()
 
-    with pytest.raises(AuthError):
-        RemoteRepository.create(service.url, code, new_token())
+        with pytest.raises(AuthError):
+            RemoteRepository.create(api.url, code, new_token())
+    finally:
+        api.stop()
 
 
 def test_changing_the_password_invalidates_the_old_one(
