@@ -13,6 +13,13 @@ in an encrypted vault file that only your master password opens.
 - Categories, with one level of subcategories.
 - Credentials with name, description, URL, user name, password and one of
   120 icons.
+- Six information types (access credentials, financial information,
+  documents and personal identification, secure notes, licenses and
+  subscriptions, IT infrastructure) with 34 credential structures, each
+  with its own fields (cards, bank accounts, passports, SSH keys, API keys,
+  recovery codes and more).
+- Security audit (Tools menu): weak, reused, old and expired passwords with
+  an overall score from 0 to 100; nothing is saved.
 - Auto-Type of the user name and password into another window (Windows and
   Linux X11), and protection against screen capture and memory reading.
 - Up to 3 attachments of 3 MB per credential, encrypted like everything
@@ -60,6 +67,9 @@ on the first screen opens another file or creates a new one. Use
 (1.x and 2.x XML, 1.x CSV), KeePassX, nPassword, 1Password (`.1pux` and
 CSV), 1Password Pro, LastPass, Passphrase Keeper (HTML) and CodeWallet (TXT).
 Any other CSV can be imported with the column mapping window.
+The exports of this program carry two more columns, `Structure` and
+`Details` (the fields of the structure as JSON); files without them are
+still read, as web logins.
 
 ## Web service (remote storage)
 

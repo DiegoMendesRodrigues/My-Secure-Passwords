@@ -36,6 +36,10 @@ def field_label(name: str) -> str:
         "url": QCoreApplication.translate("ImportDialog", "URL"),
         "username": QCoreApplication.translate("ImportDialog", "User name"),
         "password": QCoreApplication.translate("ImportDialog", "Password"),
+        "structure": QCoreApplication.translate(
+            "ImportDialog", "Credential structure"
+        ),
+        "details": QCoreApplication.translate("ImportDialog", "Details"),
     }[name]
 
 

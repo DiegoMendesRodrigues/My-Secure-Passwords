@@ -670,7 +670,7 @@ def test_reader_gives_the_columns_and_rows_in_file_order(name):
     sample = SAMPLES[name]
     suffix = Path(sample.filename).suffix.lower()
     table = credential_table.read_any(suffix, sample.data)
-    assert table[0] == list(COLUMNS)
+    assert table[0] == list(credential_table.BASE_COLUMNS)
     assert [tuple(row) for row in table[1:]] == sample.rows
 
 

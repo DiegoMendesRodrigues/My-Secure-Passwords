@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QDialog, QMessageBox
 
 from my_secure_passwords.core import crypto
 from my_secure_passwords.core.repository import VaultRepository
@@ -39,6 +39,34 @@ def restore_theme() -> Iterator[None]:
     app = QApplication.instance()
     if app is not None:
         app.setStyleSheet(style)
+
+
+@pytest.fixture(autouse=True)
+def no_modal_dialogs(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Never show a real modal dialog, which would wait for a person.
+
+    The message boxes answer at once with their default (No for questions)
+    and ``QDialog.exec`` returns as if the dialog was cancelled. A test that
+    needs another answer replaces these again, and records what it needs.
+    """
+    buttons = QMessageBox.StandardButton
+    answers = {
+        "warning": buttons.Ok,
+        "information": buttons.Ok,
+        "critical": buttons.Ok,
+        "question": buttons.No,
+    }
+    for name, answer in answers.items():
+        monkeypatch.setattr(
+            QMessageBox,
+            name,
+            staticmethod(lambda *args, _answer=answer, **kwargs: _answer),
+        )
+    monkeypatch.setattr(
+        QDialog,
+        "exec",
+        lambda self, *args, **kwargs: QDialog.DialogCode.Rejected,
+    )
 
 
 @pytest.fixture(autouse=True)

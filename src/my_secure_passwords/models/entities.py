@@ -4,6 +4,7 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
+from my_secure_passwords.core.structures import DEFAULT_KIND
 from my_secure_passwords.core.vault_format import RecordType
 
 
@@ -110,6 +111,13 @@ class Credential:
     updated_at: datetime | None = None
     expires_at: str = ""
     deleted_at: str = ""
+    # The credential structure (see core.structures) and the fields of it
+    # that have no attribute of their own.
+    kind: str = DEFAULT_KIND
+    # When the password last changed (ISO 8601 UTC); empty for credentials
+    # saved before it was kept, which the audit dates by ``updated_at``.
+    password_changed_at: str = ""
+    fields: dict[str, str] = field(default_factory=dict, repr=False)
 
     @property
     def deleted(self) -> bool:

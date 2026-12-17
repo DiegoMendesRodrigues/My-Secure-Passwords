@@ -485,7 +485,7 @@ def _names(service: VaultService, credential_id: uuid.UUID) -> list[str]:
 
 
 def test_edit_applies_removed_and_added_files(
-    service, make_window, monkeypatch, tmp_path: Path
+    service, make_window, monkeypatch, messages, tmp_path: Path
 ):
     window, mail = _window_with_mail(service, make_window)
     service.add_attachment(mail.id, "old.txt", b"old")
@@ -503,7 +503,7 @@ def test_edit_applies_removed_and_added_files(
 
 
 def test_new_credential_is_saved_with_its_file(
-    service, make_window, monkeypatch, tmp_path: Path
+    service, make_window, monkeypatch, messages, tmp_path: Path
 ):
     category = service.add_category("Bank", ICON_NAMES[0])
     window = make_window()
@@ -696,7 +696,7 @@ def test_double_click_does_not_view_a_file_that_cannot_be_shown(qtbot, viewed):
 
 def test_file_name_column_stretches_and_size_column_fits(qtbot):
     dialog = _dialog(qtbot, [_attachment("a-long-file-name.txt", b"x")])
-    assert dialog.minimumWidth() == 560
+    assert dialog.minimumWidth() == 820
     header = dialog.attachment_list.header()
     assert header.sectionResizeMode(0) == QHeaderView.ResizeMode.Stretch
     assert (

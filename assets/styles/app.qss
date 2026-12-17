@@ -38,6 +38,12 @@ QHeaderView::section {
     font-weight: bold;
 }
 QComboBox { padding-right: 30px; }
+/* The credential form: rows 2 pixels lower, same font. */
+QDialog[dense="true"] QLineEdit, QDialog[dense="true"] QPlainTextEdit {
+    padding: 3px 4px;
+}
+QDialog[dense="true"] QComboBox { padding: 3px 30px 3px 4px; }
+#attachmentList::item { padding: 1px 2px; }
 QComboBox::drop-down {
     subcontrol-origin: border; subcontrol-position: center right;
     width: 24px; border: none; background: $accent;

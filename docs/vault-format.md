@@ -60,7 +60,15 @@ The plaintext is a UTF-8 JSON object without extra spaces:
 - Category: `v`, `name`, `icon`.
 - Credential: `v`, `name`, `description`, `url`, `username`, `password`,
   `icon`, and optionally `expires_at` and `deleted_at` (ISO 8601 UTC text,
-  empty or absent when not set; `deleted_at` marks the trash).
+  empty or absent when not set; `deleted_at` marks the trash), `kind` (the
+  credential structure, such as `card`; absent means `web_login`) and
+  `fields` (an object of texts with the fields of the structure that have no
+  key of their own, such as `number` of a card; absent means none) and
+  `password_changed_at` (ISO 8601 UTC text, the last change of the
+  password; absent in credentials saved before it was kept). The
+  structures and their fields are listed in `core/structures.py`; a reader
+  that does not know a `kind` treats the credential as a web login and keeps
+  the keys it does not know.
 - Category: also the optional `deleted_at`.
 - Attachment: `v`, `name` (file name without a path) and `data` (the file as
   base64). At most 3 per credential and 3 MiB per file, so the record is

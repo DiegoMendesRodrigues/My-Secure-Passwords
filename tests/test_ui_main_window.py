@@ -306,7 +306,9 @@ def test_credentials_are_listed_in_ascending_order(service, make_window):
     assert _credential_names(window) == ["alpha", "Mike", "Zulu"]
 
 
-def test_credential_columns_are_name_user_and_url(service, make_window):
+def test_credential_columns_are_name_structure_user_and_url(
+    service, make_window
+):
     category = service.add_category("Bank", ICON_NAMES[0])
     service.add_credential(
         category.id,
@@ -319,12 +321,13 @@ def test_credential_columns_are_name_user_and_url(service, make_window):
     window = make_window()
     _select_category(window, "Bank")
     headers = [
-        window.credential_list.headerItem().text(column) for column in range(3)
+        window.credential_list.headerItem().text(column) for column in range(4)
     ]
-    assert headers == ["Name", "User name", "URL"]
+    assert headers == ["Name", "Credential structure", "User name", "URL"]
     row = window.credential_list.topLevelItem(0)
-    assert [row.text(column) for column in range(3)] == [
+    assert [row.text(column) for column in range(4)] == [
         "Mail",
+        "Website user name and password",
         "ana",
         "mail.example.com",
     ]

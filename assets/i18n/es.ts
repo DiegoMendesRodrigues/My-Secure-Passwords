@@ -40,6 +40,97 @@
     </message>
 </context>
 <context>
+    <name>AuditDialog</name>
+    <message>
+        <source>Security audit</source>
+        <translation>Auditoría de seguridad</translation>
+    </message>
+    <message>
+        <source>Credential</source>
+        <translation>Credencial</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>Usuario</translation>
+    </message>
+    <message>
+        <source>Detail</source>
+        <translation>Detalle</translation>
+    </message>
+    <message>
+        <source>Nothing here is saved. Double-click a credential to edit it.</source>
+        <translation>Nada de esto se guarda. Haga doble clic en una credencial para editarla.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
+        <source>Excellent</source>
+        <translation>Excelente</translation>
+    </message>
+    <message>
+        <source>Good</source>
+        <translation>Buena</translation>
+    </message>
+    <message>
+        <source>Fair</source>
+        <translation>Regular</translation>
+    </message>
+    <message>
+        <source>Poor</source>
+        <translation>Mala</translation>
+    </message>
+    <message>
+        <source>No passwords to check</source>
+        <translation>Ninguna contraseña que comprobar</translation>
+    </message>
+    <message>
+        <source>{0} credentials with a password were checked.</source>
+        <translation>Se comprobaron {0} credenciales con contraseña.</translation>
+    </message>
+    <message>
+        <source>Weak passwords</source>
+        <translation>Contraseñas débiles</translation>
+    </message>
+    <message>
+        <source>Strength {0} of 10</source>
+        <translation>Fuerza {0} de 10</translation>
+    </message>
+    <message>
+        <source>Old passwords</source>
+        <translation>Contraseñas antiguas</translation>
+    </message>
+    <message>
+        <source>Not changed for {0} days</source>
+        <translation>Sin cambiar desde hace {0} días</translation>
+    </message>
+    <message>
+        <source>Expired</source>
+        <translation>Vencidas</translation>
+    </message>
+    <message>
+        <source>Expired {0} days ago</source>
+        <translation>Venció hace {0} días</translation>
+    </message>
+    <message>
+        <source>About to expire</source>
+        <translation>A punto de vencer</translation>
+    </message>
+    <message>
+        <source>Expires in {0} days</source>
+        <translation>Vence en {0} días</translation>
+    </message>
+    <message>
+        <source>Reused passwords</source>
+        <translation>Contraseñas repetidas</translation>
+    </message>
+    <message>
+        <source>Same password in {0} credentials</source>
+        <translation>La misma contraseña en {0} credenciales</translation>
+    </message>
+</context>
+<context>
     <name>CategoryDialog</name>
     <message>
         <source>Edit category</source>
@@ -147,6 +238,14 @@
         <translation>Caduca el</translation>
     </message>
     <message>
+        <source>Information type</source>
+        <translation>Tipo de información</translation>
+    </message>
+    <message>
+        <source>Credential structure</source>
+        <translation>Estructura de credencial</translation>
+    </message>
+    <message>
         <source>Open in browser</source>
         <translation>Abrir en el navegador</translation>
     </message>
@@ -171,18 +270,6 @@
         <translation>Descripción</translation>
     </message>
     <message>
-        <source>URL</source>
-        <translation>URL</translation>
-    </message>
-    <message>
-        <source>User name</source>
-        <translation>Usuario</translation>
-    </message>
-    <message>
-        <source>Password</source>
-        <translation>Contraseña</translation>
-    </message>
-    <message>
         <source>Attachments</source>
         <translation>Adjuntos</translation>
     </message>
@@ -193,6 +280,10 @@
     <message>
         <source>Icon</source>
         <translation>Icono</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copiar</translation>
     </message>
     <message>
         <source>Saving…</source>
@@ -391,6 +482,14 @@
         <source>Password</source>
         <translation>Contraseña</translation>
     </message>
+    <message>
+        <source>Credential structure</source>
+        <translation>Estructura de credencial</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Detalles</translation>
+    </message>
 </context>
 <context>
     <name>ImportMappingDialog</name>
@@ -448,6 +547,10 @@
     <message>
         <source>Name</source>
         <translation>Nombre</translation>
+    </message>
+    <message>
+        <source>Credential structure</source>
+        <translation>Estructura de credencial</translation>
     </message>
     <message>
         <source>User name</source>
@@ -518,8 +621,16 @@
         <translation>Papelera…</translation>
     </message>
     <message>
+        <source>Security audit…</source>
+        <translation>Auditoría de seguridad…</translation>
+    </message>
+    <message>
         <source>Preferences…</source>
         <translation>Preferencias…</translation>
+    </message>
+    <message>
+        <source>Tools</source>
+        <translation>Herramientas</translation>
     </message>
     <message>
         <source>Help</source>
@@ -540,6 +651,10 @@
     <message>
         <source>Check for updates</source>
         <translation>Buscar actualizaciones</translation>
+    </message>
+    <message>
+        <source>Checking the passwords…</source>
+        <translation>Comprobando las contraseñas…</translation>
     </message>
     <message>
         <source>Restore</source>
@@ -572,6 +687,10 @@
     <message>
         <source>Auto-Type is not available on this system.</source>
         <translation>Auto-Type no está disponible en este sistema.</translation>
+    </message>
+    <message>
+        <source>Auto-Type needs a credential structure with a user name and a password.</source>
+        <translation>Auto-Type necesita una estructura de credencial con usuario y contraseña.</translation>
     </message>
     <message>
         <source>This window will minimize and, after {0} seconds, the user name, a Tab and the password will be typed in the window that has the focus then. Switch to the right window and field. Continue?</source>
@@ -756,6 +875,10 @@
         <translation>Cancelar (en las ventanas de edición)</translation>
     </message>
     <message>
+        <source>Tools menu</source>
+        <translation>Menú Herramientas</translation>
+    </message>
+    <message>
         <source>Every action needs a shortcut.</source>
         <translation>Cada acción necesita un atajo.</translation>
     </message>
@@ -778,6 +901,621 @@
     <message>
         <source>Minimize to the system tray</source>
         <translation>Minimizar a la bandeja del sistema</translation>
+    </message>
+</context>
+<context>
+    <name>Structures</name>
+    <message>
+        <source>Website</source>
+        <translation>Sitio web</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>Usuario</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Contraseña</translation>
+    </message>
+    <message>
+        <source>Access credentials</source>
+        <translation>Credenciales de acceso</translation>
+    </message>
+    <message>
+        <source>Financial information</source>
+        <translation>Información financiera</translation>
+    </message>
+    <message>
+        <source>Documents and personal identification</source>
+        <translation>Documentos e identificación personal</translation>
+    </message>
+    <message>
+        <source>Secure notes</source>
+        <translation>Notas seguras</translation>
+    </message>
+    <message>
+        <source>Licenses and subscriptions</source>
+        <translation>Licencias y suscripciones</translation>
+    </message>
+    <message>
+        <source>IT infrastructure and development</source>
+        <translation>Infraestructura y desarrollo de TI</translation>
+    </message>
+    <message>
+        <source>Website user name and password</source>
+        <translation>Usuario y contraseña de sitios web</translation>
+    </message>
+    <message>
+        <source>E-mails and online accounts</source>
+        <translation>Correos y cuentas en línea</translation>
+    </message>
+    <message>
+        <source>Recovery e-mail</source>
+        <translation>Correo de recuperación</translation>
+    </message>
+    <message>
+        <source>Phone number</source>
+        <translation>Teléfono</translation>
+    </message>
+    <message>
+        <source>Passkeys</source>
+        <translation>Passkeys (claves de acceso)</translation>
+    </message>
+    <message>
+        <source>Where it is stored</source>
+        <translation>Dónde está guardada</translation>
+    </message>
+    <message>
+        <source>Created on</source>
+        <translation>Creada el</translation>
+    </message>
+    <message>
+        <source>Recovery notes</source>
+        <translation>Notas de recuperación</translation>
+    </message>
+    <message>
+        <source>Application and service passwords</source>
+        <translation>Contraseñas de aplicaciones y servicios</translation>
+    </message>
+    <message>
+        <source>Application or service</source>
+        <translation>Aplicación o servicio</translation>
+    </message>
+    <message>
+        <source>Credit and debit cards</source>
+        <translation>Tarjetas de crédito y débito</translation>
+    </message>
+    <message>
+        <source>Name on the card</source>
+        <translation>Nombre en la tarjeta</translation>
+    </message>
+    <message>
+        <source>Card number</source>
+        <translation>Número de tarjeta</translation>
+    </message>
+    <message>
+        <source>Valid until</source>
+        <translation>Válido hasta</translation>
+    </message>
+    <message>
+        <source>Security code</source>
+        <translation>Código de seguridad</translation>
+    </message>
+    <message>
+        <source>PIN</source>
+        <translation>PIN</translation>
+    </message>
+    <message>
+        <source>Issuing bank</source>
+        <translation>Banco emisor</translation>
+    </message>
+    <message>
+        <source>Card brand</source>
+        <translation>Marca de la tarjeta</translation>
+    </message>
+    <message>
+        <source>Bank accounts</source>
+        <translation>Cuentas bancarias</translation>
+    </message>
+    <message>
+        <source>Bank</source>
+        <translation>Banco</translation>
+    </message>
+    <message>
+        <source>Account holder</source>
+        <translation>Titular de la cuenta</translation>
+    </message>
+    <message>
+        <source>Account type</source>
+        <translation>Tipo de cuenta</translation>
+    </message>
+    <message>
+        <source>Branch</source>
+        <translation>Sucursal</translation>
+    </message>
+    <message>
+        <source>Account number</source>
+        <translation>Número de cuenta</translation>
+    </message>
+    <message>
+        <source>IBAN</source>
+        <translation>IBAN</translation>
+    </message>
+    <message>
+        <source>SWIFT or BIC</source>
+        <translation>SWIFT o BIC</translation>
+    </message>
+    <message>
+        <source>Online banking user</source>
+        <translation>Usuario de la banca en línea</translation>
+    </message>
+    <message>
+        <source>Online banking password</source>
+        <translation>Contraseña de la banca en línea</translation>
+    </message>
+    <message>
+        <source>Branch and account details</source>
+        <translation>Datos de sucursales y cuentas</translation>
+    </message>
+    <message>
+        <source>Branch name</source>
+        <translation>Nombre de la sucursal</translation>
+    </message>
+    <message>
+        <source>Branch number</source>
+        <translation>Número de sucursal</translation>
+    </message>
+    <message>
+        <source>Account manager</source>
+        <translation>Gestor de la cuenta</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Dirección</translation>
+    </message>
+    <message>
+        <source>Bank PINs</source>
+        <translation>PIN bancarios</translation>
+    </message>
+    <message>
+        <source>Used for</source>
+        <translation>Usado para</translation>
+    </message>
+    <message>
+        <source>Crypto wallets and recovery phrases</source>
+        <translation>Monederos de criptomonedas y frases de recuperación</translation>
+    </message>
+    <message>
+        <source>Wallet or exchange</source>
+        <translation>Monedero o casa de cambio</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>Red</translation>
+    </message>
+    <message>
+        <source>Public address</source>
+        <translation>Dirección pública</translation>
+    </message>
+    <message>
+        <source>Recovery phrase</source>
+        <translation>Frase de recuperación</translation>
+    </message>
+    <message>
+        <source>Wallet password</source>
+        <translation>Contraseña del monedero</translation>
+    </message>
+    <message>
+        <source>Passports</source>
+        <translation>Pasaportes</translation>
+    </message>
+    <message>
+        <source>Full name</source>
+        <translation>Nombre completo</translation>
+    </message>
+    <message>
+        <source>Passport number</source>
+        <translation>Número de pasaporte</translation>
+    </message>
+    <message>
+        <source>Issuing country</source>
+        <translation>País emisor</translation>
+    </message>
+    <message>
+        <source>Issue date</source>
+        <translation>Fecha de emisión</translation>
+    </message>
+    <message>
+        <source>Place of issue</source>
+        <translation>Lugar de emisión</translation>
+    </message>
+    <message>
+        <source>ID cards and driver licenses</source>
+        <translation>Documentos de identidad y licencias de conducir</translation>
+    </message>
+    <message>
+        <source>Document type</source>
+        <translation>Tipo de documento</translation>
+    </message>
+    <message>
+        <source>Document number</source>
+        <translation>Número del documento</translation>
+    </message>
+    <message>
+        <source>Issuing authority</source>
+        <translation>Autoridad emisora</translation>
+    </message>
+    <message>
+        <source>License category</source>
+        <translation>Categoría de la licencia</translation>
+    </message>
+    <message>
+        <source>Personal data and addresses</source>
+        <translation>Datos personales y direcciones</translation>
+    </message>
+    <message>
+        <source>Date of birth</source>
+        <translation>Fecha de nacimiento</translation>
+    </message>
+    <message>
+        <source>Tax ID</source>
+        <translation>Identificación fiscal</translation>
+    </message>
+    <message>
+        <source>E-mail</source>
+        <translation>Correo electrónico</translation>
+    </message>
+    <message>
+        <source>Account name</source>
+        <translation>Nombre de la cuenta</translation>
+    </message>
+    <message>
+        <source>Scanned documents</source>
+        <translation>Documentos escaneados</translation>
+    </message>
+    <message>
+        <source>Medical records</source>
+        <translation>Historiales médicos</translation>
+    </message>
+    <message>
+        <source>Patient</source>
+        <translation>Paciente</translation>
+    </message>
+    <message>
+        <source>Record date</source>
+        <translation>Fecha del registro</translation>
+    </message>
+    <message>
+        <source>Blood type</source>
+        <translation>Grupo sanguíneo</translation>
+    </message>
+    <message>
+        <source>Doctor or clinic</source>
+        <translation>Médico o clínica</translation>
+    </message>
+    <message>
+        <source>Allergies</source>
+        <translation>Alergias</translation>
+    </message>
+    <message>
+        <source>Conditions and medicines</source>
+        <translation>Afecciones y medicamentos</translation>
+    </message>
+    <message>
+        <source>Insurance information</source>
+        <translation>Información de seguros</translation>
+    </message>
+    <message>
+        <source>Insurer</source>
+        <translation>Aseguradora</translation>
+    </message>
+    <message>
+        <source>Policy number</source>
+        <translation>Número de póliza</translation>
+    </message>
+    <message>
+        <source>Insurance type</source>
+        <translation>Tipo de seguro</translation>
+    </message>
+    <message>
+        <source>Policy holder</source>
+        <translation>Tomador de la póliza</translation>
+    </message>
+    <message>
+        <source>Confidential information</source>
+        <translation>Información confidencial</translation>
+    </message>
+    <message>
+        <source>Content</source>
+        <translation>Contenido</translation>
+    </message>
+    <message>
+        <source>Recovery codes</source>
+        <translation>Códigos de recuperación</translation>
+    </message>
+    <message>
+        <source>Service</source>
+        <translation>Servicio</translation>
+    </message>
+    <message>
+        <source>Codes</source>
+        <translation>Códigos</translation>
+    </message>
+    <message>
+        <source>Security questions and answers</source>
+        <translation>Preguntas y respuestas de seguridad</translation>
+    </message>
+    <message>
+        <source>Question 1</source>
+        <translation>Pregunta 1</translation>
+    </message>
+    <message>
+        <source>Answer 1</source>
+        <translation>Respuesta 1</translation>
+    </message>
+    <message>
+        <source>Question 2</source>
+        <translation>Pregunta 2</translation>
+    </message>
+    <message>
+        <source>Answer 2</source>
+        <translation>Respuesta 2</translation>
+    </message>
+    <message>
+        <source>Question 3</source>
+        <translation>Pregunta 3</translation>
+    </message>
+    <message>
+        <source>Answer 3</source>
+        <translation>Respuesta 3</translation>
+    </message>
+    <message>
+        <source>Operating procedures</source>
+        <translation>Procedimientos operativos</translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <translation>Pasos</translation>
+    </message>
+    <message>
+        <source>Emergency information</source>
+        <translation>Información de emergencia</translation>
+    </message>
+    <message>
+        <source>Contact</source>
+        <translation>Contacto</translation>
+    </message>
+    <message>
+        <source>Relationship</source>
+        <translation>Parentesco</translation>
+    </message>
+    <message>
+        <source>Instructions</source>
+        <translation>Instrucciones</translation>
+    </message>
+    <message>
+        <source>Data without a specific category</source>
+        <translation>Datos sin una categoría específica</translation>
+    </message>
+    <message>
+        <source>Software license keys</source>
+        <translation>Claves de licencia de software</translation>
+    </message>
+    <message>
+        <source>Product</source>
+        <translation>Producto</translation>
+    </message>
+    <message>
+        <source>License key</source>
+        <translation>Clave de licencia</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>Versión</translation>
+    </message>
+    <message>
+        <source>Licensed to</source>
+        <translation>Licenciado a</translation>
+    </message>
+    <message>
+        <source>Registration e-mail</source>
+        <translation>Correo de registro</translation>
+    </message>
+    <message>
+        <source>Serial numbers</source>
+        <translation>Números de serie</translation>
+    </message>
+    <message>
+        <source>Serial number</source>
+        <translation>Número de serie</translation>
+    </message>
+    <message>
+        <source>Product versions</source>
+        <translation>Versiones de productos</translation>
+    </message>
+    <message>
+        <source>Build or release</source>
+        <translation>Compilación o versión</translation>
+    </message>
+    <message>
+        <source>Platform</source>
+        <translation>Plataforma</translation>
+    </message>
+    <message>
+        <source>Registration e-mails</source>
+        <translation>Correos de registro</translation>
+    </message>
+    <message>
+        <source>Product or service</source>
+        <translation>Producto o servicio</translation>
+    </message>
+    <message>
+        <source>Download and activation links</source>
+        <translation>Enlaces de descarga y activación</translation>
+    </message>
+    <message>
+        <source>Download link</source>
+        <translation>Enlace de descarga</translation>
+    </message>
+    <message>
+        <source>Activation link</source>
+        <translation>Enlace de activación</translation>
+    </message>
+    <message>
+        <source>Activation code</source>
+        <translation>Código de activación</translation>
+    </message>
+    <message>
+        <source>Loyalty programs and memberships</source>
+        <translation>Programas de fidelidad y membresías</translation>
+    </message>
+    <message>
+        <source>Program or association</source>
+        <translation>Programa o asociación</translation>
+    </message>
+    <message>
+        <source>Member number</source>
+        <translation>Número de socio</translation>
+    </message>
+    <message>
+        <source>Level</source>
+        <translation>Nivel</translation>
+    </message>
+    <message>
+        <source>Servers and administrative access</source>
+        <translation>Servidores y accesos administrativos</translation>
+    </message>
+    <message>
+        <source>Server or address</source>
+        <translation>Servidor o dirección</translation>
+    </message>
+    <message>
+        <source>Port</source>
+        <translation>Puerto</translation>
+    </message>
+    <message>
+        <source>Admin panel</source>
+        <translation>Panel de administración</translation>
+    </message>
+    <message>
+        <source>Database credentials</source>
+        <translation>Credenciales de bases de datos</translation>
+    </message>
+    <message>
+        <source>Database engine</source>
+        <translation>Motor de base de datos</translation>
+    </message>
+    <message>
+        <source>Database name</source>
+        <translation>Nombre de la base de datos</translation>
+    </message>
+    <message>
+        <source>SSH keys</source>
+        <translation>Claves SSH</translation>
+    </message>
+    <message>
+        <source>Key name</source>
+        <translation>Nombre de la clave</translation>
+    </message>
+    <message>
+        <source>Password or passphrase</source>
+        <translation>Contraseña o frase de contraseña</translation>
+    </message>
+    <message>
+        <source>Private key</source>
+        <translation>Clave privada</translation>
+    </message>
+    <message>
+        <source>Public key</source>
+        <translation>Clave pública</translation>
+    </message>
+    <message>
+        <source>API keys and tokens</source>
+        <translation>Claves de API y tokens</translation>
+    </message>
+    <message>
+        <source>API key or token</source>
+        <translation>Clave de API o token</translation>
+    </message>
+    <message>
+        <source>Key ID</source>
+        <translation>ID de la clave</translation>
+    </message>
+    <message>
+        <source>Permissions</source>
+        <translation>Permisos</translation>
+    </message>
+    <message>
+        <source>Cloud provider credentials</source>
+        <translation>Credenciales de proveedores de nube</translation>
+    </message>
+    <message>
+        <source>Provider</source>
+        <translation>Proveedor</translation>
+    </message>
+    <message>
+        <source>Account or tenant ID</source>
+        <translation>ID de la cuenta o del inquilino</translation>
+    </message>
+    <message>
+        <source>Access key or user</source>
+        <translation>Clave de acceso o usuario</translation>
+    </message>
+    <message>
+        <source>Secret key or password</source>
+        <translation>Clave secreta o contraseña</translation>
+    </message>
+    <message>
+        <source>Region</source>
+        <translation>Región</translation>
+    </message>
+    <message>
+        <source>Console</source>
+        <translation>Consola</translation>
+    </message>
+    <message>
+        <source>Routers and Wi-Fi networks</source>
+        <translation>Routers y redes Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Network name (SSID)</source>
+        <translation>Nombre de la red (SSID)</translation>
+    </message>
+    <message>
+        <source>Security type</source>
+        <translation>Tipo de seguridad</translation>
+    </message>
+    <message>
+        <source>Wi-Fi password</source>
+        <translation>Contraseña del Wi-Fi</translation>
+    </message>
+    <message>
+        <source>Router address</source>
+        <translation>Dirección del router</translation>
+    </message>
+    <message>
+        <source>Router user</source>
+        <translation>Usuario del router</translation>
+    </message>
+    <message>
+        <source>E-mail service access</source>
+        <translation>Datos de acceso a servicios de correo</translation>
+    </message>
+    <message>
+        <source>E-mail address</source>
+        <translation>Dirección de correo electrónico</translation>
+    </message>
+    <message>
+        <source>Incoming server (IMAP or POP)</source>
+        <translation>Servidor de entrada (IMAP o POP)</translation>
+    </message>
+    <message>
+        <source>Outgoing server (SMTP)</source>
+        <translation>Servidor de salida (SMTP)</translation>
+    </message>
+    <message>
+        <source>Webmail</source>
+        <translation>Webmail</translation>
     </message>
 </context>
 <context>

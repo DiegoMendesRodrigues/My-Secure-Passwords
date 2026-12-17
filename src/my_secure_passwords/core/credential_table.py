@@ -7,6 +7,7 @@ CSV export, and nothing read from a file is ever evaluated.
 
 import csv
 import io
+import json
 import os
 import re
 import sys
@@ -19,7 +20,7 @@ from pathlib import Path
 from openpyxl import Workbook, load_workbook
 from openpyxl.utils.exceptions import IllegalCharacterError
 
-from my_secure_passwords.core import import_formats
+from my_secure_passwords.core import import_formats, structures
 from my_secure_passwords.core.errors import (
     ExportFormatError,
     ImportFormatError,
@@ -31,9 +32,11 @@ from my_secure_passwords.core.vault_service import (
     VaultService,
     sort_key,
 )
-from my_secure_passwords.models.entities import Category
+from my_secure_passwords.models.entities import Category, Credential
 
-COLUMNS = (
+# The columns every export has had since the first version, and the two
+# added with the credential structures (a file without them is still read).
+BASE_COLUMNS = (
     "Category",
     "Subcategory",
     "Name",
@@ -42,6 +45,7 @@ COLUMNS = (
     "User name",
     "Password",
 )
+COLUMNS = (*BASE_COLUMNS, "Structure", "Details")
 MAX_FILE_SIZE = 32 * 1024 * 1024
 MAX_ROWS = 100_000
 # The limit of the text of one XLSX cell.
@@ -118,6 +122,8 @@ _FIELD_NAMES = {
         "contrasena",
         "clave",
     },
+    "structure": {"structure", "estrutura", "estructura"},
+    "details": {"details", "detalhes", "detalles"},
 }
 _FIELD_OF = {
     name: field_name
@@ -128,6 +134,8 @@ _FIELD_OF = {
 
 FIELDS = tuple(_FIELD_NAMES)
 REQUIRED_FIELDS = ("name", "username", "password")
+# Rows of a structure without a user name or a password need neither.
+_ROW_REQUIRED = {"username", "password"}
 
 
 @dataclass(frozen=True)
@@ -184,6 +192,30 @@ def unmark_formula(value: str) -> str:
 # Export ----------------------------------------------------------------------
 
 
+def _details_text(fields: dict[str, str]) -> str:
+    """Write the fields of a structure as a JSON object, or nothing."""
+    kept = {key: value for key, value in fields.items() if value}
+    return json.dumps(kept, ensure_ascii=False) if kept else ""
+
+
+def _details_of(text: str, kind: str) -> dict[str, str]:
+    """Read the fields of a structure; unknown or invalid ones are dropped."""
+    if not text.strip():
+        return {}
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    allowed = set(structures.field_keys(kind)) - set(structures.CORE_KEYS)
+    return {
+        key: value
+        for key, value in data.items()
+        if key in allowed and isinstance(value, str) and value
+    }
+
+
 def export_table(service: VaultService) -> list[list[str]]:
     """Return the header and one row per credential, ordered by place."""
     categories = {item.id: item for item in service.categories()}
@@ -202,6 +234,8 @@ def export_table(service: VaultService) -> list[list[str]]:
                     credential.url,
                     credential.username,
                     credential.password,
+                    credential.kind,
+                    _details_text(credential.fields),
                 ]
             )
     rows.sort(key=lambda row: [sort_key(cell) for cell in row[:3]])
@@ -391,7 +425,7 @@ def read_file_marked(path: Path) -> tuple[list[list[str]], bool]:
         generic
         and path.suffix.lower() == ".csv"
         and bool(rows)
-        and rows[0][: len(COLUMNS)] == list(COLUMNS)
+        and rows[0][: len(BASE_COLUMNS)] == list(BASE_COLUMNS)
     )
     return rows, marked
 
@@ -544,7 +578,7 @@ def import_rows(
     categories = _CategoryIndex(service, fallback_category, fallback_id)
     report = ImportReport()
     existing = {
-        (item.category_id, item.name, item.url, item.username, item.password)
+        _fingerprint(item.category_id, item)
         for category in service.categories()
         for item in service.credentials(category.id)
     }
@@ -562,14 +596,23 @@ def import_rows(
         username = cell("username")
         password = cell("password")
         url = cell("url").strip()
+        kind = cell("structure").strip()
+        if not structures.is_known(kind):
+            kind = structures.DEFAULT_KIND
+        details = _details_of(cell("details"), kind)
+        needed = {
+            field.key
+            for field in structures.structure(kind).fields
+            if field.required
+        } & _ROW_REQUIRED
         # The same fields are required when a credential is edited.
         reason = (
             SKIPPED_NO_NAME
             if not name
             else SKIPPED_NO_USERNAME
-            if not username.strip()
+            if "username" in needed and not username.strip()
             else SKIPPED_NO_PASSWORD
-            if not password
+            if "password" in needed and not password
             else None
         )
         if reason:
@@ -579,7 +622,15 @@ def import_rows(
             category = categories.find(
                 cell("category").strip(), cell("subcategory").strip(), report
             )
-            fingerprint = (category.id, name, url, username, password)
+            fingerprint = (
+                category.id,
+                name,
+                url,
+                username,
+                password,
+                kind,
+                tuple(sorted(details.items())),
+            )
             if fingerprint in existing:
                 report.skipped.append(Skipped(line, SKIPPED_DUPLICATE, name))
                 continue
@@ -591,6 +642,8 @@ def import_rows(
                 url=url,
                 username=username,
                 password=password,
+                kind=kind,
+                fields=details,
             )
             existing.add(fingerprint)
         except ValidationError:
@@ -603,6 +656,19 @@ def import_rows(
     return report
 
 
+def _fingerprint(category_id: object, item: Credential) -> tuple:
+    """Identify a credential for the check of duplicates."""
+    return (
+        category_id,
+        item.name,
+        item.url,
+        item.username,
+        item.password,
+        item.kind,
+        tuple(sorted((k, v) for k, v in item.fields.items() if v)),
+    )
+
+
 def is_marked(path: Path, rows: list[list[str]] | None = None) -> bool:
     """Tell whether a file may carry the formula mark.
 
@@ -613,7 +679,7 @@ def is_marked(path: Path, rows: list[list[str]] | None = None) -> bool:
     if Path(path).suffix.lower() != ".csv":
         return False
     return rows is None or (
-        bool(rows) and rows[0][: len(COLUMNS)] == list(COLUMNS)
+        bool(rows) and rows[0][: len(BASE_COLUMNS)] == list(BASE_COLUMNS)
     )
 
 

@@ -12,6 +12,13 @@ arquivo de cofre cifrado, que só a sua senha mestra abre.
 
 - Categorias, com um nível de subcategorias.
 - Credenciais com nome, descrição, URL, usuário, senha e um entre 120 ícones.
+- Seis tipos de informação (credenciais de acesso, informações financeiras,
+  documentos e identificação pessoal, anotações seguras, licenças e
+  assinaturas, infraestrutura de TI) com 34 estruturas de credencial, cada
+  uma com seus próprios campos (cartões, contas bancárias, passaportes,
+  chaves SSH, chaves de API, códigos de recuperação e mais).
+- Auditoria de segurança (menu Ferramentas): senhas fracas, repetidas, antigas e
+  vencidas, com uma nota geral de 0 a 100; nada é gravado.
 - Auto-Type do usuário e da senha em outra janela (Windows e Linux X11) e
   proteção contra captura de tela e leitura da memória.
 - Até 3 anexos de 3 MB por credencial, cifrados como o resto; ver, abrir e
@@ -61,6 +68,9 @@ primeira tela abre outro arquivo ou cria um novo. Use
 (XML 1.x e 2.x, CSV 1.x), KeePassX, nPassword, 1Password (`.1pux` e CSV),
 1Password Pro, LastPass, Passphrase Keeper (HTML) e CodeWallet (TXT).
 Qualquer outro CSV pode ser importado pela janela de mapeamento de colunas.
+As exportações deste programa têm mais duas colunas, `Structure` e
+`Details` (os campos da estrutura em JSON); arquivos sem elas continuam
+sendo lidos, como usuário e senha de sites.
 
 ## Serviço web (armazenamento remoto)
 

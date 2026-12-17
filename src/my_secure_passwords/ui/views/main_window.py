@@ -4,6 +4,7 @@ import uuid
 from collections.abc import Callable
 
 from PySide6.QtCore import (
+    QCoreApplication,
     QEvent,
     QObject,
     QPoint,
@@ -44,6 +45,7 @@ from PySide6.QtWidgets import (
 )
 
 from my_secure_passwords.config import APP_NAME
+from my_secure_passwords.core import audit, structures
 from my_secure_passwords.core.credential_store import (
     CredentialStore,
     KeyringCredentialStore,
@@ -71,6 +73,7 @@ from my_secure_passwords.ui.preferences import Preferences
 from my_secure_passwords.ui.shortcuts import shortcuts
 from my_secure_passwords.ui.theme import colors, theme
 from my_secure_passwords.ui.views import transfer, web_service
+from my_secure_passwords.ui.views.audit_dialog import AuditDialog
 from my_secure_passwords.ui.views.category_dialog import CategoryDialog
 from my_secure_passwords.ui.views.credential_dialog import CredentialDialog
 from my_secure_passwords.ui.views.help_dialogs import (
@@ -85,7 +88,7 @@ from my_secure_passwords.utils.clipboard import SecretClipboard
 from my_secure_passwords.utils.urls import web_url
 
 _ROLE = Qt.ItemDataRole.UserRole
-_CATEGORY_COLUMN = 3
+_CATEGORY_COLUMN = 4
 # Time to switch to the target window before Auto-Type starts typing.
 AUTOTYPE_DELAY_MS = 3000
 
@@ -110,6 +113,13 @@ class _ExpiryDelegate(QStyledItemDelegate):
             option.palette.setColor(
                 group, QPalette.ColorRole.HighlightedText, color
             )
+
+
+def _structure_label(credential: Credential) -> str:
+    """Return the translated name of the structure of a credential."""
+    return QCoreApplication.translate(
+        structures.CONTEXT, structures.structure(credential.kind).label
+    )
 
 
 class _Row(QTreeWidgetItem):
@@ -151,6 +161,8 @@ class MainWindow(QMainWindow):
         self.category_tree.setObjectName("categoryTree")
         self.category_tree.setHeaderLabels([self.tr("Categories")])
         self.category_tree.setExpandsOnDoubleClick(False)
+        # Always expanded, so no room is kept for an expand arrow.
+        self.category_tree.setRootIsDecorated(False)
         self.category_tree.setTabKeyNavigation(False)
         self.credential_list = QTreeWidget()
         self.credential_list.setItemDelegate(
@@ -159,6 +171,7 @@ class MainWindow(QMainWindow):
         self.credential_list.setHeaderLabels(
             [
                 self.tr("Name"),
+                self.tr("Credential structure"),
                 self.tr("User name"),
                 self.tr("URL"),
                 self.tr("Category"),
@@ -322,6 +335,10 @@ class MainWindow(QMainWindow):
         self.preferences_action = file_menu.addAction(
             self.tr("Preferences…"), self.show_preferences
         )
+        tools_menu = self.menuBar().addMenu(self.tr("Tools"))
+        self.audit_action = tools_menu.addAction(
+            self.tr("Security audit…"), self.show_audit
+        )
         help_menu = self.menuBar().addMenu(self.tr("Help"))
         self.manual_action = help_menu.addAction(self.tr("User manual"))
         self.manual_action.setEnabled(False)
@@ -335,6 +352,7 @@ class MainWindow(QMainWindow):
         self.updates_action = help_menu.addAction(self.tr("Check for updates"))
         self.updates_action.setEnabled(False)
         self.file_menu = file_menu
+        self.tools_menu = tools_menu
         self.help_menu = help_menu
         self._menu_shortcuts = {
             name: QShortcut(
@@ -344,6 +362,7 @@ class MainWindow(QMainWindow):
             )
             for name, menu in (
                 ("file_menu", file_menu),
+                ("tools_menu", tools_menu),
                 ("help_menu", help_menu),
             )
         }
@@ -357,6 +376,7 @@ class MainWindow(QMainWindow):
             self.move_action: "hard-drive" if remote else "cloud",
             self.preferences_action: "settings",
             self.trash_action: "trash",
+            self.audit_action: "shield-check",
             self.import_action: "file-down",
             self.export_action: "file-up",
             self.backup_action: "hard-drive-download",
@@ -455,6 +475,31 @@ class MainWindow(QMainWindow):
         dialog = TrashDialog(service, self, on_change=self.reload)
         dialog.exec()
         dialog.deleteLater()
+
+    def show_audit(self) -> None:
+        """Audit the passwords and show the report.
+
+        The report is kept only while its window is open.
+        """
+        service = self._session.service
+        if service is None:
+            return
+        try:
+            with busy(self, self.tr("Checking the passwords…")) as notice:
+                credentials = notice.run(service.all_credentials)
+                report = notice.run(lambda: audit.audit(credentials))
+        except VaultError as error:
+            self._report(error)
+            return
+        dialog = AuditDialog(report, self)
+        dialog.exec()
+        chosen = dialog.chosen
+        dialog.deleteLater()
+        if chosen is not None:
+            for credential in credentials:
+                if credential.id == chosen:
+                    self._edit_credential_dialog(credential)
+                    break
 
     def show_preferences(self) -> None:
         """Open the preferences and apply what the user changes."""
@@ -619,7 +664,13 @@ class MainWindow(QMainWindow):
         for credential, path in shown:
             self._credentials[credential.id] = credential
             row = _Row(
-                [credential.name, credential.username, credential.url, path]
+                [
+                    credential.name,
+                    _structure_label(credential),
+                    credential.username,
+                    credential.url,
+                    path,
+                ]
             )
             row.setIcon(0, icon(credential.icon))
             row.setData(0, _ROLE, str(credential.id))
@@ -658,6 +709,7 @@ class MainWindow(QMainWindow):
         text = " ".join(
             (
                 credential.name,
+                _structure_label(credential),
                 credential.description,
                 credential.url,
                 credential.username,
@@ -732,16 +784,31 @@ class MainWindow(QMainWindow):
     def credential_menu(self) -> QMenu:
         """Build the context menu of a credential."""
         menu = QMenu(self)
-        menu.addAction(self.tr("Copy user name"), self.copy_username)
-        menu.addAction(self.tr("Copy password"), self.copy_password)
-        open_url = menu.addAction(self.tr("Open URL"), self.open_url)
         credential = self.current_credential()
+        keys = (
+            structures.field_keys(credential.kind)
+            if credential is not None
+            else ()
+        )
+        copy_user = menu.addAction(
+            self.tr("Copy user name"), self.copy_username
+        )
+        copy_user.setEnabled("username" in keys)
+        copy_pass = menu.addAction(
+            self.tr("Copy password"), self.copy_password
+        )
+        copy_pass.setEnabled("password" in keys)
+        open_url = menu.addAction(self.tr("Open URL"), self.open_url)
         open_url.setEnabled(
             credential is not None and web_url(credential.url) is not None
         )
         autotype_action = menu.addAction(self.tr("Auto-Type"), self.autotype)
         available, reason = autotype.availability()
-        autotype_action.setEnabled(credential is not None and available)
+        autotype_action.setEnabled(
+            credential is not None
+            and available
+            and structures.has_login(credential.kind)
+        )
         if not available:
             autotype_action.setToolTip(self._autotype_reason(reason))
         menu.addSeparator()
@@ -836,14 +903,22 @@ class MainWindow(QMainWindow):
     def copy_username(self) -> None:
         """Copy the user name of the selected credential."""
         credential = self.current_credential()
-        if credential is not None and not self._session.check():
+        if (
+            credential is not None
+            and "username" in structures.field_keys(credential.kind)
+            and not self._session.check()
+        ):
             self._clipboard.copy(credential.username)
             show_toast(self, self.tr("Copied"))
 
     def copy_password(self) -> None:
         """Copy the password of the selected credential."""
         credential = self.current_credential()
-        if credential is not None and not self._session.check():
+        if (
+            credential is not None
+            and "password" in structures.field_keys(credential.kind)
+            and not self._session.check()
+        ):
             self._clipboard.copy(credential.password)
             show_toast(self, self.tr("Copied"))
 
@@ -871,6 +946,16 @@ class MainWindow(QMainWindow):
         """
         credential = self.current_credential()
         if credential is None:
+            return
+        if not structures.has_login(credential.kind):
+            QMessageBox.information(
+                self,
+                APP_NAME,
+                self.tr(
+                    "Auto-Type needs a credential structure with a user "
+                    "name and a password."
+                ),
+            )
             return
         available, reason = autotype.availability()
         if not available:

@@ -323,7 +323,7 @@ def test_icon_buttons_are_34_by_28(qtbot):
         dialog.show_button,
         dialog.generate_button,
     ):
-        assert (button.width(), button.height()) == (34, 28)
+        assert (button.width(), button.height()) == (34, 26)
 
 
 def test_strength_bar_follows_the_typed_password(qtbot):
@@ -595,8 +595,8 @@ def test_url_is_not_marked_as_required(qtbot):
     dialog = _form()
     qtbot.addWidget(dialog)
     labels = {widget.text() for widget in dialog.findChildren(QLabel)}
-    assert "URL" in labels
-    assert "URL *" not in labels
+    assert "Website" in labels
+    assert "Website *" not in labels
 
 
 @pytest.mark.parametrize(

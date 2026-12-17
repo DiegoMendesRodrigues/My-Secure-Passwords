@@ -5,7 +5,7 @@ import uuid
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QDateTime, QLocale, QUrl
+from PySide6.QtCore import QCoreApplication, QDateTime, QLocale, Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QKeySequence
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -14,9 +14,10 @@ from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QFileDialog,
-    QFormLayout,
+    QGridLayout,
     QHBoxLayout,
     QHeaderView,
+    QLabel,
     QLineEdit,
     QMessageBox,
     QPlainTextEdit,
@@ -29,6 +30,7 @@ from PySide6.QtWidgets import (
 )
 
 from my_secure_passwords.config import APP_NAME
+from my_secure_passwords.core import structures
 from my_secure_passwords.core.vault_format import (
     MAX_ATTACHMENT_BYTES,
     MAX_ATTACHMENTS,
@@ -55,6 +57,16 @@ from my_secure_passwords.utils.clipboard import SecretClipboard
 from my_secure_passwords.utils.urls import web_url
 
 URL_PREFIX = "https://"
+# The rows below the fields of the structure start here, leaving room for
+# as many fields as a structure can have.
+_FIELDS_ROW = 4
+_TOP = Qt.AlignmentFlag.AlignTop
+_BOTTOM_ROW = 30
+
+
+def _tr(text: str) -> str:
+    """Translate a label of the catalog of structures."""
+    return QCoreApplication.translate(structures.CONTEXT, text)
 
 
 def _size_text(size: int) -> str:
@@ -97,39 +109,59 @@ class CredentialDialog(QDialog):
             if credential.version
             else self.tr("New credential")
         )
-        self.setMinimumWidth(560)
+        self.setMinimumWidth(820)
+        # Compact rows: the style sheet trims the padding of the fields.
+        self.setProperty("dense", True)
+        self._inputs: dict[str, QLineEdit | QPlainTextEdit] = {}
+        self._dynamic: list[QWidget] = []
+        self._chain: list[QWidget] = []
+        self._copy_buttons: list[tuple[QToolButton, str]] = []
+        self.url: QLineEdit | None = None
+        self.username: QLineEdit | None = None
+        self.password: QLineEdit | None = None
+        self.show_button: QPushButton | None = None
+        self.generate_button: QPushButton | None = None
+        self.strength: StrengthBar | None = None
+        self.open_url_button: QToolButton | None = None
+        self.copy_username_button: QToolButton | None = None
+        self.copy_password_button: QToolButton | None = None
+        # The values of every field the user has seen, by key, so that
+        # switching the structure back and forth keeps what was typed.
+        self._values: dict[str, str] = {
+            "url": credential.url,
+            "username": credential.username,
+            "password": credential.password,
+            **credential.fields,
+        }
+        self._kind = (
+            credential.kind
+            if structures.is_known(credential.kind)
+            else structures.DEFAULT_KIND
+        )
         self.category = QComboBox()
         for category_id, label in categories:
             self.category.addItem(label, str(category_id))
         self.category.setCurrentIndex(
             self.category.findData(str(credential.category_id))
         )
+        self.info_type = QComboBox()
+        for item in structures.TYPES:
+            self.info_type.addItem(_tr(item.label), item.key)
+        self.info_type.setCurrentIndex(
+            self.info_type.findData(
+                structures.structure(self._kind).information_type
+            )
+        )
+        self.structure = QComboBox()
+        self._fill_structures(self._kind)
+        self.info_type.currentIndexChanged.connect(self._type_changed)
+        self.structure.currentIndexChanged.connect(self._structure_changed)
         self.name = QLineEdit(credential.name)
         self.description = QPlainTextEdit(credential.description)
-        self.description.setFixedHeight(70)
+        self.description.setFixedHeight(self._text_height())
         self.description.setTabChangesFocus(True)
-        self.url = QLineEdit(credential.url or URL_PREFIX)
-        self.url.textEdited.connect(self._drop_doubled_prefix)
-        self.username = QLineEdit(credential.username)
-        self.password = QLineEdit(credential.password)
-        self.password.setEchoMode(QLineEdit.EchoMode.Password)
-        self.show_button = QPushButton()
-        self._describe_show_button(False)
-        self.show_button.setCheckable(True)
-        self.show_button.toggled.connect(self._toggle_password)
-        self.generate_button = QPushButton()
-        self._describe(self.generate_button, "settings", self.tr("Generate"))
-        self.generate_button.clicked.connect(lambda *_: self._generate())
-        for button in (self.show_button, self.generate_button):
-            button.setAutoDefault(False)
-        password_row = QHBoxLayout()
-        password_row.addWidget(self.password, 1)
-        password_row.addWidget(self.show_button)
-        password_row.addWidget(self.generate_button)
-        self.strength = StrengthBar()
-        self.strength.set_password(credential.password)
-        self.password.textChanged.connect(self.strength.set_password)
         self.icons = IconPicker(credential.icon)
+        self.icons.setFixedHeight(104)
         self.expires = QCheckBox(self.tr("Expires on"))
         self.expires_at = QDateTimeEdit()
         self.expires_at.setCalendarPopup(True)
@@ -149,31 +181,6 @@ class CredentialDialog(QDialog):
             QDialogButtonBox.StandardButton.Save
             | QDialogButtonBox.StandardButton.Cancel
         )
-        self.open_url_button = self._icon_button(
-            "external-link", self.tr("Open in browser"), self._open_url
-        )
-        self.copy_username_button = self._icon_button(
-            "copy",
-            self.tr("Copy user name"),
-            lambda: self._copy(self.username),
-        )
-        self.copy_password_button = self._icon_button(
-            "copy",
-            self.tr("Copy password"),
-            lambda: self._copy(self.password),
-        )
-        password_row.addWidget(self.copy_password_button)
-        for field in (self.url, self.username, self.password):
-            field.textChanged.connect(lambda *_: self._update_buttons())
-        self._update_buttons()
-        for button in (
-            self.open_url_button,
-            self.copy_username_button,
-            self.copy_password_button,
-            self.show_button,
-            self.generate_button,
-        ):
-            button.setFixedSize(34, 28)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         save = buttons.button(QDialogButtonBox.StandardButton.Save)
@@ -185,31 +192,292 @@ class CredentialDialog(QDialog):
         for button in (save, cancel):
             button.setProperty("tall", True)
         self._save = save
-        for field in (self.name, self.username, self.password):
-            field.textChanged.connect(lambda *_: self._validate())
+        self._cancel = cancel
+        self.name.textChanged.connect(lambda *_: self._validate())
+
+        grid = QGridLayout(self)
+        self._grid = grid
+        grid.setColumnStretch(1, 1)
+        grid.setColumnStretch(3, 1)
+        grid.setHorizontalSpacing(10)
+        grid.setVerticalSpacing(6)
+        self._wide(0, self.tr("Information type") + " *", self.info_type)
+        self._wide(1, self.tr("Credential structure") + " *", self.structure)
+        self._pair(2, 0, self.tr("Name") + " *", self.name)
+        self._pair(2, 2, self.tr("Category"), self.category)
+        self._wide(3, self.tr("Description"), self.description)
+        self._build_fields()
+        self._build_attachments()
+        self._wide(_BOTTOM_ROW, self.tr("Attachments"), self._attachment_box)
+        expiry_row = QWidget()
+        expiry_layout = QHBoxLayout(expiry_row)
+        expiry_layout.setContentsMargins(0, 0, 0, 0)
+        expiry_layout.addWidget(self.expires)
+        expiry_layout.addWidget(self.expires_at, 1)
+        self._wide(_BOTTOM_ROW + 1, self.tr("Expiration"), expiry_row)
+        self._wide(_BOTTOM_ROW + 2, self.tr("Icon"), self.icons)
+        # Spare height goes above the buttons, never between the rows.
+        grid.setRowStretch(_BOTTOM_ROW + 3, 1)
+        grid.addWidget(buttons, _BOTTOM_ROW + 4, 0, 1, 4)
+        self._order_tabs()
         self._validate()
 
-        layout = QFormLayout(self)
-        layout.addRow(self.tr("Category"), self.category)
-        layout.addRow(self.tr("Name") + " *", self.name)
-        layout.addRow(self.tr("Description"), self.description)
-        layout.addRow(
-            self.tr("URL"), self._row(self.url, self.open_url_button)
-        )
-        layout.addRow(
-            self.tr("User name") + " *",
-            self._row(self.username, self.copy_username_button),
-        )
-        layout.addRow(self.tr("Password") + " *", password_row)
-        layout.addRow("", self.strength)
-        self._build_attachments()
-        layout.addRow(self.tr("Attachments"), self._attachment_box)
-        expiry_row = QHBoxLayout()
-        expiry_row.addWidget(self.expires)
-        expiry_row.addWidget(self.expires_at, 1)
-        layout.addRow(self.tr("Expiration"), expiry_row)
-        layout.addRow(self.tr("Icon"), self.icons)
-        layout.addRow(buttons)
+    def _pair(self, row: int, column: int, text: str, widget: QWidget) -> None:
+        """Place a label and its field side by side."""
+        self._grid.addWidget(self._label(text), row, column, _TOP)
+        self._grid.addWidget(widget, row, column + 1, _TOP)
+
+    def _wide(self, row: int, text: str, widget: QWidget) -> None:
+        """Place a label and a field that takes the rest of the row."""
+        self._grid.addWidget(self._label(text), row, 0, _TOP)
+        self._grid.addWidget(widget, row, 1, 1, 3, _TOP)
+
+    @staticmethod
+    def _label(text: str) -> QLabel:
+        """Create a label that lines up with the first line of its field."""
+        label = QLabel(text)
+        label.setContentsMargins(0, 5, 0, 0)
+        return label
+
+    # Information type and structure
+
+    def _fill_structures(self, kind: str | None) -> None:
+        """List the structures of the chosen type and select one."""
+        type_key = self.info_type.currentData()
+        self.structure.blockSignals(True)
+        self.structure.clear()
+        for item in structures.structures_of(type_key):
+            self.structure.addItem(_tr(item.label), item.kind)
+        self.structure.setCurrentIndex(max(self.structure.findData(kind), 0))
+        self.structure.blockSignals(False)
+
+    def _type_changed(self) -> None:
+        """Offer the structures of the new type and show the first one."""
+        self._fill_structures(None)
+        self._structure_changed()
+
+    def _text_height(self) -> int:
+        """Return the height of a text area for the current structure."""
+        extra = structures.structure(self._kind).extra_lines
+        return 56 + extra * self.fontMetrics().lineSpacing()
+
+    def _structure_changed(self) -> None:
+        """Rebuild the fields for the chosen structure."""
+        self._collect()
+        self._kind = str(self.structure.currentData())
+        self.description.setFixedHeight(self._text_height())
+        self._build_fields()
+        self._order_tabs()
+        self._validate()
+
+    def current_kind(self) -> str:
+        """Return the chosen credential structure."""
+        return self._kind
+
+    def _collect(self) -> None:
+        """Remember what is typed in the fields that are shown."""
+        for key in self._inputs:
+            self._values[key] = self._text(key)
+
+    def _text(self, key: str) -> str:
+        """Return what is typed in a field, or nothing if it is not shown."""
+        widget = self._inputs.get(key)
+        if isinstance(widget, QPlainTextEdit):
+            return widget.toPlainText()
+        return widget.text() if widget is not None else ""
+
+    # The fields of the structure
+
+    def _build_fields(self) -> None:
+        """Create the fields of the current structure, two to a row."""
+        for widget in self._dynamic:
+            self._grid.removeWidget(widget)
+            # Hidden first: a visible widget without a parent would flash
+            # as a window of its own until it is deleted.
+            widget.hide()
+            widget.setParent(None)
+            widget.deleteLater()
+        self._dynamic.clear()
+        self._inputs.clear()
+        self._copy_buttons.clear()
+        self._chain.clear()
+        self.url = self.username = self.password = None
+        self.show_button = self.generate_button = self.strength = None
+        self.open_url_button = None
+        self.copy_username_button = self.copy_password_button = None
+        row = _FIELDS_ROW
+        for line in self._lines(structures.structure(self._kind).fields):
+            for index, item in enumerate(line):
+                label = self._label(
+                    _tr(item.label) + (" *" if item.required else "")
+                )
+                cell = self._field_cell(item)
+                if len(line) == 1:
+                    # A line of its own: the field takes the whole width.
+                    self._grid.addWidget(label, row, 0, _TOP)
+                    self._grid.addWidget(cell, row, 1, 1, 3, _TOP)
+                else:
+                    self._grid.addWidget(label, row, 2 * index, _TOP)
+                    self._grid.addWidget(cell, row, 2 * index + 1, _TOP)
+                self._dynamic += [label, cell]
+            row += 1
+        self._update_buttons()
+        # The form shrinks back when the new structure needs less room.
+        self._grid.invalidate()
+        self.adjustSize()
+
+    @staticmethod
+    def _lines(
+        fields: tuple[structures.Field, ...],
+    ) -> list[list[structures.Field]]:
+        """Arrange the fields in lines of one or two.
+
+        The address and the long texts take a line each; the user name and
+        the password share one; the rest go two to a line in order.
+        """
+        lines: list[list[structures.Field]] = []
+        pending: list[structures.Field] = []
+        index = 0
+        while index < len(fields):
+            item = fields[index]
+            following = fields[index + 1 : index + 2]
+            if item.kind != structures.TEXT or item.key == "url" or item.wide:
+                if pending:
+                    lines.append(pending)
+                    pending = []
+                lines.append([item])
+            elif (
+                item.key == "username"
+                and following
+                and following[0].key == "password"
+            ):
+                if pending:
+                    lines.append(pending)
+                    pending = []
+                lines.append([item, following[0]])
+                index += 1
+            else:
+                pending.append(item)
+                if len(pending) == 2:
+                    lines.append(pending)
+                    pending = []
+            index += 1
+        if pending:
+            lines.append(pending)
+        return lines
+
+    def _field_cell(self, item: structures.Field) -> QWidget:
+        """Create the input of a field with the buttons that go with it."""
+        text = self._values.get(item.key, "")
+        if item.kind == structures.MULTILINE:
+            area = QPlainTextEdit(text)
+            area.setFixedHeight(self._text_height())
+            area.setTabChangesFocus(True)
+            area.textChanged.connect(self._on_field_changed)
+            self._inputs[item.key] = area
+            self._chain.append(area)
+            return area
+        edit = QLineEdit(text or URL_PREFIX if item.kind == "url" else text)
+        edit.textChanged.connect(self._on_field_changed)
+        self._inputs[item.key] = edit
+        self._chain.append(edit)
+        row = QWidget()
+        layout = QHBoxLayout(row)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(4)
+        layout.addWidget(edit, 1)
+        if item.key == "url":
+            edit.textEdited.connect(self._drop_doubled_prefix)
+            self.url = edit
+        elif item.key == "username":
+            self.username = edit
+        elif item.key == "password":
+            self.password = edit
+        buttons: list[QWidget] = []
+        if item.secret and item.kind != structures.MULTILINE:
+            edit.setEchoMode(QLineEdit.EchoMode.Password)
+            show = QPushButton()
+            self._describe_show_button(show, False)
+            show.setCheckable(True)
+            show.toggled.connect(
+                lambda visible, e=edit, b=show: self._toggle_echo(
+                    e, b, visible
+                )
+            )
+            buttons.append(show)
+            if item.key == "password":
+                self.show_button = show
+        if item.key == "password":
+            generate = QPushButton()
+            self._describe(generate, "settings", self.tr("Generate"))
+            generate.clicked.connect(lambda *_: self._generate())
+            buttons.append(generate)
+            self.generate_button = generate
+        if item.kind == "url":
+            self.open_url_button = self._icon_button(
+                "external-link", self.tr("Open in browser"), self._open_url
+            )
+            buttons.append(self.open_url_button)
+        else:
+            tip = (
+                self.tr("Copy user name")
+                if item.key == "username"
+                else self.tr("Copy password")
+                if item.key == "password"
+                else self.tr("Copy")
+            )
+            copy = self._icon_button("copy", tip, lambda e=edit: self._copy(e))
+            self._copy_buttons.append((copy, item.key))
+            buttons.append(copy)
+            if item.key == "username":
+                self.copy_username_button = copy
+            elif item.key == "password":
+                self.copy_password_button = copy
+        for button in buttons:
+            if isinstance(button, QPushButton):
+                button.setAutoDefault(False)
+            button.setFixedSize(34, 26)
+            layout.addWidget(button)
+            self._chain.append(button)
+        if item.key == "password":
+            self.strength = StrengthBar()
+            self.strength.set_password(text)
+            edit.textChanged.connect(self.strength.set_password)
+            holder = QWidget()
+            column = QVBoxLayout(holder)
+            column.setContentsMargins(0, 0, 0, 0)
+            column.setSpacing(2)
+            column.addWidget(row)
+            column.addWidget(self.strength)
+            return holder
+        return row
+
+    def _on_field_changed(self, *_: object) -> None:
+        self._update_buttons()
+        self._validate()
+
+    def _order_tabs(self) -> None:
+        """Make Tab follow the order on the screen."""
+        order: list[QWidget] = [
+            self.info_type,
+            self.structure,
+            self.category,
+            self.name,
+            self.description,
+            *self._chain,
+            self.attachment_list,
+            self.add_attachment_button,
+            self.view_attachment_button,
+            self.open_attachment_button,
+            self.remove_attachment_button,
+            self.expires,
+            self.expires_at,
+            self.icons,
+            self._save,
+            self._cancel,
+        ]
+        for first, second in zip(order, order[1:], strict=False):
+            QWidget.setTabOrder(first, second)
 
     def accept(self) -> None:
         """Save while a notice is shown over the form, then close it.
@@ -226,16 +494,24 @@ class CredentialDialog(QDialog):
 
     def result_credential(self) -> Credential:
         """Return the credential with the values of the form."""
+        shown = structures.structure(self._kind).fields
+        extra = {
+            item.key: self._text(item.key)
+            for item in shown
+            if item.key not in structures.CORE_KEYS and self._text(item.key)
+        }
         return dataclasses.replace(
             self._credential,
             category_id=uuid.UUID(self.category.currentData()),
             name=self.name.text().strip(),
             description=self.description.toPlainText(),
             url=self._url(),
-            username=self.username.text(),
-            password=self.password.text(),
+            username=self._text("username"),
+            password=self._text("password"),
             icon=self.icons.selected_icon(),
             expires_at=self._expires_at(),
+            kind=self._kind,
+            fields=extra,
         )
 
     # Attachments
@@ -248,9 +524,11 @@ class CredentialDialog(QDialog):
         self.attachment_list.setHeaderLabels(
             [self.tr("File"), self.tr("Size")]
         )
-        self.attachment_list.setFixedHeight(112)
+        self.attachment_list.setFixedHeight(94)
         header = self.attachment_list.header()
         header.setStretchLastSection(False)
+        # Tall enough for the tails of letters such as q and g.
+        header.setFixedHeight(header.fontMetrics().height() + 10)
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         self.attachment_list.itemSelectionChanged.connect(
@@ -418,11 +696,13 @@ class CredentialDialog(QDialog):
 
     def _url(self) -> str:
         """Return the typed address; the bare prefix means none."""
-        text = self.url.text().strip()
+        text = self._text("url").strip()
         return "" if text == URL_PREFIX else text
 
     def _drop_doubled_prefix(self, text: str) -> None:
         """Clean an address pasted after the prefilled prefix."""
+        if self.url is None:
+            return
         for scheme in ("https://", "http://"):
             if text.startswith(URL_PREFIX + scheme):
                 self.url.setText(text[len(URL_PREFIX) :])
@@ -435,22 +715,12 @@ class CredentialDialog(QDialog):
         button.clicked.connect(lambda *_: action())
         return button
 
-    @staticmethod
-    def _row(field: QLineEdit, button: QToolButton) -> QHBoxLayout:
-        row = QHBoxLayout()
-        row.addWidget(field, 1)
-        row.addWidget(button)
-        return row
-
     def _update_buttons(self) -> None:
         can_copy = self._clipboard is not None
-        self.copy_username_button.setEnabled(
-            can_copy and bool(self.username.text())
-        )
-        self.copy_password_button.setEnabled(
-            can_copy and bool(self.password.text())
-        )
-        self.open_url_button.setEnabled(web_url(self._url()) is not None)
+        for button, key in self._copy_buttons:
+            button.setEnabled(can_copy and bool(self._text(key)))
+        if self.open_url_button is not None:
+            self.open_url_button.setEnabled(web_url(self._url()) is not None)
 
     def _copy(self, field: QLineEdit) -> None:
         if self._clipboard is not None:
@@ -463,26 +733,38 @@ class CredentialDialog(QDialog):
             QDesktopServices.openUrl(QUrl(url))
 
     def _validate(self) -> None:
-        """Name, user name and password are required."""
-        self._save.setEnabled(
-            bool(self.name.text().strip())
-            and bool(self.username.text().strip())
-            and bool(self.password.text())
-        )
+        """The name and the required fields of the structure are filled."""
+        complete = bool(self.name.text().strip())
+        for item in structures.structure(self._kind).fields:
+            if item.required:
+                text = self._text(item.key)
+                complete = complete and bool(
+                    text if item.secret else text.strip()
+                )
+        self._save.setEnabled(complete)
 
-    def _toggle_password(self, visible: bool) -> None:
-        self.password.setEchoMode(
+    def _toggle_echo(
+        self, edit: QLineEdit, button: QPushButton, visible: bool
+    ) -> None:
+        edit.setEchoMode(
             QLineEdit.EchoMode.Normal
             if visible
             else QLineEdit.EchoMode.Password
         )
-        self._describe_show_button(visible)
+        self._describe_show_button(button, visible)
 
-    def _describe_show_button(self, visible: bool) -> None:
+    def _toggle_password(self, visible: bool) -> None:
+        """Show or hide the password."""
+        if self.password is not None and self.show_button is not None:
+            self._toggle_echo(self.password, self.show_button, visible)
+
+    def _describe_show_button(
+        self, button: QPushButton, visible: bool
+    ) -> None:
         if visible:
-            self._describe(self.show_button, "eye-off", self.tr("Hide"))
+            self._describe(button, "eye-off", self.tr("Hide"))
         else:
-            self._describe(self.show_button, "eye", self.tr("Show"))
+            self._describe(button, "eye", self.tr("Show"))
 
     @staticmethod
     def _describe(button, name: str, tip: str) -> None:
@@ -493,5 +775,8 @@ class CredentialDialog(QDialog):
 
     def _generate(self) -> None:
         dialog = GeneratorDialog(self)
-        if dialog.exec() == QDialog.DialogCode.Accepted:
+        if (
+            dialog.exec() == QDialog.DialogCode.Accepted
+            and self.password is not None
+        ):
             self.password.setText(dialog.password())

@@ -17,8 +17,10 @@ from my_secure_passwords.utils.clipboard import SecretClipboard
 
 PASSWORD = "correct horse battery"
 ICON = ICON_NAMES[0]
-CATEGORY_COLUMN = 3
-NAME, USER, URL = 0, 1, 2
+# Columns of the credential list: Name, Credential structure, User name, URL,
+# Category (the last one is shown only while searching).
+CATEGORY_COLUMN = 4
+NAME, USER, URL = 0, 2, 3
 
 
 class _FakeBoard:

@@ -418,11 +418,11 @@ def test_show_preferences_saves_the_checkbox(
 # Auto-Type in the window
 
 
-def test_autotype_has_the_ctrl_t_shortcut(window):
+def test_autotype_has_the_ctrl_shift_t_shortcut(window):
     assert window.autotype_action.shortcut() == QKeySequence(
         DEFAULTS["autotype"]
     )
-    assert DEFAULTS["autotype"] == "Ctrl+T"
+    assert DEFAULTS["autotype"] == "Ctrl+Shift+T"
 
 
 def test_menu_enables_autotype_for_a_credential(window, service, monkeypatch):

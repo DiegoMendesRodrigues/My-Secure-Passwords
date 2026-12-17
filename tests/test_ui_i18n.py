@@ -466,6 +466,7 @@ SHORTCUT_ACTIONS = [
     "Save (in the edit windows)",
     "Cancel (in the edit windows)",
     "File menu",
+    "Tools menu",
     "Help menu",
     "User manual",
     "Minimize to the system tray",
@@ -496,7 +497,19 @@ HELP_TEXTS = [
     ("AboutDialog", "Developer: {0}"),
 ]
 # These texts may stay the same in some languages, as in Spanish.
-SAME_AS_ENGLISH_OK = {"About", "Restore", "Open URL", "Auto-Type"}
+# Texts whose translation is the English text on purpose: brand names,
+# acronyms and words that are the same in every language.
+SAME_AS_ENGLISH_OK = {
+    "About",
+    "Restore",
+    "Open URL",
+    "Auto-Type",
+    "PIN",
+    "IBAN",
+    "Webmail",
+    "E-mail",
+    "Console",
+}
 HELP_MENU = {
     "pt_BR": (
         "Ajuda",
@@ -575,7 +588,7 @@ def test_help_menu_is_translated(qtbot, service, install, language):
     title, items = HELP_MENU[language]
     window = _window(qtbot, service)
 
-    assert window.menuBar().actions()[1].text() == title
+    assert window.menuBar().actions()[2].text() == title
     assert _menu_items(window.help_menu) == items
     window.wipe()
 
@@ -813,3 +826,139 @@ def test_autotype_and_protection_texts_are_translated(language):
             problems.append(("english", key))
 
     assert problems == []
+
+
+# Credential structures, information types and the security audit
+
+NEW_TEXTS = (
+    ("Structures", "Credit and debit cards"),
+    ("Structures", "Website user name and password"),
+    ("ImportDialog", "Credential structure"),
+    ("ImportDialog", "Details"),
+)
+
+
+def _translated(language: str, context: str | None, source: str) -> list:
+    """Return the entries with a source, in the given context if any."""
+    return [
+        entry
+        for entry in read_ts(I18N / f"{language}.ts")
+        if entry.source == source
+        and (context is None or entry.context == context)
+    ]
+
+
+def _is_finished(entry: Entry) -> bool:
+    return (
+        entry.kind != "unfinished"
+        and bool(entry.translation.strip())
+        and entry.translation != entry.source
+    )
+
+
+@pytest.mark.parametrize("language", ["pt_BR", "es"])
+@pytest.mark.parametrize(
+    ("context", "source"),
+    NEW_TEXTS,
+    ids=[f"{context}:{source}" for context, source in NEW_TEXTS],
+)
+def test_new_texts_are_translated(language, context, source):
+    entries = [
+        entry
+        for entry in read_ts(I18N / f"{language}.ts")
+        if entry.context == context and entry.source == source
+    ]
+    assert entries, f"{source!r} is missing from {language}"
+    assert all(_is_finished(entry) for entry in entries), source
+
+
+@pytest.mark.parametrize("language", ["pt_BR", "es"])
+@pytest.mark.parametrize(
+    "source",
+    [
+        "Credential structure",
+        "Information type",
+        "Security audit",
+        "Security audit…",
+        "Details",
+    ],
+)
+def test_sample_labels_have_a_finished_translation(language, source):
+    entries = _translated(language, None, source)
+    assert entries, f"{source!r} is missing from {language}"
+    assert any(_is_finished(entry) for entry in entries), source
+
+
+@pytest.mark.parametrize("language", ["pt_BR", "es"])
+def test_no_structure_label_is_unfinished(language):
+    catalog = [
+        entry
+        for entry in read_ts(I18N / f"{language}.ts")
+        if entry.context == "Structures"
+    ]
+    assert catalog, "the Structures context is missing"
+    problems = [
+        entry.source
+        for entry in catalog
+        if not _is_finished(entry)
+        and (
+            entry.kind == "unfinished"
+            or not entry.translation.strip()
+            or entry.source not in SAME_AS_ENGLISH_OK
+        )
+    ]
+    assert problems == []
+
+
+def _structure_labels() -> set[str]:
+    from my_secure_passwords.core import structures
+
+    labels = {item.label for item in structures.TYPES}
+    for item in structures.STRUCTURES:
+        labels.add(item.label)
+        labels.update(field.label for field in item.fields)
+    return labels
+
+
+@pytest.mark.parametrize("language", ["pt_BR", "es"])
+def test_every_structure_label_of_the_code_is_in_the_catalog(language):
+    catalog = {
+        entry.source: entry
+        for entry in read_ts(I18N / f"{language}.ts")
+        if entry.context == "Structures"
+    }
+    missing = sorted(
+        label for label in _structure_labels() if label not in catalog
+    )
+    assert missing == []
+
+
+def test_portuguese_card_label_is_the_expected_translation():
+    entries = [
+        entry
+        for entry in read_ts(I18N / "pt_BR.ts")
+        if entry.context == "Structures"
+        and entry.source == "Credit and debit cards"
+    ]
+    assert [entry.translation for entry in entries] == [
+        "Cartões de crédito e débito"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("language", "source", "expected"),
+    [
+        ("pt_BR", "Account name", "Nome da conta"),
+        ("pt_BR", "Password or passphrase", "Senha ou frase secreta"),
+        ("pt_BR", "Record date", "Data do registro"),
+        ("es", "Account name", "Nombre de la cuenta"),
+        ("es", "Password or passphrase", "Contraseña o frase de contraseña"),
+        ("es", "Record date", "Fecha del registro"),
+    ],
+)
+def test_structure_fields_added_for_e_mail_ssh_and_medical(
+    language, source, expected
+):
+    entries = _translated(language, "Structures", source)
+    assert [entry.translation for entry in entries] == [expected]
+    assert all(_is_finished(entry) for entry in entries)

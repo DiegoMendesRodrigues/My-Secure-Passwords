@@ -110,6 +110,7 @@ class ShortcutsDialog(QDialog):
             "save": self.tr("Save (in the edit windows)"),
             "cancel": self.tr("Cancel (in the edit windows)"),
             "file_menu": self.tr("File menu"),
+            "tools_menu": self.tr("Tools menu"),
             "help_menu": self.tr("Help menu"),
             "manual": self.tr("User manual"),
             "minimize": self.tr("Minimize to the system tray"),

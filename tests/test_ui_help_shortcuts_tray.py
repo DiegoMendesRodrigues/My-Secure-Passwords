@@ -51,11 +51,12 @@ SHORTCUTS = [
     ("Copy user name", "Ctrl+B"),
     ("Copy password", "Ctrl+C"),
     ("Open URL", "Ctrl+U"),
-    ("Auto-Type", "Ctrl+T"),
+    ("Auto-Type", "Ctrl+Shift+T"),
     ("Search credentials", "Ctrl+F"),
     ("Save (in the edit windows)", "Ctrl+S"),
     ("Cancel (in the edit windows)", "Esc"),
     ("File menu", "Alt+A"),
+    ("Tools menu", "Ctrl+T"),
     ("Help menu", "Alt+H"),
     ("User manual", "F1"),
     ("Minimize to the system tray", "Ctrl+M"),
@@ -298,10 +299,10 @@ def _category_dialog(qtbot, name="Travel"):
 # Help menu
 
 
-def test_menu_bar_has_file_then_help(make_window):
+def test_menu_bar_has_file_tools_then_help(make_window):
     window = make_window()
     titles = [action.text() for action in window.menuBar().actions()]
-    assert titles == ["File", "Help"]
+    assert titles == ["File", "Tools", "Help"]
 
 
 def test_help_menu_items_and_separator(make_window):

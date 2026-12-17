@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 UI = ROOT / "src" / "my_secure_passwords" / "ui"
+CORE = ROOT / "src" / "my_secure_passwords" / "core"
 FOLDER = ROOT / "assets" / "i18n"
 SOURCE_LANGUAGE = "en"
 # Without the target language in the file, lupdate refuses to update it.
@@ -26,11 +27,14 @@ def sources() -> list[str]:
     They are listed one by one because lupdate crashes when it is given a
     folder on Windows.
     """
-    return sorted(
-        path.relative_to(ROOT).as_posix()
+    files = [
+        path
         for path in UI.rglob("*.py")
         if path.name not in ("__init__.py", "resources_rc.py")
-    )
+    ]
+    # The labels of the credential structures live in the core.
+    files.append(CORE / "structures.py")
+    return sorted(path.relative_to(ROOT).as_posix() for path in files)
 
 
 def tool(name: str, *arguments: str) -> None:

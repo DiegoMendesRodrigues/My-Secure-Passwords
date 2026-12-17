@@ -19,6 +19,7 @@ from my_secure_passwords.core.errors import (
     ValidationError,
 )
 from my_secure_passwords.core.repository import VaultRepository
+from my_secure_passwords.core.structures import DEFAULT_KIND
 from my_secure_passwords.core.vault_format import (
     MAX_ATTACHMENT_BLOB,
     MAX_ATTACHMENT_BYTES,
@@ -53,7 +54,14 @@ _CREDENTIAL_FIELDS = (
 )
 # Added later: records written before them simply lack the keys.
 _OPTIONAL_CATEGORY_FIELDS = ("deleted_at",)
-_OPTIONAL_CREDENTIAL_FIELDS = ("expires_at", "deleted_at")
+_OPTIONAL_CREDENTIAL_FIELDS = (
+    "expires_at",
+    "deleted_at",
+    "kind",
+    "password_changed_at",
+)
+# A mapping of texts, also added later (the fields of the structure).
+_CREDENTIAL_MAP = "fields"
 
 
 def sort_key(name: str) -> tuple[str, str]:
@@ -270,6 +278,21 @@ class VaultService:
         ]
         return sorted(result, key=lambda item: sort_key(item.name))
 
+    def all_credentials(self) -> list[Credential]:
+        """Return every credential outside the trash, in ascending order."""
+        self._key()
+        result = [
+            credential
+            for credential in (
+                self._open_credential(record)
+                for record in self._repository.list_records(
+                    types=(RecordType.CREDENTIAL,)
+                )
+            )
+            if not credential.deleted
+        ]
+        return sorted(result, key=lambda item: sort_key(item.name))
+
     def has_children(self, category_id: uuid.UUID) -> bool:
         """Tell whether a category holds credentials or subcategories.
 
@@ -434,6 +457,8 @@ class VaultService:
         url: str = "",
         username: str = "",
         password: str = "",
+        kind: str = DEFAULT_KIND,
+        fields: dict[str, str] | None = None,
     ) -> Credential:
         """Create a credential inside a category."""
         credential = Credential(
@@ -445,18 +470,29 @@ class VaultService:
             url,
             username,
             password,
+            kind=kind,
+            fields=dict(fields or {}),
         )
         return self.save_credential(credential)
 
     def save_credential(self, credential: Credential) -> Credential:
-        """Store a new or changed credential; a new category moves it."""
+        """Store a new or changed credential; a new category moves it.
+
+        The time the password last changed is kept up to date here.
+        """
+        credential = self._stamp_password(credential)
         record = self._seal(
             RecordType.CREDENTIAL,
             credential.id,
             credential.category_id,
             {
-                name: getattr(credential, name)
-                for name in _CREDENTIAL_FIELDS + _OPTIONAL_CREDENTIAL_FIELDS
+                **{
+                    name: getattr(credential, name)
+                    for name in (
+                        _CREDENTIAL_FIELDS + _OPTIONAL_CREDENTIAL_FIELDS
+                    )
+                },
+                _CREDENTIAL_MAP: dict(credential.fields),
             },
         )
         stored = self._repository.upsert(record, credential.version)
@@ -464,10 +500,32 @@ class VaultService:
             credential, version=stored.version, updated_at=stored.updated_at
         )
 
+    def _stamp_password(self, credential: Credential) -> Credential:
+        """Date a new password, or a changed one, with the current time."""
+        if not credential.password:
+            return credential
+        if credential.version == 0:
+            changed = not credential.password_changed_at
+        else:
+            try:
+                current = self._open_credential(
+                    self._repository.get(credential.id)
+                )
+            except NotFoundError:
+                return credential
+            changed = current.password != credential.password
+        if not changed:
+            return credential
+        return dataclasses.replace(credential, password_changed_at=_now())
+
     def duplicate_credential(self, credential: Credential) -> Credential:
         """Copy every field and attachment of a credential."""
         copy = dataclasses.replace(
-            credential, id=uuid.uuid4(), version=0, updated_at=None
+            credential,
+            id=uuid.uuid4(),
+            version=0,
+            updated_at=None,
+            fields=dict(credential.fields),
         )
         saved = self.save_credential(copy)
         for attachment in self.attachments(credential.id):
@@ -605,7 +663,13 @@ class VaultService:
     ) -> EncryptedRecord:
         """Validate the fields of a record and encrypt them."""
         for name, value in fields.items():
-            if not isinstance(value, str):
+            if name == _CREDENTIAL_MAP:
+                if not isinstance(value, dict) or not all(
+                    isinstance(key, str) and isinstance(item, str)
+                    for key, item in value.items()
+                ):
+                    raise ValidationError(f"{name} must be a mapping of text")
+            elif not isinstance(value, str):
                 raise ValidationError(f"{name} must be text")
         for name in _CATEGORY_FIELDS:
             if not fields[name].strip():
@@ -637,8 +701,12 @@ class VaultService:
         record: EncryptedRecord,
         fields: tuple[str, ...],
         optional: tuple[str, ...] = (),
-    ) -> dict[str, str]:
-        """Decrypt a record and check the shape of its payload."""
+        mapping: str = "",
+    ) -> dict:
+        """Decrypt a record and check the shape of its payload.
+
+        ``mapping`` names an optional key holding a mapping of texts.
+        """
         payload = crypto.open_record(
             self._key(),
             self._vault_id,
@@ -655,10 +723,19 @@ class VaultService:
             isinstance(payload.get(name, ""), str) for name in optional
         ):
             raise IntegrityError(f"record {record.id} is unreadable")
-        return {
+        result: dict = {
             **{name: payload[name] for name in fields},
             **{name: payload.get(name, "") for name in optional},
         }
+        if mapping:
+            value = payload.get(mapping, {})
+            if not isinstance(value, dict) or not all(
+                isinstance(key, str) and isinstance(item, str)
+                for key, item in value.items()
+            ):
+                raise IntegrityError(f"record {record.id} is unreadable")
+            result[mapping] = dict(value)
+        return result
 
     def _open_category(self, record: EncryptedRecord) -> Category:
         """Decrypt a category."""
@@ -706,12 +783,18 @@ class VaultService:
         """Decrypt a credential."""
         if record.parent_id is None:
             raise IntegrityError(f"record {record.id} has no category")
+        values = self._open(
+            record,
+            _CREDENTIAL_FIELDS,
+            _OPTIONAL_CREDENTIAL_FIELDS,
+            _CREDENTIAL_MAP,
+        )
+        # Credentials saved before the structures were a web login.
+        values["kind"] = values["kind"] or DEFAULT_KIND
         return Credential(
             id=record.id,
             category_id=record.parent_id,
             version=record.version,
             updated_at=record.updated_at,
-            **self._open(
-                record, _CREDENTIAL_FIELDS, _OPTIONAL_CREDENTIAL_FIELDS
-            ),
+            **values,
         )
