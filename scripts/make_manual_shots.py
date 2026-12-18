@@ -57,6 +57,7 @@ from my_secure_passwords.ui.views.generator_dialog import (  # noqa: E402
 from my_secure_passwords.ui.views.help_dialogs import (  # noqa: E402
     AboutDialog,
     ShortcutsDialog,
+    UpdateNotice,
 )
 from my_secure_passwords.ui.views.import_dialog import (  # noqa: E402
     ImportMappingDialog,
@@ -509,6 +510,12 @@ def main() -> None:
     pump(0.2)
     shooter.save(about, "about")
     about.close()
+    for newer, name in ((False, "update_current"), (True, "update_newer")):
+        notice = UpdateNotice(newer)
+        notice.show()
+        pump(0.2)
+        shooter.save(notice, name)
+        notice.close()
     password = ChangePasswordDialog()
     password.show()
     pump(0.2)

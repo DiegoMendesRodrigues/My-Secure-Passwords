@@ -37,3 +37,4 @@ web-ext-artifacts/
 website/
 scripts/make_site_shots.py
 scripts/make_share_images.py
+scripts/sync_manual_site.py
