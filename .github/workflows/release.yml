@@ -41,10 +41,17 @@ jobs:
           assert reply["code"] == "app_not_running", reply
       - name: Build the MSIX (unsigned; the Store signs it)
         run: python scripts/build_msix.py
+      - name: Zip the onedir folder (portable copy)
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path pyproject.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
+          Compress-Archive -Path "dist/My Secure Passwords" -DestinationPath "dist/MySecurePasswords_${v}_windows_x64.zip"
       - uses: actions/upload-artifact@v5
         with:
           name: windows
-          path: dist/*.msix
+          path: |
+            dist/*.msix
+            dist/*.zip
 
   linux:
     name: Linux (onedir + tar.gz)
