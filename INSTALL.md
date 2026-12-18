@@ -16,6 +16,25 @@ python -m venv .venv
 
 ## Linux
 
+### Packages (Release page)
+
+Download the package for your distribution from the
+[Releases](https://github.com/DiegoMendesRodrigues/My-Secure-Passwords/releases)
+page. Both install the application in `/opt/my-secure-passwords`, add the
+`my-secure-passwords` command and a menu entry, and bring the Qt libraries
+they need.
+
+- **Debian 12 or later, Ubuntu 22.04 or later, Linux Mint, MX Linux, Pop!_OS
+  and Zorin OS:** `sudo apt install ./my-secure-passwords_0.1.0_amd64.deb`
+- **Fedora:** `sudo dnf install ./my-secure-passwords-0.1.0-1.x86_64.rpm`
+- Any other distribution: the `.tar.gz` archive has an `install.sh`
+  (`./install.sh` for your user, `sudo ./install.sh --system` for everybody).
+
+Each package is installed and started in a Debian 12, Ubuntu 22.04 or Fedora
+container by the release build. Check the download against `SHA256SUMS.txt`.
+
+### From the source code
+
 ```bash
 git clone https://github.com/DiegoMendesRodrigues/My-Secure-Passwords.git
 cd My-Secure-Passwords

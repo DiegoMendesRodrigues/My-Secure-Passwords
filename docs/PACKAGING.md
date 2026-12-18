@@ -9,6 +9,7 @@ is published by itself).
 | Application | `python scripts/build_app.py` | `dist/My Secure Passwords/` (PyInstaller **onedir**) with the application and `msp-native-host` (the host of the Firefox extension, about 2 MB, standard library only) |
 | Windows | `python scripts/build_msix.py` | `dist/MySecurePasswords_<version>_x64.msix` (needs the Windows SDK: `makeappx`, and `signtool` to sign) |
 | Linux | `python scripts/build_linux.py` | `dist/my-secure-passwords-<version>-linux-x86_64.tar.gz` with `install.sh` and a desktop entry |
+| Linux packages | `python scripts/build_linux_packages.py` | `dist/my-secure-passwords_<version>_amd64.deb` (Debian, Ubuntu, Linux Mint, MX Linux, Pop!_OS, Zorin OS) and `dist/my-secure-passwords-<version>-1.x86_64.rpm` (Fedora); needs `dpkg-deb` and `rpmbuild` |
 
 Build on the system you package for (PyInstaller does not cross-compile), in
 an environment made with `pip install ".[dev]"`.
