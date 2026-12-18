@@ -31,6 +31,10 @@ IDLE_SECONDS = 60
 
 # Answers a message: ``(message, peer) -> answer``.
 Handler = Callable[[bytes, str], bytes]
+# Makes the answerer of one client, which keeps that client's state: a
+# callable ``message -> answer`` that may also have ``close()`` (called when
+# the client leaves) and a ``closed`` flag (true ends the client).
+Factory = Callable[[str], Callable[[bytes], bytes]]
 
 
 class ChannelError(OSError):
@@ -51,18 +55,53 @@ def _socket_dir() -> Path:
     return Path(tempfile.gettempdir()) / f"msp-{os.getuid()}"
 
 
-def open_channel(handler: Handler, location: str | None = None):
-    """Return the channel for this system (not started yet)."""
+def open_channel(
+    handler: Handler | None,
+    location: str | None = None,
+    *,
+    factory: Factory | None = None,
+    max_message: int = MAX_MESSAGE,
+    idle_seconds: float = IDLE_SECONDS,
+    name: str = "msp-ssh-agent",
+):
+    """Return the channel for this system (not started yet).
+
+    Give either ``handler`` (one function for every client) or
+    ``factory`` (one answerer per client). ``location`` is the pipe name
+    or the socket path; ``max_message`` and ``idle_seconds`` limit a
+    client; ``name`` labels the threads.
+    """
+    options = {
+        "factory": factory,
+        "max_message": max_message,
+        "idle_seconds": idle_seconds,
+        "name": name,
+    }
     if sys.platform == "win32":
-        return PipeChannel(handler, location or PIPE_NAME)
-    return UnixChannel(handler, location or default_location())
+        return PipeChannel(handler, location or PIPE_NAME, **options)
+    return UnixChannel(handler, location or default_location(), **options)
 
 
 class _Base:
     """What both channels share: the clients and the stop flag."""
 
-    def __init__(self, handler: Handler, location: str) -> None:
+    def __init__(
+        self,
+        handler: Handler | None,
+        location: str,
+        *,
+        factory: Factory | None = None,
+        max_message: int = MAX_MESSAGE,
+        idle_seconds: float = IDLE_SECONDS,
+        name: str = "msp-ssh-agent",
+    ) -> None:
+        if (handler is None) == (factory is None):
+            raise ValueError("give a handler or a factory, not both")
         self._handler = handler
+        self._factory = factory
+        self._max_message = max_message
+        self._idle = idle_seconds
+        self._name = name
         self.location = location
         self._stop = threading.Event()
         self._slots = threading.BoundedSemaphore(MAX_CLIENTS)
@@ -80,7 +119,7 @@ class _Base:
         self._stop.clear()
         self._open()
         self._thread = threading.Thread(
-            target=self._accept_loop, name="msp-ssh-agent", daemon=True
+            target=self._accept_loop, name=self._name, daemon=True
         )
         self._thread.start()
 
@@ -97,20 +136,37 @@ class _Base:
         read: Callable[[int], bytes],
         write: Callable[[bytes], None],
         peer: str,
+        flush: Callable[[], None] | None = None,
     ) -> None:
         """Answer the messages of one client until it leaves."""
-        while not self._stop.is_set():
-            header = read(4)
-            if len(header) < 4:
-                return
-            (size,) = struct.unpack(">I", header)
-            if size == 0 or size > MAX_MESSAGE:
-                return
-            body = read(size)
-            if len(body) < size:
-                return
-            answer = self._handler(body, peer)
-            write(struct.pack(">I", len(answer)) + answer)
+        if self._factory is not None:
+            answerer = self._factory(peer)
+        else:
+            handler = self._handler
+            answerer = lambda body: handler(body, peer)  # noqa: E731
+        try:
+            while not self._stop.is_set():
+                header = read(4)
+                if len(header) < 4:
+                    return
+                (size,) = struct.unpack(">I", header)
+                if size == 0 or size > self._max_message:
+                    return
+                body = read(size)
+                if len(body) < size:
+                    return
+                answer = answerer(body)
+                write(struct.pack(">I", len(answer)) + answer)
+                if getattr(answerer, "closed", False):
+                    # Let the client read the last answer before the
+                    # connection is cut (a pipe drops unread data).
+                    if flush is not None:
+                        flush()
+                    return
+        finally:
+            closer = getattr(answerer, "close", None)
+            if closer is not None:
+                closer()
 
     def _spawn(self, target: Callable[[], None]) -> bool:
         """Run a client in its own thread, if a slot is free."""
@@ -124,7 +180,7 @@ class _Base:
                 self._slots.release()
 
         threading.Thread(
-            target=run, name="msp-ssh-client", daemon=True
+            target=run, name=f"{self._name}-client", daemon=True
         ).start()
         return True
 
@@ -142,8 +198,8 @@ class _Base:
 class UnixChannel(_Base):
     """A Unix socket open only to the user who runs the application."""
 
-    def __init__(self, handler: Handler, location: str) -> None:
-        super().__init__(handler, location)
+    def __init__(self, handler: Handler | None, location: str, **kw) -> None:
+        super().__init__(handler, location, **kw)
         self._server: socket.socket | None = None
 
     def _open(self) -> None:
@@ -220,7 +276,7 @@ class UnixChannel(_Base):
             return ""
 
     def _client(self, client: socket.socket, peer: str) -> None:
-        client.settimeout(IDLE_SECONDS)
+        client.settimeout(self._idle)
 
         def read(count: int) -> bytes:
             data = b""
@@ -242,8 +298,8 @@ class UnixChannel(_Base):
 class PipeChannel(_Base):
     """A named pipe open only to the user who runs the application."""
 
-    def __init__(self, handler: Handler, location: str) -> None:
-        super().__init__(handler, location)
+    def __init__(self, handler: Handler | None, location: str, **kw) -> None:
+        super().__init__(handler, location, **kw)
         self._handles: set[int] = set()
         self._first: int | None = None
         self._lock = threading.Lock()
@@ -303,7 +359,12 @@ class PipeChannel(_Base):
             return data
 
         try:
-            self._serve(read, lambda data: api.write(handle, data), peer)
+            self._serve(
+                read,
+                lambda data: api.write(handle, data),
+                peer,
+                lambda: api.flush(handle),
+            )
         except OSError:
             pass
         finally:
@@ -353,6 +414,7 @@ class _WindowsApi:
         )
         k.WriteFile.argtypes = k.ReadFile.argtypes
         k.CloseHandle.argtypes = (handle,)
+        k.FlushFileBuffers.argtypes = (handle,)
         k.CancelIoEx.argtypes = (handle, ctypes.c_void_p)
         k.DisconnectNamedPipe.argtypes = (handle,)
         k.CreateFileW.restype = handle
@@ -497,6 +559,10 @@ class _WindowsApi:
             handle, data, len(data), self.ctypes.byref(done), None
         ) or done.value != len(data):
             raise OSError("write failed")
+
+    def flush(self, handle: int) -> None:
+        """Wait until the client has read what was written."""
+        self.kernel32.FlushFileBuffers(handle)
 
     def cancel(self, handle: int) -> None:
         self.kernel32.CancelIoEx(handle, None)
