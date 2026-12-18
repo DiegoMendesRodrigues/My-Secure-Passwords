@@ -1,0 +1,72 @@
+{
+  "extensionName": {
+    "message": "My Secure Passwords"
+  },
+  "extensionDescription": {
+    "message": "Preencha os logins dos sites que você visita com as credenciais do seu cofre My Secure Passwords. O cofre fica no aplicativo desktop."
+  },
+  "commandFill": {
+    "message": "Preencher o login desta página"
+  },
+  "pairButton": {
+    "message": "Conectar ao aplicativo"
+  },
+  "retryButton": {
+    "message": "Tentar de novo"
+  },
+  "unpairButton": {
+    "message": "Desconectar este navegador"
+  },
+  "pairingWait": {
+    "message": "Aguardando o aplicativo…"
+  },
+  "pairingCode": {
+    "message": "Confira se o aplicativo mostra este código e permita a conexão lá:"
+  },
+  "unpaired": {
+    "message": "Conecte este navegador ao My Secure Passwords. Abra o aplicativo e desbloqueie o cofre antes."
+  },
+  "pairFailed": {
+    "message": "A conexão não foi aprovada."
+  },
+  "unavailable": {
+    "message": "Abra o My Secure Passwords e desbloqueie o cofre, depois tente de novo. Ligue Ferramentas > Integração com o navegador se ainda não ligou."
+  },
+  "hostMissing": {
+    "message": "Os arquivos de conexão não estão instalados. No My Secure Passwords, abra Ferramentas > Integração com o navegador e instale-os."
+  },
+  "failed": {
+    "message": "Algo deu errado. Tente de novo."
+  },
+  "badPage": {
+    "message": "Esta página não pode ser preenchida."
+  },
+  "noMatch": {
+    "message": "Nenhuma credencial para $host$.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "chooseAccount": {
+    "message": "Escolha a conta a usar em $host$:",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "filling": {
+    "message": "Preenchendo…"
+  },
+  "denied": {
+    "message": "O aplicativo não permitiu."
+  },
+  "noForm": {
+    "message": "Nenhum formulário de login encontrado nesta página."
+  },
+  "moved": {
+    "message": "A página mudou enquanto você escolhia. Nada foi preenchido."
+  }
+}

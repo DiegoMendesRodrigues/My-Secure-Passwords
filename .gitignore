@@ -28,3 +28,7 @@ config.php
 
 # Local assistant instructions
 CLAUDE.md
+
+# JavaScript tooling
+node_modules/
+web-ext-artifacts/

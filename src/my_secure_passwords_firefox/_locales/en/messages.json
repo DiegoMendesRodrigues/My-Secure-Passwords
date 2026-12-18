@@ -1,0 +1,72 @@
+{
+  "extensionName": {
+    "message": "My Secure Passwords"
+  },
+  "extensionDescription": {
+    "message": "Fill the logins of the sites you visit with the credentials of your My Secure Passwords vault. The vault stays in the desktop application."
+  },
+  "commandFill": {
+    "message": "Fill the login of this page"
+  },
+  "pairButton": {
+    "message": "Connect to the application"
+  },
+  "retryButton": {
+    "message": "Try again"
+  },
+  "unpairButton": {
+    "message": "Disconnect this browser"
+  },
+  "pairingWait": {
+    "message": "Waiting for the application…"
+  },
+  "pairingCode": {
+    "message": "Check that the application shows this code, then allow the connection there:"
+  },
+  "unpaired": {
+    "message": "Connect this browser to My Secure Passwords. Open the application and unlock your vault first."
+  },
+  "pairFailed": {
+    "message": "The connection was not approved."
+  },
+  "unavailable": {
+    "message": "Open My Secure Passwords and unlock your vault, then try again. Turn on Tools > Browser integration if you have not."
+  },
+  "hostMissing": {
+    "message": "The connection files are not installed. In My Secure Passwords, open Tools > Browser integration and install them."
+  },
+  "failed": {
+    "message": "Something went wrong. Try again."
+  },
+  "badPage": {
+    "message": "This page cannot be filled."
+  },
+  "noMatch": {
+    "message": "No credentials for $host$.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "chooseAccount": {
+    "message": "Choose the account to use on $host$:",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "filling": {
+    "message": "Filling…"
+  },
+  "denied": {
+    "message": "The application did not allow it."
+  },
+  "noForm": {
+    "message": "No login form was found on this page."
+  },
+  "moved": {
+    "message": "The page changed while you were choosing. Nothing was filled."
+  }
+}

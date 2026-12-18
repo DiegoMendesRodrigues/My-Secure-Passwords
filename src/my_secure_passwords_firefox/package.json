@@ -1,0 +1,17 @@
+{
+  "name": "my-secure-passwords-firefox",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Firefox extension of My Secure Passwords (development tools only; the extension has no runtime dependencies).",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "test": "node --test \"../../tests/js/*.test.mjs\"",
+    "lint": "web-ext lint --source-dir .",
+    "build": "web-ext build --source-dir . --artifacts-dir ../../dist/firefox --ignore-files package.json package-lock.json node_modules"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0",
+    "web-ext": "^8.0.0"
+  }
+}
