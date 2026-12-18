@@ -597,10 +597,10 @@ class CredentialDialog(QDialog):
             self.remove_attachment_button,
         ):
             button.setEnabled(chosen)
-        # View only what the viewer can show: pictures and text.
+        # View only what the viewer can show (see attachment_viewer).
         selected = self._selected_file()
         self.view_attachment_button.setEnabled(
-            selected is not None and can_preview(selected[1])
+            selected is not None and can_preview(selected[1], selected[0])
         )
 
     def add_attachment(self) -> None:
@@ -639,7 +639,7 @@ class CredentialDialog(QDialog):
     def view_attachment(self) -> None:
         """Show the selected file inside the application."""
         chosen = self._selected_file()
-        if chosen is not None and can_preview(chosen[1]):
+        if chosen is not None and can_preview(chosen[1], chosen[0]):
             viewer = AttachmentViewer(chosen[0], chosen[1], self)
             viewer.exec()
             viewer.deleteLater()

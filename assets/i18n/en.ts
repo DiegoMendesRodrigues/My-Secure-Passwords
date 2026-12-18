@@ -31,8 +31,44 @@
 <context>
     <name>AttachmentViewer</name>
     <message>
+        <source>Zoom out</source>
+        <translation>Zoom out</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>Zoom in</translation>
+    </message>
+    <message>
+        <source>Back to 100%</source>
+        <translation>Back to 100%</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Full screen</translation>
+    </message>
+    <message>
+        <source>Show the document full screen</source>
+        <translation>Show the document full screen</translation>
+    </message>
+    <message>
         <source>This file cannot be shown here.</source>
         <translation>This file cannot be shown here.</translation>
+    </message>
+    <message>
+        <source>Slide {0}</source>
+        <translation>Slide {0}</translation>
+    </message>
+    <message>
+        <source>Only the first {0} rows and {1} columns are shown.</source>
+        <translation>Only the first {0} rows and {1} columns are shown.</translation>
+    </message>
+    <message>
+        <source>Exit full screen</source>
+        <translation>Exit full screen</translation>
+    </message>
+    <message>
+        <source>Back to the window</source>
+        <translation>Back to the window</translation>
     </message>
     <message>
         <source>Close</source>

@@ -16,7 +16,8 @@ QToolButton:hover, QPushButton:hover {
 QToolButton:disabled, QPushButton:disabled {
     background: $border; color: $muted;
 }
-QLineEdit, QPlainTextEdit, QSpinBox, QComboBox, QTreeWidget, QListWidget {
+QLineEdit, QPlainTextEdit, QTextEdit, QSpinBox, QComboBox, QTreeWidget,
+QListWidget, QTableWidget {
     background: $field; color: $fg; border: 1px solid $border;
     border-radius: 6px;
     padding: 4px; selection-background-color: $accent;
@@ -25,6 +26,8 @@ QLineEdit, QPlainTextEdit, QSpinBox, QComboBox, QTreeWidget, QListWidget {
 QLineEdit:focus, QPlainTextEdit:focus, QSpinBox:focus, QComboBox:focus {
     border: 1px solid $highlight;
 }
+/* Lists use a font 2 px larger (10 pt = 13.33 px; 11.5 pt = 15.33 px). */
+QTreeWidget, QListWidget, QHeaderView { font-size: 11.5pt; }
 QTreeWidget::item { padding: 4px 2px; }
 QTreeWidget, QListWidget { outline: 0; }
 QTreeWidget::item:selected, QListWidget::item:selected {
