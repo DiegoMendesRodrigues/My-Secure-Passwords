@@ -22,13 +22,13 @@
 <h2><a name="start">2. Getting started</a></h2>
 <h3>2.1 Creating your vault</h3>
 <p>The first time you open the application there is no vault yet. The start window shows the path where the vault will be created (by default <i>Documents\My Secure Passwords\vault.msp</i>). Type the master password twice. The bar under the first field shows how strong it is: aim for green. The master password needs at least 8 characters, but a long phrase is much better. Then press <b>Create vault</b>.</p>
-<p align="center"><img src="create_vault.png" width="650"></p>
+<p align="center"><img src="create_vault.png" width="650" alt="Creating a vault: master password, repetition and strength bar."></p>
 <p align="center"><i>Creating a vault: master password, repetition and strength bar.</i></p>
 <p><b>Warning:</b> the master password cannot be recovered. Write it down and keep it in a safe place.</p>
 
 <h3>2.2 Unlocking the vault</h3>
 <p>The next times, the application reopens the last vault you used. Type the master password and press <b>Unlock</b>. <b>Cancel</b> closes the application.</p>
-<p align="center"><img src="unlock.png" width="650"></p>
+<p align="center"><img src="unlock.png" width="650" alt="The unlock window."></p>
 <p align="center"><i>The unlock window.</i></p>
 
 <h3>2.3 Other vaults, backups and the web service</h3>
@@ -39,21 +39,21 @@
 <li><b>Restore a backup...</b>: create a new vault file from a backup (an existing vault is never overwritten);</li>
 <li><b>Use the web service...</b>: keep the vault on a web service (see chapter 14).</li>
 </ul>
-<p>The vault is a single file. Make copies of it (or use <i>File &gt; Back up the vault...</i>) so that a broken disk does not take your passwords with it.</p>
+<p>The vault is a single file. Make copies of it (or use <i>File <span style="color:#1B98E0">&rarr;</span> Back up the vault...</i>) so that a broken disk does not take your passwords with it.</p>
 
 <h2><a name="main">3. The main window</a></h2>
 <p>On the left are the <b>categories</b>; on the right are the <b>credentials</b> of the selected category. The search box above the credentials looks in all categories.</p>
-<p align="center"><img src="main.png" width="980"></p>
+<p align="center"><img src="main.png" width="980" alt="The main window."></p>
 <p align="center"><i>The main window.</i></p>
 <p>The toolbar has only icons; hold the pointer over one to see its name. On the left: <b>New category</b> and <b>New credential</b>. On the right: <b>Trash</b> and <b>Lock</b>. The selected item is shown in bold. Press <b>Tab</b> and <b>Shift+Tab</b> to move between the two lists, and <b>Enter</b> to edit the selected item.</p>
 
 <h3>The menus</h3>
 <table border="1" cellspacing="0" cellpadding="6">
-<tr><td valign="top"><img src="menu_file.png" width="235"></td>
+<tr><td valign="top"><img src="menu_file.png" width="235" alt="File"></td>
 <td valign="top"><b>File</b> (Alt+F): import and export credentials, back up the vault, move the vault to the web service or to a local file, the trash and the preferences.</td></tr>
-<tr><td valign="top"><img src="menu_tools.png" width="177"></td>
+<tr><td valign="top"><img src="menu_tools.png" width="177" alt="Tools"></td>
 <td valign="top"><b>Tools</b> (Ctrl+T): the security audit, the leak check, the saved leak reports and the SSH agent switch.</td></tr>
-<tr><td valign="top"><img src="menu_help.png" width="162"></td>
+<tr><td valign="top"><img src="menu_help.png" width="162" alt="Help"></td>
 <td valign="top"><b>Help</b> (Alt+H): this manual (F1), the keyboard shortcuts, the About window and the update check.</td></tr>
 </table>
 <p>When you minimize the window (button or Ctrl+M), the application goes to the system tray. Click its icon to restore it. The tray menu has <b>Restore</b>, <b>Lock</b> and <b>Quit</b>.</p>
@@ -62,13 +62,13 @@
 <p>Categories organize your credentials. A category can contain subcategories, but only <b>one level</b> deep (a root and a sublevel). Categories are listed in ascending order, ignoring case and accents.</p>
 <ul>
 <li><b>Create:</b> the <i>New category</i> button, Ctrl+Shift+N, or right-click the category area and choose <b>New category</b>.</li>
-<li><b>Edit:</b> double-click, press Enter, or right-click &gt; <b>Edit</b>. You can change the name, the icon (120 icons to choose from) and the parent category.</li>
-<li><b>Duplicate:</b> right-click &gt; <b>Duplicate</b>. Only the name and the icon are copied.</li>
-<li><b>Delete:</b> right-click &gt; <b>Delete</b>. A category can only be deleted when it has no credentials and no subcategories; otherwise the option is disabled. It goes to the trash.</li>
+<li><b>Edit:</b> double-click, press Enter, or right-click <span style="color:#1B98E0">&rarr;</span> <b>Edit</b>. You can change the name, the icon (120 icons to choose from) and the parent category.</li>
+<li><b>Duplicate:</b> right-click <span style="color:#1B98E0">&rarr;</span> <b>Duplicate</b>. Only the name and the icon are copied.</li>
+<li><b>Delete:</b> right-click <span style="color:#1B98E0">&rarr;</span> <b>Delete</b>. A category can only be deleted when it has no credentials and no subcategories; otherwise the option is disabled. It goes to the trash.</li>
 </ul>
-<p align="center"><img src="category.png" width="420"></p>
+<p align="center"><img src="category.png" width="420" alt="The category window."></p>
 <p align="center"><i>The category window.</i></p>
-<p align="center"><img src="menu_category.png" width="107"></p>
+<p align="center"><img src="menu_category.png" width="107" alt="The menu of a category."></p>
 <p align="center"><i>The menu of a category.</i></p>
 
 <h2><a name="credentials">5. Credentials</a></h2>
@@ -82,7 +82,7 @@
 <li><b>Attachments</b>, <b>Expiration</b> and the <b>Icon</b>.</li>
 </ol>
 <p>Press <b>Save</b> (Ctrl+S) to store it or <b>Cancel</b> (Esc) to leave without saving.</p>
-<p align="center"><img src="credential_new.png" width="820"></p>
+<p align="center"><img src="credential_new.png" width="820" alt="A new credential: the information type and the structure come first."></p>
 <p align="center"><i>A new credential: the information type and the structure come first.</i></p>
 
 <h3>5.2 Information types and structures</h3>
@@ -99,12 +99,12 @@
 
 <h3>5.3 Website logins</h3>
 <p>The <b>Website</b> field starts with <i>https://</i>. The <b>User name</b> and <b>Password</b> are required. Next to the password there are three buttons: show the password (eye), generate a password (gear, see chapter 6) and copy. The bar under the password shows its strength from 0 to 10.</p>
-<p align="center"><img src="credential_web.png" width="820"></p>
+<p align="center"><img src="credential_web.png" width="820" alt="A website login."></p>
 <p align="center"><i>A website login.</i></p>
 
 <h3>5.4 Cards and other structures</h3>
 <p>Each structure has its own fields. For example, a card has holder, number, expiry date, security code, PIN and bank. Secret fields (such as the code and the PIN) are hidden until you press the eye button. A copy button sits next to each field. Fields marked with * are required.</p>
-<p align="center"><img src="credential_card.png" width="820"></p>
+<p align="center"><img src="credential_card.png" width="820" alt="A credit card."></p>
 <p align="center"><i>A credit card.</i></p>
 
 <h3>5.5 Attachments</h3>
@@ -116,7 +116,7 @@
 
 <h3>5.7 Working with a credential</h3>
 <p>Right-click a credential to see its menu. Double-click it (or press Enter) to edit.</p>
-<p align="center"><img src="menu_credential.png" width="118"></p>
+<p align="center"><img src="menu_credential.png" width="118" alt="The menu of a credential."></p>
 <p align="center"><i>The menu of a credential.</i></p>
 <ul>
 <li><b>Copy user name</b> (Ctrl+B) and <b>Copy password</b> (Ctrl+C): a small <i>Copied</i> balloon appears. The clipboard is erased after 30 seconds;</li>
@@ -128,19 +128,19 @@
 
 <h2><a name="generator">6. The password generator</a></h2>
 <p>Press the gear button next to a password. Choose the <b>length</b> (8 to 32) and the kinds of characters: uppercase, lowercase, numbers, special characters and Latin (accented) characters. The generated password never has spaces or the isolated characters <b>' " ` &acute; ^ ~ &uml; , .</b>. Press <b>Generate another</b> for a new one. The bar shows the strength from 0 (red) to 10 (green). Accept to use it.</p>
-<p align="center"><img src="generator.png" width="420"></p>
+<p align="center"><img src="generator.png" width="420" alt="The password generator."></p>
 <p align="center"><i>The password generator.</i></p>
 
 <h2><a name="search">7. Search and sorting</a></h2>
 <p>Press Ctrl+F or click the search box and type: the application looks in the name, description, URL, user name and structure of every credential, in all categories (never in the password). Click a column title to sort by it. The list is always shown without regard to case and accents.</p>
 
 <h2><a name="trash">8. The trash</a></h2>
-<p>Deleting a category or a credential only moves it to the trash (<i>File &gt; Trash...</i> or the trash button). There is no automatic deletion. In the trash you can <b>Restore</b> items (restoring a credential also restores its category, if that is in the trash too), <b>Delete permanently</b> the selected ones, or <b>Empty trash</b>. Permanent deletion always asks for confirmation and cannot be undone.</p>
-<p align="center"><img src="trash.png" width="560"></p>
+<p>Deleting a category or a credential only moves it to the trash (<i>File <span style="color:#1B98E0">&rarr;</span> Trash...</i> or the trash button). There is no automatic deletion. In the trash you can <b>Restore</b> items (restoring a credential also restores its category, if that is in the trash too), <b>Delete permanently</b> the selected ones, or <b>Empty trash</b>. Permanent deletion always asks for confirmation and cannot be undone.</p>
+<p align="center"><img src="trash.png" width="560" alt="The trash."></p>
 <p align="center"><i>The trash.</i></p>
 
 <h2><a name="audit">9. Security audit</a></h2>
-<p><i>Tools &gt; Security audit...</i> checks the passwords of your credentials and gives an overall score from 0 to 100:</p>
+<p><i>Tools <span style="color:#1B98E0">&rarr;</span> Security audit...</i> checks the passwords of your credentials and gives an overall score from 0 to 100:</p>
 <ul>
 <li><b>Weak</b> passwords (strength below 5);</li>
 <li><b>Reused</b> passwords, shown in groups;</li>
@@ -148,15 +148,15 @@
 <li><b>Expired</b> credentials and those <b>about to expire</b> (30 days).</li>
 </ul>
 <p>Credentials in the trash are left out. Nothing is saved and no password appears in the report. Double-click a credential to edit it and fix the problem.</p>
-<p align="center"><img src="audit.png" width="620"></p>
+<p align="center"><img src="audit.png" width="620" alt="The security audit."></p>
 <p align="center"><i>The security audit.</i></p>
 
 <h2><a name="leaks">10. Leak check</a></h2>
-<p><i>Tools &gt; Leak check...</i> compares your passwords with the Have I Been Pwned list of passwords that appeared in data leaks. Your passwords stay private: only the <b>first 5 characters of a one-way hash</b> of each password are sent, and the comparison is made on your computer. The application asks for your approval each time it runs.</p>
-<p>The result is a report with the credentials whose password was found and how many times. <b>The report is saved in the vault</b> (encrypted, with names and counts only, never a password) so you can read it again later in <i>Tools &gt; Saved leak reports...</i>, where you can open or delete each one. Change the passwords listed in a report and never use them again.</p>
-<p align="center"><img src="breach_report.png" width="620"></p>
+<p><i>Tools <span style="color:#1B98E0">&rarr;</span> Leak check...</i> compares your passwords with the Have I Been Pwned list of passwords that appeared in data leaks. Your passwords stay private: only the <b>first 5 characters of a one-way hash</b> of each password are sent, and the comparison is made on your computer. The application asks for your approval each time it runs.</p>
+<p>The result is a report with the credentials whose password was found and how many times. <b>The report is saved in the vault</b> (encrypted, with names and counts only, never a password) so you can read it again later in <i>Tools <span style="color:#1B98E0">&rarr;</span> Saved leak reports...</i>, where you can open or delete each one. Change the passwords listed in a report and never use them again.</p>
+<p align="center"><img src="breach_report.png" width="620" alt="A leak check report."></p>
 <p align="center"><i>A leak check report.</i></p>
-<p align="center"><img src="breach_history.png" width="560"></p>
+<p align="center"><img src="breach_history.png" width="560" alt="The saved leak reports."></p>
 <p align="center"><i>The saved leak reports.</i></p>
 
 <h2><a name="ssh">11. SSH keys, terminal and agent</a></h2>
@@ -166,26 +166,26 @@
 <li>With a private key, the key is used to log in, and the Password field is its passphrase (it is never sent to the server);</li>
 <li>Without a key, the password logs in.</li>
 </ul>
-<p align="center"><img src="credential_ssh.png" width="820"></p>
+<p align="center"><img src="credential_ssh.png" width="820" alt="An SSH keys credential."></p>
 <p align="center"><i>An SSH keys credential.</i></p>
 
 <h3>11.2 The SSH terminal</h3>
 <p>Right-click the credential and choose <b>Connect with SSH</b> (Ctrl+Shift+H). A terminal window opens, shows the command it runs (<i>$ ssh user@server</i>), connects and gives you the shell of the server. You can open one window for each server. Copy with <b>Ctrl+Shift+C</b>, paste with <b>Ctrl+Shift+V</b> and scroll with the mouse wheel.</p>
 <p>The first time you connect to a server, the application shows its <b>key fingerprint</b>. Check it with the administrator of the server if you can, and accept only if it is right. The accepted keys are remembered. If the key of a known server changes, the application warns you of a possible attack and continues only if you confirm it. Locking the vault closes all the terminals.</p>
-<p align="center"><img src="ssh_host_key.png" width="508"></p>
+<p align="center"><img src="ssh_host_key.png" width="508" alt="The first connection to a server."></p>
 <p align="center"><i>The first connection to a server.</i></p>
-<p align="center"><img src="ssh_terminal.png" width="760"></p>
+<p align="center"><img src="ssh_terminal.png" width="760" alt="The SSH terminal."></p>
 <p align="center"><i>The SSH terminal.</i></p>
 
 <h3>11.3 The SSH agent</h3>
-<p>The SSH agent lets other programs, such as <b>ssh</b> and <b>git</b>, sign in with the private keys of your SSH keys credentials, without the keys ever leaving the application or going to a file. It is <b>off by default</b>. Turn it on in <i>Tools &gt; SSH agent</i> or in the preferences. It works only while the vault is unlocked; a status line shows <i>SSH agent running</i>.</p>
+<p>The SSH agent lets other programs, such as <b>ssh</b> and <b>git</b>, sign in with the private keys of your SSH keys credentials, without the keys ever leaving the application or going to a file. It is <b>off by default</b>. Turn it on in <i>Tools <span style="color:#1B98E0">&rarr;</span> SSH agent</i> or in the preferences. It works only while the vault is unlocked; a status line shows <i>SSH agent running</i>.</p>
 <p>Point the SSH client to the agent address shown in the preferences:</p>
 <ul>
 <li><b>Windows:</b> add <i>IdentityAgent \\.\pipe\msp-ssh-agent</i> to the file <i>~/.ssh/config</i>;</li>
 <li><b>Linux:</b> set the variable <i>SSH_AUTH_SOCK</i> to the path shown.</li>
 </ul>
 <p>Every time a program asks to sign, the application asks you: <b>Allow once</b>, <b>Allow for N minutes</b> (you choose N in the preferences) or <b>Deny</b>. Locking the vault or closing the application ends the agent and forgets the keys.</p>
-<p align="center"><img src="ssh_agent_question.png" width="425"></p>
+<p align="center"><img src="ssh_agent_question.png" width="425" alt="The question before each signature."></p>
 <p align="center"><i>The question before each signature.</i></p>
 
 <h2><a name="autotype">12. Auto-Type</a></h2>
@@ -193,34 +193,34 @@
 
 <h2><a name="transfer">13. Import, export and backup</a></h2>
 <h3>13.1 Importing</h3>
-<p><i>File &gt; Import credentials...</i> reads CSV and XLSX lists and the exports of other password managers: generic XML, KeePass (1.x XML and CSV, 2.x XML), KeePassX XML, nPassword, 1Password (1pux and CSV), 1Password Pro, LastPass CSV, Passphrase Keeper and CodeWallet. The format is recognized from the content. Any other CSV passes through a window where you tell which column goes to each field.</p>
-<p align="center"><img src="import_mapping.png" width="560"></p>
+<p><i>File <span style="color:#1B98E0">&rarr;</span> Import credentials...</i> reads CSV and XLSX lists and the exports of other password managers: generic XML, KeePass (1.x XML and CSV, 2.x XML), KeePassX XML, nPassword, 1Password (1pux and CSV), 1Password Pro, LastPass CSV, Passphrase Keeper and CodeWallet. The format is recognized from the content. Any other CSV passes through a window where you tell which column goes to each field.</p>
+<p align="center"><img src="import_mapping.png" width="560" alt="Choosing the columns of the file."></p>
 <p align="center"><i>Choosing the columns of the file.</i></p>
 <p>Each row needs a name, a user name and a password (the URL is optional). Rows without them are skipped and listed. Rows that already exist in the vault (same category, name, URL, user name and password) are skipped too, so importing the same file twice does not duplicate anything. Categories that do not exist are created, and rows without a category go to <b>Imported</b>. At the end a text report (without passwords) is saved in the same folder as the file.</p>
 <h3>13.2 Exporting</h3>
-<p><i>File &gt; Export credentials...</i> writes CSV or XLSX. These files are <b>not encrypted</b>: the application warns you and asks for confirmation. Delete the file as soon as you no longer need it.</p>
+<p><i>File <span style="color:#1B98E0">&rarr;</span> Export credentials...</i> writes CSV or XLSX. These files are <b>not encrypted</b>: the application warns you and asks for confirmation. Delete the file as soon as you no longer need it.</p>
 <h3>13.3 Backing up and restoring</h3>
-<p><i>File &gt; Back up the vault...</i> creates an encrypted backup (<i>.mspbackup</i>) of the whole vault. It is protected by the master password you have <b>at the time of the backup</b>. To restore it, use <i>Restore a backup...</i> in the start window; it creates a new vault file and never overwrites an existing one.</p>
+<p><i>File <span style="color:#1B98E0">&rarr;</span> Back up the vault...</i> creates an encrypted backup (<i>.mspbackup</i>) of the whole vault. It is protected by the master password you have <b>at the time of the backup</b>. To restore it, use <i>Restore a backup...</i> in the start window; it creates a new vault file and never overwrites an existing one.</p>
 
 <h2><a name="web">14. The web service</a></h2>
 <p>Instead of a file on your computer, the vault can live on a web service. Everything stays on the service (there is no local copy) and the service only stores encrypted data: it never receives your master password or your keys.</p>
 <p>In the start window choose <b>Use the web service...</b>. Type the <b>address</b> of the service (it must be https; http is accepted only for your own computer) and either the <b>access token</b> of an existing vault or an <b>invite code</b> to create a new one (the administrator of the service gives it to you). When you create a vault the application generates the access token, saves it in the secure store of your system (Windows Credential Manager or the Linux Secret Service) and shows it <b>only once</b>: keep a copy.</p>
-<p align="center"><img src="web_service.png" width="560"></p>
+<p align="center"><img src="web_service.png" width="560" alt="Connecting to the web service."></p>
 <p align="center"><i>Connecting to the web service.</i></p>
-<p>Use <i>File &gt; Move the vault to the web service...</i> or <i>Move the vault to a local file...</i> to move a vault from one place to the other. The copy keeps the same master password and is checked record by record. The old local file is renamed, never deleted, and the copy on the service is not deleted when you go back to a file.</p>
+<p>Use <i>File <span style="color:#1B98E0">&rarr;</span> Move the vault to the web service...</i> or <i>Move the vault to a local file...</i> to move a vault from one place to the other. The copy keeps the same master password and is checked record by record. The old local file is renamed, never deleted, and the copy on the service is not deleted when you go back to a file.</p>
 
 <h2><a name="settings">15. Preferences, shortcuts and help</a></h2>
 <h3>15.1 Preferences</h3>
-<p><i>File &gt; Preferences...</i> sets the <b>theme</b> (follow the system, light or dark), the <b>color</b> (blue, green, red or dark gray), the <b>language</b> (follow the system, English, Brazilian Portuguese, European Portuguese, Spanish, French or German), the process protection (blocks screen capture and memory reading), the SSH agent and the time a key stays allowed, and opens the change of the master password. Changing the language rebuilds the window without locking the vault.</p>
-<p align="center"><img src="preferences.png" width="560"></p>
+<p><i>File <span style="color:#1B98E0">&rarr;</span> Preferences...</i> sets the <b>theme</b> (follow the system, light or dark), the <b>color</b> (blue, green, red or dark gray), the <b>language</b> (follow the system, English, Brazilian Portuguese, European Portuguese, Spanish, French or German), the process protection (blocks screen capture and memory reading), the SSH agent and the time a key stays allowed, and opens the change of the master password. Changing the language rebuilds the window without locking the vault.</p>
+<p align="center"><img src="preferences.png" width="560" alt="The preferences."></p>
 <p align="center"><i>The preferences.</i></p>
 <h3>15.2 Changing the master password</h3>
 <p>Use <b>Change master password...</b> in the preferences. Type the current password and the new one twice. Only the key that protects your data is re-encrypted, so it is quick, and the vault contents do not change.</p>
-<p align="center"><img src="change_password.png" width="420"></p>
+<p align="center"><img src="change_password.png" width="420" alt="Changing the master password."></p>
 <p align="center"><i>Changing the master password.</i></p>
 <h3>15.3 Keyboard shortcuts</h3>
-<p><i>Help &gt; Keyboard shortcuts</i> lists them all, and you can change them there.</p>
-<p align="center"><img src="shortcuts.png" width="500"></p>
+<p><i>Help <span style="color:#1B98E0">&rarr;</span> Keyboard shortcuts</i> lists them all, and you can change them there.</p>
+<p align="center"><img src="shortcuts.png" width="500" alt="The keyboard shortcuts."></p>
 <p align="center"><i>The keyboard shortcuts.</i></p>
 <table border="1" cellspacing="0" cellpadding="4">
 <tr><td>Ctrl+L</td><td>Lock</td><td>Ctrl+N</td><td>New credential</td></tr>
@@ -233,15 +233,15 @@
 <tr><td>Ctrl+S</td><td>Save (in the forms)</td><td>Esc</td><td>Cancel (in the forms)</td></tr>
 </table>
 <h3>15.4 About</h3>
-<p><i>Help &gt; About</i> shows the name, version, license (GPL-3.0), web site, repository and e-mail of the application.</p>
-<p align="center"><img src="about.png" width="420"></p>
+<p><i>Help <span style="color:#1B98E0">&rarr;</span> About</i> shows the name, version, license (GPL-3.0), web site, repository and e-mail of the application.</p>
+<p align="center"><img src="about.png" width="420" alt="The About window."></p>
 <p align="center"><i>The About window.</i></p>
 
 <h3>15.5 Check for updates</h3>
-<p><i>Help &gt; Check for updates</i>: Asks the project web site which version is the latest. Nothing about you or your vault is sent, only a request for a public page. If the installed version is the latest, a message says so. If the number differs, the window offers a <b>Download</b> button, which opens the project web site in your browser; the application downloads and installs nothing by itself. It runs only when you choose it.</p>
-<p align="center"><img src="update_current.png" width="268"></p>
+<p><i>Help <span style="color:#1B98E0">&rarr;</span> Check for updates</i>: Asks the project web site which version is the latest. Nothing about you or your vault is sent, only a request for a public page. If the installed version is the latest, a message says so. If the number differs, the window offers a <b>Download</b> button, which opens the project web site in your browser; the application downloads and installs nothing by itself. It runs only when you choose it.</p>
+<p align="center"><img src="update_current.png" width="268" alt="The installed version is the latest."></p>
 <p align="center"><i>The installed version is the latest.</i></p>
-<p align="center"><img src="update_newer.png" width="348"></p>
+<p align="center"><img src="update_newer.png" width="348" alt="A newer version is available."></p>
 <p align="center"><i>A newer version is available.</i></p>
 
 <h2><a name="security">16. How your data is protected</a></h2>
@@ -259,7 +259,7 @@
 <p>The Firefox extension fills your logins on the web pages, saves the new ones and generates passwords. <b>The vault never leaves the application</b>: the extension keeps no copy of your data, and the application has to be open with the vault unlocked.</p>
 <h3>17.1 Connecting</h3>
 <ol>
-<li>In the application open <b>Tools &gt; Browser integration</b>, switch it on and install the connection files.</li>
+<li>In the application open <b>Tools <span style="color:#1B98E0">&rarr;</span> Browser integration</b>, switch it on and install the connection files.</li>
 <li>Install the extension in Firefox, click its icon and choose <b>Connect to the application</b>.</li>
 <li>The extension shows a six-digit code. Check that the application shows the <b>same code</b> and allow the connection there. Up to 8 browsers can be connected, and each can be disconnected in the same window.</li>
 </ol>

@@ -22,13 +22,13 @@
 <h2><a name="start">2. Premiers pas</a></h2>
 <h3>2.1 Créer votre coffre</h3>
 <p>La première fois que vous ouvrez l'application, il n'existe pas encore de coffre. La fenêtre de démarrage affiche le chemin où le coffre sera créé (par défaut <i>Documents\My Secure Passwords\vault.msp</i>). Saisissez le mot de passe principal deux fois. La barre sous le premier champ indique sa robustesse : visez le vert. Le mot de passe principal doit comporter au moins 8 caractères, mais une longue phrase est bien meilleure. Appuyez ensuite sur <b>Créer le coffre-fort</b>.</p>
-<p align="center"><img src="create_vault.png" width="650"></p>
+<p align="center"><img src="create_vault.png" width="650" alt="Création d&#x27;un coffre : mot de passe principal, répétition et barre de robustesse."></p>
 <p align="center"><i>Création d'un coffre : mot de passe principal, répétition et barre de robustesse.</i></p>
 <p><b>Attention :</b> le mot de passe principal ne peut pas être récupéré. Notez-le et conservez-le en lieu sûr.</p>
 
 <h3>2.2 Déverrouiller le coffre</h3>
 <p>Les fois suivantes, l'application rouvre le dernier coffre utilisé. Saisissez le mot de passe principal et appuyez sur <b>Déverrouiller</b>. <b>Annuler</b> ferme l'application.</p>
-<p align="center"><img src="unlock.png" width="650"></p>
+<p align="center"><img src="unlock.png" width="650" alt="La fenêtre de déverrouillage."></p>
 <p align="center"><i>La fenêtre de déverrouillage.</i></p>
 
 <h3>2.3 Autres coffres, sauvegardes et service web</h3>
@@ -39,21 +39,21 @@
 <li><b>Restaurer une sauvegarde...</b> : créer un nouveau fichier de coffre à partir d'une sauvegarde (un coffre existant n'est jamais écrasé) ;</li>
 <li><b>Utiliser le service web...</b> : garder le coffre sur un service web (voir le chapitre 14).</li>
 </ul>
-<p>Le coffre est un fichier unique. Faites-en des copies (ou utilisez <i>Fichier &gt; Sauvegarder le coffre-fort...</i>) afin qu'un disque défectueux n'emporte pas vos mots de passe.</p>
+<p>Le coffre est un fichier unique. Faites-en des copies (ou utilisez <i>Fichier <span style="color:#1B98E0">&rarr;</span> Sauvegarder le coffre-fort...</i>) afin qu'un disque défectueux n'emporte pas vos mots de passe.</p>
 
 <h2><a name="main">3. La fenêtre principale</a></h2>
 <p>À gauche se trouvent les <b>catégories</b> ; à droite, les <b>identifiants</b> de la catégorie sélectionnée. La zone de recherche au-dessus des identifiants cherche dans toutes les catégories.</p>
-<p align="center"><img src="main.png" width="980"></p>
+<p align="center"><img src="main.png" width="980" alt="La fenêtre principale."></p>
 <p align="center"><i>La fenêtre principale.</i></p>
 <p>La barre d'outils ne comporte que des icônes ; posez le pointeur sur l'une d'elles pour voir son nom. À gauche : <b>Nouvelle catégorie</b> et <b>Nouvel identifiant</b>. À droite : <b>Corbeille</b> et <b>Verrouiller</b>. L'élément sélectionné apparaît en gras. Appuyez sur <b>Tab</b> et <b>Shift+Tab</b> pour passer d'une liste à l'autre, et sur <b>Entrée</b> pour modifier l'élément sélectionné.</p>
 
 <h3>Les menus</h3>
 <table border="1" cellspacing="0" cellpadding="6">
-<tr><td valign="top"><img src="menu_file.png" width="274"></td>
+<tr><td valign="top"><img src="menu_file.png" width="274" alt="Fichier"></td>
 <td valign="top"><b>Fichier</b> (Alt+F) : importer et exporter des identifiants, sauvegarder le coffre, déplacer le coffre vers le service web ou vers un fichier local, la corbeille et les préférences.</td></tr>
-<tr><td valign="top"><img src="menu_tools.png" width="238"></td>
+<tr><td valign="top"><img src="menu_tools.png" width="238" alt="Outils"></td>
 <td valign="top"><b>Outils</b> (Ctrl+T) : l'audit de sécurité, la vérification des fuites, les rapports de fuites enregistrés et l'activation de l'agent SSH.</td></tr>
-<tr><td valign="top"><img src="menu_help.png" width="206"></td>
+<tr><td valign="top"><img src="menu_help.png" width="206" alt="Aide"></td>
 <td valign="top"><b>Aide</b> (Alt+H) : ce manuel (F1), les raccourcis clavier, la fenêtre À propos et la recherche de mises à jour.</td></tr>
 </table>
 <p>Lorsque vous réduisez la fenêtre (bouton ou Ctrl+M), l'application passe dans la zone de notification du système. Cliquez sur son icône pour la restaurer. Le menu de cette zone propose <b>Restaurer</b>, <b>Verrouiller</b> et <b>Quitter</b>.</p>
@@ -62,13 +62,13 @@
 <p>Les catégories organisent vos identifiants. Une catégorie peut contenir des sous-catégories, mais sur <b>un seul niveau</b> (une racine et un sous-niveau). Les catégories sont listées par ordre croissant, sans tenir compte de la casse ni des accents.</p>
 <ul>
 <li><b>Créer :</b> le bouton <i>Nouvelle catégorie</i>, Ctrl+Shift+N, ou un clic droit dans la zone des catégories puis <b>Nouvelle catégorie</b>.</li>
-<li><b>Modifier :</b> double-cliquez, appuyez sur Entrée ou faites un clic droit &gt; <b>Modifier</b>. Vous pouvez changer le nom, l'icône (120 icônes au choix) et la catégorie parente.</li>
-<li><b>Dupliquer :</b> clic droit &gt; <b>Dupliquer</b>. Seuls le nom et l'icône sont copiés.</li>
-<li><b>Supprimer :</b> clic droit &gt; <b>Supprimer</b>. Une catégorie ne peut être supprimée que si elle ne contient ni identifiants ni sous-catégories ; sinon l'option est désactivée. Elle est alors déplacée vers la corbeille.</li>
+<li><b>Modifier :</b> double-cliquez, appuyez sur Entrée ou faites un clic droit <span style="color:#1B98E0">&rarr;</span> <b>Modifier</b>. Vous pouvez changer le nom, l'icône (120 icônes au choix) et la catégorie parente.</li>
+<li><b>Dupliquer :</b> clic droit <span style="color:#1B98E0">&rarr;</span> <b>Dupliquer</b>. Seuls le nom et l'icône sont copiés.</li>
+<li><b>Supprimer :</b> clic droit <span style="color:#1B98E0">&rarr;</span> <b>Supprimer</b>. Une catégorie ne peut être supprimée que si elle ne contient ni identifiants ni sous-catégories ; sinon l'option est désactivée. Elle est alors déplacée vers la corbeille.</li>
 </ul>
-<p align="center"><img src="category.png" width="420"></p>
+<p align="center"><img src="category.png" width="420" alt="La fenêtre de catégorie."></p>
 <p align="center"><i>La fenêtre de catégorie.</i></p>
-<p align="center"><img src="menu_category.png" width="123"></p>
+<p align="center"><img src="menu_category.png" width="123" alt="Le menu d&#x27;une catégorie."></p>
 <p align="center"><i>Le menu d'une catégorie.</i></p>
 
 <h2><a name="credentials">5. Identifiants</a></h2>
@@ -82,7 +82,7 @@
 <li><b>Pièces jointes</b>, <b>Expiration</b> et l'<b>Icône</b>.</li>
 </ol>
 <p>Appuyez sur <b>Enregistrer</b> (Ctrl+S) pour le conserver, ou sur <b>Annuler</b> (Échap) pour quitter sans enregistrer.</p>
-<p align="center"><img src="credential_new.png" width="820"></p>
+<p align="center"><img src="credential_new.png" width="820" alt="Un nouvel identifiant : le type d&#x27;information et la structure viennent en premier."></p>
 <p align="center"><i>Un nouvel identifiant : le type d'information et la structure viennent en premier.</i></p>
 
 <h3>5.2 Types d'information et structures</h3>
@@ -99,12 +99,12 @@
 
 <h3>5.3 Connexions à des sites</h3>
 <p>Le champ <b>Site web</b> commence par <i>https://</i>. Les champs <b>Nom d'utilisateur</b> et <b>Mot de passe</b> sont obligatoires. À côté du mot de passe, il y a trois boutons : afficher le mot de passe (œil), générer un mot de passe (engrenage, voir le chapitre 6) et copier. La barre sous le mot de passe indique sa robustesse de 0 à 10.</p>
-<p align="center"><img src="credential_web.png" width="820"></p>
+<p align="center"><img src="credential_web.png" width="820" alt="Une connexion à un site."></p>
 <p align="center"><i>Une connexion à un site.</i></p>
 
 <h3>5.4 Cartes et autres structures</h3>
 <p>Chaque structure a ses propres champs. Par exemple, une carte comporte un titulaire, un numéro, une date d'expiration, un code de sécurité, un code PIN et une banque. Les champs secrets (comme le code et le PIN) sont masqués jusqu'à ce que vous appuyiez sur le bouton en forme d'œil. Un bouton de copie se trouve à côté de chaque champ. Les champs marqués d'un * sont obligatoires.</p>
-<p align="center"><img src="credential_card.png" width="820"></p>
+<p align="center"><img src="credential_card.png" width="820" alt="Une carte de crédit."></p>
 <p align="center"><i>Une carte de crédit.</i></p>
 
 <h3>5.5 Pièces jointes</h3>
@@ -116,7 +116,7 @@
 
 <h3>5.7 Utiliser un identifiant</h3>
 <p>Faites un clic droit sur un identifiant pour voir son menu. Double-cliquez dessus (ou appuyez sur Entrée) pour le modifier.</p>
-<p align="center"><img src="menu_credential.png" width="163"></p>
+<p align="center"><img src="menu_credential.png" width="163" alt="Le menu d&#x27;un identifiant."></p>
 <p align="center"><i>Le menu d'un identifiant.</i></p>
 <ul>
 <li><b>Copier le nom d'utilisateur</b> (Ctrl+B) et <b>Copier le mot de passe</b> (Ctrl+C) : une petite bulle <i>Copié</i> apparaît. Le presse-papiers est effacé après 30 secondes ;</li>
@@ -128,19 +128,19 @@
 
 <h2><a name="generator">6. Le générateur de mots de passe</a></h2>
 <p>Appuyez sur le bouton en forme d'engrenage à côté d'un mot de passe. Choisissez la <b>longueur</b> (de 8 à 32) et les types de caractères : majuscules, minuscules, chiffres, caractères spéciaux et caractères latins (accentués). Le mot de passe généré ne contient jamais d'espaces ni les caractères isolés <b>' " ` &acute; ^ ~ &uml; , .</b>. Appuyez sur <b>Générer un autre</b> pour en obtenir un nouveau. La barre indique la robustesse de 0 (rouge) à 10 (vert). Acceptez pour l'utiliser.</p>
-<p align="center"><img src="generator.png" width="420"></p>
+<p align="center"><img src="generator.png" width="420" alt="Le générateur de mots de passe."></p>
 <p align="center"><i>Le générateur de mots de passe.</i></p>
 
 <h2><a name="search">7. Recherche et tri</a></h2>
 <p>Appuyez sur Ctrl+F ou cliquez dans la zone de recherche, puis tapez : l'application cherche dans le nom, la description, l'URL, le nom d'utilisateur et la structure de chaque identifiant, dans toutes les catégories (jamais dans le mot de passe). Cliquez sur l'en-tête d'une colonne pour trier par celle-ci. La liste est toujours affichée sans tenir compte de la casse ni des accents.</p>
 
 <h2><a name="trash">8. La corbeille</a></h2>
-<p>Supprimer une catégorie ou un identifiant les déplace seulement vers la corbeille (<i>Fichier &gt; Corbeille...</i> ou le bouton de la corbeille). Il n'y a aucune suppression automatique. Dans la corbeille, vous pouvez <b>Restaurer</b> des éléments (restaurer un identifiant restaure aussi sa catégorie, si elle se trouve également dans la corbeille), <b>Supprimer définitivement</b> ceux qui sont sélectionnés, ou <b>Vider la corbeille</b>. La suppression définitive demande toujours confirmation et ne peut pas être annulée.</p>
-<p align="center"><img src="trash.png" width="560"></p>
+<p>Supprimer une catégorie ou un identifiant les déplace seulement vers la corbeille (<i>Fichier <span style="color:#1B98E0">&rarr;</span> Corbeille...</i> ou le bouton de la corbeille). Il n'y a aucune suppression automatique. Dans la corbeille, vous pouvez <b>Restaurer</b> des éléments (restaurer un identifiant restaure aussi sa catégorie, si elle se trouve également dans la corbeille), <b>Supprimer définitivement</b> ceux qui sont sélectionnés, ou <b>Vider la corbeille</b>. La suppression définitive demande toujours confirmation et ne peut pas être annulée.</p>
+<p align="center"><img src="trash.png" width="560" alt="La corbeille."></p>
 <p align="center"><i>La corbeille.</i></p>
 
 <h2><a name="audit">9. Audit de sécurité</a></h2>
-<p><i>Outils &gt; Audit de sécurité...</i> vérifie les mots de passe de vos identifiants et donne une note globale de 0 à 100 :</p>
+<p><i>Outils <span style="color:#1B98E0">&rarr;</span> Audit de sécurité...</i> vérifie les mots de passe de vos identifiants et donne une note globale de 0 à 100 :</p>
 <ul>
 <li><b>Mots de passe faibles</b> (robustesse inférieure à 5) ;</li>
 <li><b>Mots de passe réutilisés</b>, présentés par groupes ;</li>
@@ -148,15 +148,15 @@
 <li><b>Identifiants expirés</b> et ceux qui sont <b>sur le point d'expirer</b> (30 jours).</li>
 </ul>
 <p>Les identifiants de la corbeille sont exclus. Rien n'est enregistré et aucun mot de passe n'apparaît dans le rapport. Double-cliquez sur un identifiant pour le modifier et corriger le problème.</p>
-<p align="center"><img src="audit.png" width="620"></p>
+<p align="center"><img src="audit.png" width="620" alt="L&#x27;audit de sécurité."></p>
 <p align="center"><i>L'audit de sécurité.</i></p>
 
 <h2><a name="leaks">10. Vérification des fuites</a></h2>
-<p><i>Outils &gt; Vérification des fuites...</i> compare vos mots de passe à la liste de Have I Been Pwned, qui recense les mots de passe apparus dans des fuites de données. Vos mots de passe restent privés : seuls les <b>5 premiers caractères d'un condensé à sens unique</b> de chaque mot de passe sont envoyés, et la comparaison est faite sur votre ordinateur. L'application vous demande votre accord à chaque exécution.</p>
-<p>Le résultat est un rapport avec les identifiants dont le mot de passe a été trouvé, et le nombre de fois. <b>Le rapport est enregistré dans le coffre</b> (chiffré, avec seulement les noms et les nombres, jamais un mot de passe) afin que vous puissiez le relire plus tard dans <i>Outils &gt; Rapports de fuites enregistrés...</i>, où vous pouvez ouvrir ou supprimer chacun d'eux. Changez les mots de passe listés dans un rapport et ne les utilisez plus jamais.</p>
-<p align="center"><img src="breach_report.png" width="620"></p>
+<p><i>Outils <span style="color:#1B98E0">&rarr;</span> Vérification des fuites...</i> compare vos mots de passe à la liste de Have I Been Pwned, qui recense les mots de passe apparus dans des fuites de données. Vos mots de passe restent privés : seuls les <b>5 premiers caractères d'un condensé à sens unique</b> de chaque mot de passe sont envoyés, et la comparaison est faite sur votre ordinateur. L'application vous demande votre accord à chaque exécution.</p>
+<p>Le résultat est un rapport avec les identifiants dont le mot de passe a été trouvé, et le nombre de fois. <b>Le rapport est enregistré dans le coffre</b> (chiffré, avec seulement les noms et les nombres, jamais un mot de passe) afin que vous puissiez le relire plus tard dans <i>Outils <span style="color:#1B98E0">&rarr;</span> Rapports de fuites enregistrés...</i>, où vous pouvez ouvrir ou supprimer chacun d'eux. Changez les mots de passe listés dans un rapport et ne les utilisez plus jamais.</p>
+<p align="center"><img src="breach_report.png" width="620" alt="Un rapport de vérification des fuites."></p>
 <p align="center"><i>Un rapport de vérification des fuites.</i></p>
-<p align="center"><img src="breach_history.png" width="560"></p>
+<p align="center"><img src="breach_history.png" width="560" alt="Les rapports de fuites enregistrés."></p>
 <p align="center"><i>Les rapports de fuites enregistrés.</i></p>
 
 <h2><a name="ssh">11. Clés SSH, terminal et agent</a></h2>
@@ -166,26 +166,26 @@
 <li>Avec une clé privée, la clé sert à se connecter, et le champ Mot de passe est sa phrase secrète (elle n'est jamais envoyée au serveur) ;</li>
 <li>Sans clé, le mot de passe sert à se connecter.</li>
 </ul>
-<p align="center"><img src="credential_ssh.png" width="820"></p>
+<p align="center"><img src="credential_ssh.png" width="820" alt="Un identifiant de clés SSH."></p>
 <p align="center"><i>Un identifiant de clés SSH.</i></p>
 
 <h3>11.2 Le terminal SSH</h3>
 <p>Faites un clic droit sur l'identifiant et choisissez <b>Se connecter en SSH</b> (Ctrl+Shift+H). Une fenêtre de terminal s'ouvre, affiche la commande exécutée (<i>$ ssh utilisateur@serveur</i>), se connecte et vous donne l'invite de commandes du serveur. Vous pouvez ouvrir une fenêtre par serveur. Copiez avec <b>Ctrl+Shift+C</b>, collez avec <b>Ctrl+Shift+V</b> et faites défiler avec la molette de la souris.</p>
 <p>La première fois que vous vous connectez à un serveur, l'application affiche son <b>empreinte de clé</b>. Vérifiez-la auprès de l'administrateur du serveur si vous le pouvez, et n'acceptez que si elle est correcte. Les clés acceptées sont mémorisées. Si la clé d'un serveur connu change, l'application signale un risque d'attaque et ne continue que si vous confirmez. Verrouiller le coffre ferme tous les terminaux.</p>
-<p align="center"><img src="ssh_host_key.png" width="512"></p>
+<p align="center"><img src="ssh_host_key.png" width="512" alt="La première connexion à un serveur."></p>
 <p align="center"><i>La première connexion à un serveur.</i></p>
-<p align="center"><img src="ssh_terminal.png" width="760"></p>
+<p align="center"><img src="ssh_terminal.png" width="760" alt="Le terminal SSH."></p>
 <p align="center"><i>Le terminal SSH.</i></p>
 
 <h3>11.3 L'agent SSH</h3>
-<p>L'agent SSH permet à d'autres programmes, comme <b>ssh</b> et <b>git</b>, de s'authentifier avec les clés privées de vos identifiants de clés SSH, sans que ces clés quittent jamais l'application ni soient écrites dans un fichier. Il est <b>désactivé par défaut</b>. Activez-le dans <i>Outils &gt; Agent SSH</i> ou dans les préférences. Il ne fonctionne que lorsque le coffre est déverrouillé ; une ligne d'état affiche <i>Agent SSH en cours d'exécution</i>.</p>
+<p>L'agent SSH permet à d'autres programmes, comme <b>ssh</b> et <b>git</b>, de s'authentifier avec les clés privées de vos identifiants de clés SSH, sans que ces clés quittent jamais l'application ni soient écrites dans un fichier. Il est <b>désactivé par défaut</b>. Activez-le dans <i>Outils <span style="color:#1B98E0">&rarr;</span> Agent SSH</i> ou dans les préférences. Il ne fonctionne que lorsque le coffre est déverrouillé ; une ligne d'état affiche <i>Agent SSH en cours d'exécution</i>.</p>
 <p>Indiquez au client SSH l'adresse de l'agent affichée dans les préférences :</p>
 <ul>
 <li><b>Windows :</b> ajoutez <i>IdentityAgent \\.\pipe\msp-ssh-agent</i> dans le fichier <i>~/.ssh/config</i> ;</li>
 <li><b>Linux :</b> définissez la variable <i>SSH_AUTH_SOCK</i> avec le chemin affiché.</li>
 </ul>
 <p>Chaque fois qu'un programme demande une signature, l'application vous demande : <b>Autoriser une fois</b>, <b>Autoriser pendant N minutes</b> (vous choisissez N dans les préférences) ou <b>Refuser</b>. Verrouiller le coffre ou fermer l'application arrête l'agent et oublie les clés.</p>
-<p align="center"><img src="ssh_agent_question.png" width="503"></p>
+<p align="center"><img src="ssh_agent_question.png" width="503" alt="La question posée avant chaque signature."></p>
 <p align="center"><i>La question posée avant chaque signature.</i></p>
 
 <h2><a name="autotype">12. Auto-Type</a></h2>
@@ -193,34 +193,34 @@
 
 <h2><a name="transfer">13. Importation, exportation et sauvegarde</a></h2>
 <h3>13.1 Importer</h3>
-<p><i>Fichier &gt; Importer des identifiants...</i> lit les listes CSV et XLSX ainsi que les exports d'autres gestionnaires de mots de passe : XML générique, KeePass (XML et CSV 1.x, XML 2.x), KeePassX XML, nPassword, 1Password (1pux et CSV), 1Password Pro, LastPass, Passphrase Keeper et CodeWallet. Le format est reconnu d'après le contenu. Tout autre CSV passe par une fenêtre où vous indiquez quelle colonne va dans chaque champ.</p>
-<p align="center"><img src="import_mapping.png" width="560"></p>
+<p><i>Fichier <span style="color:#1B98E0">&rarr;</span> Importer des identifiants...</i> lit les listes CSV et XLSX ainsi que les exports d'autres gestionnaires de mots de passe : XML générique, KeePass (XML et CSV 1.x, XML 2.x), KeePassX XML, nPassword, 1Password (1pux et CSV), 1Password Pro, LastPass, Passphrase Keeper et CodeWallet. Le format est reconnu d'après le contenu. Tout autre CSV passe par une fenêtre où vous indiquez quelle colonne va dans chaque champ.</p>
+<p align="center"><img src="import_mapping.png" width="560" alt="Choix des colonnes du fichier."></p>
 <p align="center"><i>Choix des colonnes du fichier.</i></p>
 <p>Chaque ligne doit comporter un nom, un nom d'utilisateur et un mot de passe (l'URL est facultative). Les lignes qui n'en ont pas sont ignorées et listées. Les lignes déjà présentes dans le coffre (même catégorie, nom, URL, nom d'utilisateur et mot de passe) sont également ignorées : importer deux fois le même fichier ne crée donc pas de doublons. Les catégories inexistantes sont créées, et les lignes sans catégorie vont dans <b>Importées</b>. À la fin, un rapport texte (sans mots de passe) est enregistré dans le même dossier que le fichier.</p>
 <h3>13.2 Exporter</h3>
-<p><i>Fichier &gt; Exporter des identifiants...</i> écrit un CSV ou un XLSX. Ces fichiers ne sont <b>pas chiffrés</b> : l'application vous prévient et demande confirmation. Supprimez le fichier dès que vous n'en avez plus besoin.</p>
+<p><i>Fichier <span style="color:#1B98E0">&rarr;</span> Exporter des identifiants...</i> écrit un CSV ou un XLSX. Ces fichiers ne sont <b>pas chiffrés</b> : l'application vous prévient et demande confirmation. Supprimez le fichier dès que vous n'en avez plus besoin.</p>
 <h3>13.3 Sauvegarder et restaurer</h3>
-<p><i>Fichier &gt; Sauvegarder le coffre-fort...</i> crée une sauvegarde chiffrée (<i>.mspbackup</i>) de tout le coffre. Elle est protégée par le mot de passe principal que vous avez <b>au moment de la sauvegarde</b>. Pour la restaurer, utilisez <i>Restaurer une sauvegarde...</i> dans la fenêtre de démarrage : cela crée un nouveau fichier de coffre et n'écrase jamais un fichier existant.</p>
+<p><i>Fichier <span style="color:#1B98E0">&rarr;</span> Sauvegarder le coffre-fort...</i> crée une sauvegarde chiffrée (<i>.mspbackup</i>) de tout le coffre. Elle est protégée par le mot de passe principal que vous avez <b>au moment de la sauvegarde</b>. Pour la restaurer, utilisez <i>Restaurer une sauvegarde...</i> dans la fenêtre de démarrage : cela crée un nouveau fichier de coffre et n'écrase jamais un fichier existant.</p>
 
 <h2><a name="web">14. Le service web</a></h2>
 <p>Au lieu d'un fichier sur votre ordinateur, le coffre peut se trouver sur un service web. Tout reste sur le service (il n'y a pas de copie locale) et le service ne stocke que des données chiffrées : il ne reçoit jamais votre mot de passe principal ni vos clés.</p>
 <p>Dans la fenêtre de démarrage, choisissez <b>Utiliser le service web...</b>. Saisissez l'<b>adresse</b> du service (elle doit être en https ; http n'est accepté que pour votre propre ordinateur) et soit le <b>jeton d'accès</b> d'un coffre existant, soit un <b>code d'invitation</b> pour en créer un nouveau (l'administrateur du service vous le fournit). Lorsque vous créez un coffre, l'application génère le jeton d'accès, l'enregistre dans le coffre sécurisé de votre système (Gestionnaire d'identifiants de Windows ou Secret Service sous Linux) et l'affiche <b>une seule fois</b> : conservez-en une copie.</p>
-<p align="center"><img src="web_service.png" width="560"></p>
+<p align="center"><img src="web_service.png" width="560" alt="Connexion au service web."></p>
 <p align="center"><i>Connexion au service web.</i></p>
-<p>Utilisez <i>Fichier &gt; Déplacer le coffre-fort vers le service web...</i> ou <i>Déplacer le coffre-fort vers un fichier local...</i> pour déplacer un coffre d'un endroit à l'autre. La copie conserve le même mot de passe principal et est vérifiée enregistrement par enregistrement. L'ancien fichier local est renommé, jamais supprimé, et la copie sur le service n'est pas supprimée lorsque vous revenez à un fichier.</p>
+<p>Utilisez <i>Fichier <span style="color:#1B98E0">&rarr;</span> Déplacer le coffre-fort vers le service web...</i> ou <i>Déplacer le coffre-fort vers un fichier local...</i> pour déplacer un coffre d'un endroit à l'autre. La copie conserve le même mot de passe principal et est vérifiée enregistrement par enregistrement. L'ancien fichier local est renommé, jamais supprimé, et la copie sur le service n'est pas supprimée lorsque vous revenez à un fichier.</p>
 
 <h2><a name="settings">15. Préférences, raccourcis et aide</a></h2>
 <h3>15.1 Préférences</h3>
-<p><i>Fichier &gt; Préférences...</i> règle le <b>thème</b> (suivre le système, clair ou sombre), la <b>couleur</b> (bleu, vert, rouge ou gris foncé), la <b>langue</b> (suivre le système, anglais, portugais du Brésil, portugais du Portugal, espagnol, français ou allemand), la protection du processus (bloque la capture d'écran et la lecture de la mémoire), l'agent SSH et la durée pendant laquelle une clé reste autorisée, et ouvre le changement du mot de passe principal. Changer la langue reconstruit la fenêtre sans verrouiller le coffre.</p>
-<p align="center"><img src="preferences.png" width="560"></p>
+<p><i>Fichier <span style="color:#1B98E0">&rarr;</span> Préférences...</i> règle le <b>thème</b> (suivre le système, clair ou sombre), la <b>couleur</b> (bleu, vert, rouge ou gris foncé), la <b>langue</b> (suivre le système, anglais, portugais du Brésil, portugais du Portugal, espagnol, français ou allemand), la protection du processus (bloque la capture d'écran et la lecture de la mémoire), l'agent SSH et la durée pendant laquelle une clé reste autorisée, et ouvre le changement du mot de passe principal. Changer la langue reconstruit la fenêtre sans verrouiller le coffre.</p>
+<p align="center"><img src="preferences.png" width="560" alt="Les préférences."></p>
 <p align="center"><i>Les préférences.</i></p>
 <h3>15.2 Changer le mot de passe principal</h3>
 <p>Utilisez <b>Changer le mot de passe principal...</b> dans les préférences. Saisissez le mot de passe actuel, puis le nouveau deux fois. Seule la clé qui protège vos données est rechiffrée : l'opération est donc rapide, et le contenu du coffre ne change pas.</p>
-<p align="center"><img src="change_password.png" width="420"></p>
+<p align="center"><img src="change_password.png" width="420" alt="Changer le mot de passe principal."></p>
 <p align="center"><i>Changer le mot de passe principal.</i></p>
 <h3>15.3 Raccourcis clavier</h3>
-<p><i>Aide &gt; Raccourcis clavier</i> les liste tous, et vous pouvez les modifier à cet endroit.</p>
-<p align="center"><img src="shortcuts.png" width="500"></p>
+<p><i>Aide <span style="color:#1B98E0">&rarr;</span> Raccourcis clavier</i> les liste tous, et vous pouvez les modifier à cet endroit.</p>
+<p align="center"><img src="shortcuts.png" width="500" alt="Les raccourcis clavier."></p>
 <p align="center"><i>Les raccourcis clavier.</i></p>
 <table border="1" cellspacing="0" cellpadding="4">
 <tr><td>Ctrl+L</td><td>Verrouiller</td><td>Ctrl+N</td><td>Nouvel identifiant</td></tr>
@@ -233,15 +233,15 @@
 <tr><td>Ctrl+S</td><td>Enregistrer (dans les formulaires)</td><td>Esc</td><td>Annuler (dans les formulaires)</td></tr>
 </table>
 <h3>15.4 À propos</h3>
-<p><i>Aide &gt; À propos</i> affiche le nom, la version, la licence (GPL-3.0), le site web, le dépôt et l'e-mail de l'application.</p>
-<p align="center"><img src="about.png" width="433"></p>
+<p><i>Aide <span style="color:#1B98E0">&rarr;</span> À propos</i> affiche le nom, la version, la licence (GPL-3.0), le site web, le dépôt et l'e-mail de l'application.</p>
+<p align="center"><img src="about.png" width="433" alt="La fenêtre À propos."></p>
 <p align="center"><i>La fenêtre À propos.</i></p>
 
 <h3>15.5 Rechercher des mises à jour</h3>
-<p><i>Aide &gt; Rechercher des mises à jour</i>: Demande au site web du projet quelle est la dernière version. Rien sur vous ni sur votre coffre n'est envoyé, seulement la demande d'une page publique. Si la version installée est la dernière, un message l'indique. Si le numéro diffère, la fenêtre propose un bouton <b>Télécharger</b>, qui ouvre le site web du projet dans votre navigateur ; l'application ne télécharge ni n'installe rien d'elle-même. Elle ne s'exécute que lorsque vous choisissez l'élément.</p>
-<p align="center"><img src="update_current.png" width="241"></p>
+<p><i>Aide <span style="color:#1B98E0">&rarr;</span> Rechercher des mises à jour</i>: Demande au site web du projet quelle est la dernière version. Rien sur vous ni sur votre coffre n'est envoyé, seulement la demande d'une page publique. Si la version installée est la dernière, un message l'indique. Si le numéro diffère, la fenêtre propose un bouton <b>Télécharger</b>, qui ouvre le site web du projet dans votre navigateur ; l'application ne télécharge ni n'installe rien d'elle-même. Elle ne s'exécute que lorsque vous choisissez l'élément.</p>
+<p align="center"><img src="update_current.png" width="241" alt="La version installée est la plus récente."></p>
 <p align="center"><i>La version installée est la plus récente.</i></p>
-<p align="center"><img src="update_newer.png" width="384"></p>
+<p align="center"><img src="update_newer.png" width="384" alt="Une version plus récente est disponible."></p>
 <p align="center"><i>Une version plus récente est disponible.</i></p>
 
 <h2><a name="security">16. Comment vos données sont protégées</a></h2>
@@ -259,7 +259,7 @@
 <p>L'extension Firefox remplit vos identifiants sur les pages web, enregistre les nouveaux et génère des mots de passe. <b>Le coffre ne quitte jamais l'application</b> : l'extension ne garde aucune copie de vos données, et l'application doit être ouverte avec le coffre déverrouillé.</p>
 <h3>17.1 Connexion</h3>
 <ol>
-<li>Dans l'application, ouvrez <b>Outils &gt; Intégration au navigateur</b>, activez-la et installez les fichiers de connexion.</li>
+<li>Dans l'application, ouvrez <b>Outils <span style="color:#1B98E0">&rarr;</span> Intégration au navigateur</b>, activez-la et installez les fichiers de connexion.</li>
 <li>Installez l'extension dans Firefox, cliquez sur son icône et choisissez <b>Se connecter à l'application</b>.</li>
 <li>L'extension affiche un code à six chiffres. Vérifiez que l'application affiche le <b>même code</b> et autorisez-y la connexion. Jusqu'à 8 navigateurs peuvent être connectés, chacun pouvant être déconnecté dans la même fenêtre.</li>
 </ol>

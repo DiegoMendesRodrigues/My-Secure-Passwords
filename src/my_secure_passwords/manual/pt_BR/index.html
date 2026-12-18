@@ -22,13 +22,13 @@
 <h2><a name="start">2. Primeiros passos</a></h2>
 <h3>2.1 Criando o seu cofre</h3>
 <p>Na primeira vez que você abre o aplicativo, ainda não existe um cofre. A janela inicial mostra o caminho onde o cofre será criado (por padrão, <i>Documentos\My Secure Passwords\vault.msp</i>). Digite a senha mestra duas vezes. A barra abaixo do primeiro campo mostra a força da senha: procure deixá-la verde. A senha mestra precisa ter pelo menos 8 caracteres, mas uma frase longa é bem melhor. Em seguida, pressione <b>Criar cofre</b>.</p>
-<p align="center"><img src="create_vault.png" width="650"></p>
+<p align="center"><img src="create_vault.png" width="650" alt="Criando um cofre: senha mestra, repetição e barra de força."></p>
 <p align="center"><i>Criando um cofre: senha mestra, repetição e barra de força.</i></p>
 <p><b>Atenção:</b> a senha mestra não pode ser recuperada. Anote-a e guarde-a em um lugar seguro.</p>
 
 <h3>2.2 Desbloqueando o cofre</h3>
 <p>Nas próximas vezes, o aplicativo reabre o último cofre que você usou. Digite a senha mestra e pressione <b>Desbloquear</b>. <b>Cancelar</b> fecha o aplicativo.</p>
-<p align="center"><img src="unlock.png" width="650"></p>
+<p align="center"><img src="unlock.png" width="650" alt="A janela de desbloqueio."></p>
 <p align="center"><i>A janela de desbloqueio.</i></p>
 
 <h3>2.3 Outros cofres, backups e o serviço web</h3>
@@ -39,21 +39,21 @@
 <li><b>Restaurar um backup…</b>: criar um novo arquivo de cofre a partir de um backup (um cofre existente nunca é sobrescrito);</li>
 <li><b>Usar o serviço web…</b>: manter o cofre em um serviço web (veja o capítulo 14).</li>
 </ul>
-<p>O cofre é um único arquivo. Faça cópias dele (ou use <i>Arquivo &gt; Fazer backup do cofre…</i>) para que um disco com defeito não leve as suas senhas junto.</p>
+<p>O cofre é um único arquivo. Faça cópias dele (ou use <i>Arquivo <span style="color:#1B98E0">&rarr;</span> Fazer backup do cofre…</i>) para que um disco com defeito não leve as suas senhas junto.</p>
 
 <h2><a name="main">3. A janela principal</a></h2>
 <p>À esquerda ficam as <b>categorias</b>; à direita, as <b>credenciais</b> da categoria selecionada. A caixa de pesquisa acima das credenciais procura em todas as categorias.</p>
-<p align="center"><img src="main.png" width="980"></p>
+<p align="center"><img src="main.png" width="980" alt="A janela principal."></p>
 <p align="center"><i>A janela principal.</i></p>
 <p>A barra de ferramentas tem apenas ícones; pouse o ponteiro sobre um deles para ver o nome. À esquerda: <b>Nova categoria</b> e <b>Nova credencial</b>. À direita: <b>Lixeira</b> e <b>Bloquear</b>. O item selecionado aparece em negrito. Pressione <b>Tab</b> e <b>Shift+Tab</b> para alternar entre as duas listas, e <b>Enter</b> para editar o item selecionado.</p>
 
 <h3>Os menus</h3>
 <table border="1" cellspacing="0" cellpadding="6">
-<tr><td valign="top"><img src="menu_file.png" width="233"></td>
+<tr><td valign="top"><img src="menu_file.png" width="233" alt="Arquivo"></td>
 <td valign="top"><b>Arquivo</b> (Alt+F): importar e exportar credenciais, fazer backup do cofre, mover o cofre para o serviço web ou para um arquivo local, a lixeira e as preferências.</td></tr>
-<tr><td valign="top"><img src="menu_tools.png" width="251"></td>
+<tr><td valign="top"><img src="menu_tools.png" width="251" alt="Ferramentas"></td>
 <td valign="top"><b>Ferramentas</b> (Ctrl+T): a auditoria de segurança, a verificação de vazamentos, os relatórios de vazamentos salvos e a opção do agente SSH.</td></tr>
-<tr><td valign="top"><img src="menu_help.png" width="191"></td>
+<tr><td valign="top"><img src="menu_help.png" width="191" alt="Ajuda"></td>
 <td valign="top"><b>Ajuda</b> (Alt+H): este manual (F1), os atalhos do teclado, a janela Sobre e a verificação de atualizações.</td></tr>
 </table>
 <p>Ao minimizar a janela (botão ou Ctrl+M), o aplicativo vai para a bandeja do sistema. Clique no ícone dele para restaurá-lo. O menu da bandeja tem <b>Restaurar</b>, <b>Bloquear</b> e <b>Sair</b>.</p>
@@ -62,13 +62,13 @@
 <p>As categorias organizam as suas credenciais. Uma categoria pode ter subcategorias, mas apenas <b>um nível</b> de profundidade (uma raiz e um subnível). As categorias são listadas em ordem crescente, sem diferenciar maiúsculas, minúsculas e acentos.</p>
 <ul>
 <li><b>Criar:</b> o botão <i>Nova categoria</i>, Ctrl+Shift+N, ou clique com o botão direito na área de categorias e escolha <b>Nova categoria</b>.</li>
-<li><b>Editar:</b> duplo clique, Enter, ou botão direito &gt; <b>Editar</b>. Você pode mudar o nome, o ícone (120 ícones para escolher) e a categoria em que ela está (<i>Dentro de</i>).</li>
-<li><b>Duplicar:</b> botão direito &gt; <b>Duplicar</b>. Só o nome e o ícone são copiados.</li>
-<li><b>Excluir:</b> botão direito &gt; <b>Excluir</b>. Uma categoria só pode ser excluída quando não tem credenciais nem subcategorias; caso contrário, a opção fica desabilitada. Ela vai para a lixeira.</li>
+<li><b>Editar:</b> duplo clique, Enter, ou botão direito <span style="color:#1B98E0">&rarr;</span> <b>Editar</b>. Você pode mudar o nome, o ícone (120 ícones para escolher) e a categoria em que ela está (<i>Dentro de</i>).</li>
+<li><b>Duplicar:</b> botão direito <span style="color:#1B98E0">&rarr;</span> <b>Duplicar</b>. Só o nome e o ícone são copiados.</li>
+<li><b>Excluir:</b> botão direito <span style="color:#1B98E0">&rarr;</span> <b>Excluir</b>. Uma categoria só pode ser excluída quando não tem credenciais nem subcategorias; caso contrário, a opção fica desabilitada. Ela vai para a lixeira.</li>
 </ul>
-<p align="center"><img src="category.png" width="420"></p>
+<p align="center"><img src="category.png" width="420" alt="A janela da categoria."></p>
 <p align="center"><i>A janela da categoria.</i></p>
-<p align="center"><img src="menu_category.png" width="107"></p>
+<p align="center"><img src="menu_category.png" width="107" alt="O menu de uma categoria."></p>
 <p align="center"><i>O menu de uma categoria.</i></p>
 
 <h2><a name="credentials">5. Credenciais</a></h2>
@@ -82,7 +82,7 @@
 <li><b>Anexos</b>, <b>Expiração</b> e o <b>Ícone</b>.</li>
 </ol>
 <p>Pressione <b>Salvar</b> (Ctrl+S) para guardá-la ou <b>Cancelar</b> (Esc) para sair sem salvar.</p>
-<p align="center"><img src="credential_new.png" width="820"></p>
+<p align="center"><img src="credential_new.png" width="820" alt="Uma nova credencial: o tipo de informação e a estrutura vêm primeiro."></p>
 <p align="center"><i>Uma nova credencial: o tipo de informação e a estrutura vêm primeiro.</i></p>
 
 <h3>5.2 Tipos de informação e estruturas</h3>
@@ -99,12 +99,12 @@
 
 <h3>5.3 Logins de sites</h3>
 <p>O campo <b>Site</b> começa com <i>https://</i>. Os campos <b>Usuário</b> e <b>Senha</b> são obrigatórios. Ao lado da senha há três botões: mostrar a senha (olho), gerar uma senha (engrenagem, veja o capítulo 6) e copiar. A barra abaixo da senha mostra a força dela, de 0 a 10.</p>
-<p align="center"><img src="credential_web.png" width="820"></p>
+<p align="center"><img src="credential_web.png" width="820" alt="Um login de site."></p>
 <p align="center"><i>Um login de site.</i></p>
 
 <h3>5.4 Cartões e outras estruturas</h3>
 <p>Cada estrutura tem os seus próprios campos. Por exemplo, um cartão tem titular, número, validade, código de segurança, PIN e banco. Os campos secretos (como o código e o PIN) ficam ocultos até você pressionar o botão do olho. Ao lado de cada campo há um botão de copiar. Os campos marcados com * são obrigatórios.</p>
-<p align="center"><img src="credential_card.png" width="820"></p>
+<p align="center"><img src="credential_card.png" width="820" alt="Um cartão de crédito."></p>
 <p align="center"><i>Um cartão de crédito.</i></p>
 
 <h3>5.5 Anexos</h3>
@@ -116,7 +116,7 @@
 
 <h3>5.7 Trabalhando com uma credencial</h3>
 <p>Clique com o botão direito em uma credencial para ver o menu dela. Dê um duplo clique (ou pressione Enter) para editá-la.</p>
-<p align="center"><img src="menu_credential.png" width="122"></p>
+<p align="center"><img src="menu_credential.png" width="122" alt="O menu de uma credencial."></p>
 <p align="center"><i>O menu de uma credencial.</i></p>
 <ul>
 <li><b>Copiar usuário</b> (Ctrl+B) e <b>Copiar senha</b> (Ctrl+C): aparece um pequeno balão <i>Copiado</i>. A área de transferência é apagada após 30 segundos;</li>
@@ -128,19 +128,19 @@
 
 <h2><a name="generator">6. O gerador de senhas</a></h2>
 <p>Pressione o botão de engrenagem ao lado de uma senha. Escolha o <b>tamanho</b> (de 8 a 32) e os tipos de caracteres: maiúsculas, minúsculas, números, caracteres especiais e latinos (acentuados). A senha gerada nunca tem espaços nem os caracteres isolados <b>' " ` &acute; ^ ~ &uml; , .</b>. Pressione <b>Gerar outra</b> para obter uma nova. A barra mostra a força, de 0 (vermelho) a 10 (verde). Confirme para usar a senha.</p>
-<p align="center"><img src="generator.png" width="420"></p>
+<p align="center"><img src="generator.png" width="420" alt="O gerador de senhas."></p>
 <p align="center"><i>O gerador de senhas.</i></p>
 
 <h2><a name="search">7. Pesquisa e ordenação</a></h2>
 <p>Pressione Ctrl+F ou clique na caixa de pesquisa e digite: o aplicativo procura no nome, na descrição, no endereço, no usuário e na estrutura de cada credencial, em todas as categorias (nunca na senha). Clique no título de uma coluna para ordenar por ela. A lista é sempre mostrada sem diferenciar maiúsculas, minúsculas e acentos.</p>
 
 <h2><a name="trash">8. A lixeira</a></h2>
-<p>Excluir uma categoria ou uma credencial apenas a move para a lixeira (<i>Arquivo &gt; Lixeira…</i> ou o botão da lixeira). Não há exclusão automática. Na lixeira você pode <b>Restaurar</b> itens (restaurar uma credencial também restaura a categoria dela, se ela também estiver na lixeira), <b>Excluir de vez</b> os itens selecionados, ou <b>Esvaziar a lixeira</b>. A exclusão definitiva sempre pede confirmação e não pode ser desfeita.</p>
-<p align="center"><img src="trash.png" width="560"></p>
+<p>Excluir uma categoria ou uma credencial apenas a move para a lixeira (<i>Arquivo <span style="color:#1B98E0">&rarr;</span> Lixeira…</i> ou o botão da lixeira). Não há exclusão automática. Na lixeira você pode <b>Restaurar</b> itens (restaurar uma credencial também restaura a categoria dela, se ela também estiver na lixeira), <b>Excluir de vez</b> os itens selecionados, ou <b>Esvaziar a lixeira</b>. A exclusão definitiva sempre pede confirmação e não pode ser desfeita.</p>
+<p align="center"><img src="trash.png" width="560" alt="A lixeira."></p>
 <p align="center"><i>A lixeira.</i></p>
 
 <h2><a name="audit">9. Auditoria de segurança</a></h2>
-<p><i>Ferramentas &gt; Auditoria de segurança…</i> verifica as senhas das suas credenciais e dá uma nota geral, de 0 a 100:</p>
+<p><i>Ferramentas <span style="color:#1B98E0">&rarr;</span> Auditoria de segurança…</i> verifica as senhas das suas credenciais e dá uma nota geral, de 0 a 100:</p>
 <ul>
 <li>Senhas <b>fracas</b> (força abaixo de 5);</li>
 <li>Senhas <b>repetidas</b>, mostradas em grupos;</li>
@@ -148,15 +148,15 @@
 <li>Credenciais <b>vencidas</b> e as que estão <b>prestes a vencer</b> (30 dias).</li>
 </ul>
 <p>As credenciais da lixeira ficam de fora. Nada é gravado e nenhuma senha aparece no relatório. Dê um duplo clique em uma credencial para editá-la e resolver o problema.</p>
-<p align="center"><img src="audit.png" width="620"></p>
+<p align="center"><img src="audit.png" width="620" alt="A auditoria de segurança."></p>
 <p align="center"><i>A auditoria de segurança.</i></p>
 
 <h2><a name="leaks">10. Verificação de vazamentos</a></h2>
-<p><i>Ferramentas &gt; Verificar vazamentos…</i> compara as suas senhas com a lista do Have I Been Pwned, que reúne senhas que apareceram em vazamentos de dados. As suas senhas continuam privadas: somente os <b>5 primeiros caracteres de um hash irreversível</b> de cada senha são enviados, e a comparação é feita no seu computador. O aplicativo pede a sua permissão toda vez que executa a verificação.</p>
-<p>O resultado é um relatório com as credenciais cuja senha foi encontrada e quantas vezes ela apareceu. O <b>relatório fica salvo no cofre</b> (cifrado, com nomes e quantidades, nunca uma senha), para você lê-lo depois em <i>Ferramentas &gt; Relatórios de vazamentos salvos…</i>, onde pode abrir ou excluir cada um. Troque as senhas listadas em um relatório e nunca mais as use.</p>
-<p align="center"><img src="breach_report.png" width="620"></p>
+<p><i>Ferramentas <span style="color:#1B98E0">&rarr;</span> Verificar vazamentos…</i> compara as suas senhas com a lista do Have I Been Pwned, que reúne senhas que apareceram em vazamentos de dados. As suas senhas continuam privadas: somente os <b>5 primeiros caracteres de um hash irreversível</b> de cada senha são enviados, e a comparação é feita no seu computador. O aplicativo pede a sua permissão toda vez que executa a verificação.</p>
+<p>O resultado é um relatório com as credenciais cuja senha foi encontrada e quantas vezes ela apareceu. O <b>relatório fica salvo no cofre</b> (cifrado, com nomes e quantidades, nunca uma senha), para você lê-lo depois em <i>Ferramentas <span style="color:#1B98E0">&rarr;</span> Relatórios de vazamentos salvos…</i>, onde pode abrir ou excluir cada um. Troque as senhas listadas em um relatório e nunca mais as use.</p>
+<p align="center"><img src="breach_report.png" width="620" alt="Um relatório da verificação de vazamentos."></p>
 <p align="center"><i>Um relatório da verificação de vazamentos.</i></p>
-<p align="center"><img src="breach_history.png" width="560"></p>
+<p align="center"><img src="breach_history.png" width="560" alt="Os relatórios de vazamentos salvos."></p>
 <p align="center"><i>Os relatórios de vazamentos salvos.</i></p>
 
 <h2><a name="ssh">11. Chaves SSH, terminal e agente</a></h2>
@@ -166,26 +166,26 @@
 <li>Com uma chave privada, a chave é usada para entrar, e o campo Senha é a frase secreta dela (ela nunca é enviada ao servidor);</li>
 <li>Sem chave, a senha é usada para entrar.</li>
 </ul>
-<p align="center"><img src="credential_ssh.png" width="820"></p>
+<p align="center"><img src="credential_ssh.png" width="820" alt="Uma credencial de Chaves SSH."></p>
 <p align="center"><i>Uma credencial de Chaves SSH.</i></p>
 
 <h3>11.2 O terminal SSH</h3>
 <p>Clique com o botão direito na credencial e escolha <b>Conectar com SSH</b> (Ctrl+Shift+H). Abre-se uma janela de terminal, que mostra o comando executado (<i>$ ssh user@server</i>), conecta e lhe dá o shell do servidor. Você pode abrir uma janela para cada servidor. Copie com <b>Ctrl+Shift+C</b>, cole com <b>Ctrl+Shift+V</b> e role com a roda do mouse.</p>
 <p>Na primeira vez que você conectar a um servidor, o aplicativo mostra a <b>impressão digital da chave</b> dele. Confira-a com o administrador do servidor, se possível, e aceite somente se estiver correta. As chaves aceitas ficam guardadas. Se a chave de um servidor conhecido mudar, o aplicativo avisa de uma possível tentativa de ataque e continua somente se você confirmar. Bloquear o cofre fecha todos os terminais.</p>
-<p align="center"><img src="ssh_host_key.png" width="512"></p>
+<p align="center"><img src="ssh_host_key.png" width="512" alt="A primeira conexão com um servidor."></p>
 <p align="center"><i>A primeira conexão com um servidor.</i></p>
-<p align="center"><img src="ssh_terminal.png" width="760"></p>
+<p align="center"><img src="ssh_terminal.png" width="760" alt="O terminal SSH."></p>
 <p align="center"><i>O terminal SSH.</i></p>
 
 <h3>11.3 O agente SSH</h3>
-<p>O agente SSH permite que outros programas, como <b>ssh</b> e <b>git</b>, entrem com as chaves privadas das suas credenciais de Chaves SSH, sem que as chaves saiam do aplicativo ou sejam gravadas em um arquivo. Ele fica <b>desligado por padrão</b>. Ligue-o em <i>Ferramentas &gt; Agente SSH</i> ou nas preferências. Ele funciona somente com o cofre desbloqueado; uma linha de status mostra <i>Agente SSH ativo</i>.</p>
+<p>O agente SSH permite que outros programas, como <b>ssh</b> e <b>git</b>, entrem com as chaves privadas das suas credenciais de Chaves SSH, sem que as chaves saiam do aplicativo ou sejam gravadas em um arquivo. Ele fica <b>desligado por padrão</b>. Ligue-o em <i>Ferramentas <span style="color:#1B98E0">&rarr;</span> Agente SSH</i> ou nas preferências. Ele funciona somente com o cofre desbloqueado; uma linha de status mostra <i>Agente SSH ativo</i>.</p>
 <p>Aponte o cliente SSH para o endereço do agente mostrado nas preferências:</p>
 <ul>
 <li><b>Windows:</b> adicione <i>IdentityAgent \\.\pipe\msp-ssh-agent</i> ao arquivo <i>~/.ssh/config</i>;</li>
 <li><b>Linux:</b> defina a variável <i>SSH_AUTH_SOCK</i> com o caminho mostrado.</li>
 </ul>
 <p>Sempre que um programa pedir uma assinatura, o aplicativo pergunta: <b>Permitir uma vez</b>, <b>Permitir por N minutos</b> (você escolhe N nas preferências) ou <b>Negar</b>. Bloquear o cofre ou fechar o aplicativo encerra o agente e esquece as chaves.</p>
-<p align="center"><img src="ssh_agent_question.png" width="447"></p>
+<p align="center"><img src="ssh_agent_question.png" width="447" alt="A pergunta antes de cada assinatura."></p>
 <p align="center"><i>A pergunta antes de cada assinatura.</i></p>
 
 <h2><a name="autotype">12. Auto-Type</a></h2>
@@ -193,34 +193,34 @@
 
 <h2><a name="transfer">13. Importação, exportação e backup</a></h2>
 <h3>13.1 Importando</h3>
-<p><i>Arquivo &gt; Importar credenciais…</i> lê listas em CSV e XLSX e as exportações de outros gerenciadores de senhas: XML genérico, KeePass (XML 1.x e CSV, XML 2.x), KeePassX XML, nPassword, 1Password (1pux e CSV), 1Password Pro, LastPass CSV, Passphrase Keeper e CodeWallet. O formato é reconhecido pelo conteúdo. Qualquer outro CSV passa por uma janela em que você informa qual coluna vai para cada campo.</p>
-<p align="center"><img src="import_mapping.png" width="560"></p>
+<p><i>Arquivo <span style="color:#1B98E0">&rarr;</span> Importar credenciais…</i> lê listas em CSV e XLSX e as exportações de outros gerenciadores de senhas: XML genérico, KeePass (XML 1.x e CSV, XML 2.x), KeePassX XML, nPassword, 1Password (1pux e CSV), 1Password Pro, LastPass CSV, Passphrase Keeper e CodeWallet. O formato é reconhecido pelo conteúdo. Qualquer outro CSV passa por uma janela em que você informa qual coluna vai para cada campo.</p>
+<p align="center"><img src="import_mapping.png" width="560" alt="Escolhendo as colunas do arquivo."></p>
 <p align="center"><i>Escolhendo as colunas do arquivo.</i></p>
 <p>Cada linha precisa de nome, usuário e senha (a URL é opcional). As linhas sem eles são ignoradas e listadas. Linhas que já existem no cofre (mesma categoria, nome, URL, usuário e senha) também são ignoradas, então importar o mesmo arquivo duas vezes não duplica nada. As categorias que não existem são criadas, e as linhas sem categoria vão para <b>Importadas</b>. Ao final, um relatório em texto (sem senhas) é salvo na mesma pasta do arquivo importado.</p>
 <h3>13.2 Exportando</h3>
-<p><i>Arquivo &gt; Exportar credenciais…</i> grava CSV ou XLSX. Esses arquivos <b>não são criptografados</b>: o aplicativo avisa e pede confirmação. Apague o arquivo assim que não precisar mais dele.</p>
+<p><i>Arquivo <span style="color:#1B98E0">&rarr;</span> Exportar credenciais…</i> grava CSV ou XLSX. Esses arquivos <b>não são criptografados</b>: o aplicativo avisa e pede confirmação. Apague o arquivo assim que não precisar mais dele.</p>
 <h3>13.3 Fazendo backup e restaurando</h3>
-<p><i>Arquivo &gt; Fazer backup do cofre…</i> cria um backup criptografado (<i>.mspbackup</i>) do cofre inteiro. Ele é protegido pela senha mestra que você tem <b>na época do backup</b>. Para restaurá-lo, use <i>Restaurar um backup…</i> na janela inicial; isso cria um novo arquivo de cofre e nunca sobrescreve um existente.</p>
+<p><i>Arquivo <span style="color:#1B98E0">&rarr;</span> Fazer backup do cofre…</i> cria um backup criptografado (<i>.mspbackup</i>) do cofre inteiro. Ele é protegido pela senha mestra que você tem <b>na época do backup</b>. Para restaurá-lo, use <i>Restaurar um backup…</i> na janela inicial; isso cria um novo arquivo de cofre e nunca sobrescreve um existente.</p>
 
 <h2><a name="web">14. O serviço web</a></h2>
 <p>Em vez de um arquivo no seu computador, o cofre pode ficar em um serviço web. Tudo fica no serviço (não há cópia local), e o serviço guarda apenas dados criptografados: ele nunca recebe a sua senha mestra nem as suas chaves.</p>
 <p>Na janela inicial, escolha <b>Usar o serviço web…</b>. Digite o <b>endereço</b> do serviço (ele precisa ser https; http só é aceito para o próprio computador) e, então, o <b>token de acesso</b> de um cofre existente ou um <b>código de convite</b> para criar um novo (quem administra o serviço fornece o código). Ao criar um cofre, o aplicativo gera o token de acesso, guarda-o no cofre de credenciais do sistema (Gerenciador de Credenciais do Windows ou Secret Service do Linux) e o mostra <b>somente uma vez</b>: guarde uma cópia.</p>
-<p align="center"><img src="web_service.png" width="560"></p>
+<p align="center"><img src="web_service.png" width="560" alt="Conectando ao serviço web."></p>
 <p align="center"><i>Conectando ao serviço web.</i></p>
-<p>Use <i>Arquivo &gt; Mover o cofre para o serviço web…</i> ou <i>Mover o cofre para um arquivo local…</i> para levar um cofre de um lugar para o outro. A cópia mantém a mesma senha mestra e é conferida registro por registro. O arquivo local antigo é renomeado, nunca apagado, e a cópia no serviço não é apagada quando você volta para um arquivo local.</p>
+<p>Use <i>Arquivo <span style="color:#1B98E0">&rarr;</span> Mover o cofre para o serviço web…</i> ou <i>Mover o cofre para um arquivo local…</i> para levar um cofre de um lugar para o outro. A cópia mantém a mesma senha mestra e é conferida registro por registro. O arquivo local antigo é renomeado, nunca apagado, e a cópia no serviço não é apagada quando você volta para um arquivo local.</p>
 
 <h2><a name="settings">15. Preferências, atalhos e ajuda</a></h2>
 <h3>15.1 Preferências</h3>
-<p><i>Arquivo &gt; Preferências…</i> define o <b>tema</b> (seguir o sistema, claro ou escuro), a <b>cor</b> (azul, verde, vermelho ou cinza escuro), o <b>idioma</b> (seguir o sistema, inglês, português do Brasil, português de Portugal, espanhol, francês ou alemão), a proteção do processo (bloqueia a captura de tela e a leitura da memória), o agente SSH e o tempo em que uma chave fica permitida, e abre a troca da senha mestra. Trocar o idioma reconstrói a janela sem bloquear o cofre.</p>
-<p align="center"><img src="preferences.png" width="560"></p>
+<p><i>Arquivo <span style="color:#1B98E0">&rarr;</span> Preferências…</i> define o <b>tema</b> (seguir o sistema, claro ou escuro), a <b>cor</b> (azul, verde, vermelho ou cinza escuro), o <b>idioma</b> (seguir o sistema, inglês, português do Brasil, português de Portugal, espanhol, francês ou alemão), a proteção do processo (bloqueia a captura de tela e a leitura da memória), o agente SSH e o tempo em que uma chave fica permitida, e abre a troca da senha mestra. Trocar o idioma reconstrói a janela sem bloquear o cofre.</p>
+<p align="center"><img src="preferences.png" width="560" alt="As preferências."></p>
 <p align="center"><i>As preferências.</i></p>
 <h3>15.2 Alterando a senha mestra</h3>
 <p>Use <b>Alterar a senha mestra…</b> nas preferências. Digite a senha atual e a nova duas vezes. Somente a chave que protege os seus dados é recriptografada, por isso a troca é rápida, e o conteúdo do cofre não muda.</p>
-<p align="center"><img src="change_password.png" width="420"></p>
+<p align="center"><img src="change_password.png" width="420" alt="Alterando a senha mestra."></p>
 <p align="center"><i>Alterando a senha mestra.</i></p>
 <h3>15.3 Atalhos do teclado</h3>
-<p><i>Ajuda &gt; Atalhos do teclado</i> lista todos eles, e você pode alterá-los ali.</p>
-<p align="center"><img src="shortcuts.png" width="500"></p>
+<p><i>Ajuda <span style="color:#1B98E0">&rarr;</span> Atalhos do teclado</i> lista todos eles, e você pode alterá-los ali.</p>
+<p align="center"><img src="shortcuts.png" width="500" alt="Os atalhos do teclado."></p>
 <p align="center"><i>Os atalhos do teclado.</i></p>
 <table border="1" cellspacing="0" cellpadding="4">
 <tr><td>Ctrl+L</td><td>Bloquear</td><td>Ctrl+N</td><td>Nova credencial</td></tr>
@@ -233,15 +233,15 @@
 <tr><td>Ctrl+S</td><td>Salvar (nas janelas de edição)</td><td>Esc</td><td>Cancelar (nas janelas de edição)</td></tr>
 </table>
 <h3>15.4 Sobre</h3>
-<p><i>Ajuda &gt; Sobre</i> mostra o nome, a versão, a licença (GPL-3.0), o site, o repositório e o e-mail do aplicativo.</p>
-<p align="center"><img src="about.png" width="420"></p>
+<p><i>Ajuda <span style="color:#1B98E0">&rarr;</span> Sobre</i> mostra o nome, a versão, a licença (GPL-3.0), o site, o repositório e o e-mail do aplicativo.</p>
+<p align="center"><img src="about.png" width="420" alt="A janela Sobre."></p>
 <p align="center"><i>A janela Sobre.</i></p>
 
 <h3>15.5 Verificar por atualizações</h3>
-<p><i>Ajuda &gt; Verificar por atualizações</i>: Pergunta ao site do projeto qual é a versão mais recente. Nada sobre você ou o seu cofre é enviado, apenas um pedido de uma página pública. Se a versão instalada for a mais recente, uma mensagem avisa. Se o número for diferente, a janela oferece o botão <b>Realizar o download</b>, que abre o site do projeto no seu navegador; o aplicativo não baixa nem instala nada sozinho. Só roda quando você escolhe o item.</p>
-<p align="center"><img src="update_current.png" width="232"></p>
+<p><i>Ajuda <span style="color:#1B98E0">&rarr;</span> Verificar por atualizações</i>: Pergunta ao site do projeto qual é a versão mais recente. Nada sobre você ou o seu cofre é enviado, apenas um pedido de uma página pública. Se a versão instalada for a mais recente, uma mensagem avisa. Se o número for diferente, a janela oferece o botão <b>Realizar o download</b>, que abre o site do projeto no seu navegador; o aplicativo não baixa nem instala nada sozinho. Só roda quando você escolhe o item.</p>
+<p align="center"><img src="update_current.png" width="232" alt="A versão instalada é a mais recente."></p>
 <p align="center"><i>A versão instalada é a mais recente.</i></p>
-<p align="center"><img src="update_newer.png" width="355"></p>
+<p align="center"><img src="update_newer.png" width="355" alt="Existe uma versão mais recente."></p>
 <p align="center"><i>Existe uma versão mais recente.</i></p>
 
 <h2><a name="security">16. Como os seus dados são protegidos</a></h2>
@@ -259,7 +259,7 @@
 <p>A extensão do Firefox preenche seus logins nas páginas da web, salva os novos e gera senhas. <b>O cofre nunca sai do aplicativo</b>: a extensão não guarda cópia dos seus dados, e o aplicativo precisa estar aberto com o cofre desbloqueado.</p>
 <h3>17.1 Conectar</h3>
 <ol>
-<li>No aplicativo abra <b>Ferramentas &gt; Integração com o navegador</b>, ligue-a e instale os arquivos de conexão.</li>
+<li>No aplicativo abra <b>Ferramentas <span style="color:#1B98E0">&rarr;</span> Integração com o navegador</b>, ligue-a e instale os arquivos de conexão.</li>
 <li>Instale a extensão no Firefox, clique no ícone dela e escolha <b>Conectar ao aplicativo</b>.</li>
 <li>A extensão mostra um código de seis dígitos. Confira se o aplicativo mostra o <b>mesmo código</b> e permita a conexão lá. Até 8 navegadores podem ser conectados, e cada um pode ser desconectado na mesma janela.</li>
 </ol>

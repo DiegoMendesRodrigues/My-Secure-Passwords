@@ -22,13 +22,13 @@
 <h2><a name="start">2. Erste Schritte</a></h2>
 <h3>2.1 Tresor erstellen</h3>
 <p>Wenn Sie die Anwendung zum ersten Mal öffnen, gibt es noch keinen Tresor. Das Startfenster zeigt den Pfad, unter dem der Tresor angelegt wird (standardmäßig <i>Dokumente\My Secure Passwords\vault.msp</i>). Geben Sie das Master-Passwort zweimal ein. Die Leiste unter dem ersten Feld zeigt, wie stark es ist: Ziel ist Grün. Das Master-Passwort muss mindestens 8 Zeichen lang sein, eine lange Wortfolge ist aber deutlich besser. Drücken Sie dann auf <b>Tresor erstellen</b>.</p>
-<p align="center"><img src="create_vault.png" width="650"></p>
+<p align="center"><img src="create_vault.png" width="650" alt="Tresor erstellen: Master-Passwort, Wiederholung und Stärkeanzeige."></p>
 <p align="center"><i>Tresor erstellen: Master-Passwort, Wiederholung und Stärkeanzeige.</i></p>
 <p><b>Warnung:</b> Das Master-Passwort kann nicht wiederhergestellt werden. Schreiben Sie es auf und bewahren Sie es an einem sicheren Ort auf.</p>
 
 <h3>2.2 Tresor entsperren</h3>
 <p>Beim nächsten Mal öffnet die Anwendung den zuletzt verwendeten Tresor. Geben Sie das Master-Passwort ein und drücken Sie auf <b>Entsperren</b>. <b>Abbrechen</b> schließt die Anwendung.</p>
-<p align="center"><img src="unlock.png" width="650"></p>
+<p align="center"><img src="unlock.png" width="650" alt="Das Fenster zum Entsperren."></p>
 <p align="center"><i>Das Fenster zum Entsperren.</i></p>
 
 <h3>2.3 Weitere Tresore, Sicherungen und der Webdienst</h3>
@@ -39,21 +39,21 @@
 <li><b>Sicherung wiederherstellen...</b>: aus einer Sicherung eine neue Tresordatei erstellen (ein vorhandener Tresor wird nie überschrieben);</li>
 <li><b>Webdienst verwenden...</b>: den Tresor auf einem Webdienst aufbewahren (siehe Kapitel 14).</li>
 </ul>
-<p>Der Tresor besteht aus einer einzigen Datei. Erstellen Sie Kopien davon (oder nutzen Sie <i>Datei &gt; Tresor sichern...</i>), damit Ihre Passwörter nicht verloren gehen, wenn eine Festplatte ausfällt.</p>
+<p>Der Tresor besteht aus einer einzigen Datei. Erstellen Sie Kopien davon (oder nutzen Sie <i>Datei <span style="color:#1B98E0">&rarr;</span> Tresor sichern...</i>), damit Ihre Passwörter nicht verloren gehen, wenn eine Festplatte ausfällt.</p>
 
 <h2><a name="main">3. Das Hauptfenster</a></h2>
 <p>Links befinden sich die <b>Kategorien</b>, rechts die <b>Zugangsdaten</b> der ausgewählten Kategorie. Das Suchfeld über den Zugangsdaten durchsucht alle Kategorien.</p>
-<p align="center"><img src="main.png" width="980"></p>
+<p align="center"><img src="main.png" width="980" alt="Das Hauptfenster."></p>
 <p align="center"><i>Das Hauptfenster.</i></p>
 <p>Die Werkzeugleiste zeigt nur Symbole; halten Sie den Mauszeiger darüber, um ihren Namen zu sehen. Links befinden sich <b>Neue Kategorie</b> und <b>Neue Zugangsdaten</b>. Rechts befinden sich <b>Papierkorb</b> und <b>Sperren</b>. Das ausgewählte Element wird fett dargestellt. Mit <b>Tab</b> und <b>Umschalt+Tab</b> wechseln Sie zwischen den beiden Listen, und mit <b>Eingabe</b> bearbeiten Sie das ausgewählte Element.</p>
 
 <h3>Die Menüs</h3>
 <table border="1" cellspacing="0" cellpadding="6">
-<tr><td valign="top"><img src="menu_file.png" width="257"></td>
+<tr><td valign="top"><img src="menu_file.png" width="257" alt="Datei"></td>
 <td valign="top"><b>Datei</b> (Alt+F): Zugangsdaten importieren und exportieren, den Tresor sichern, den Tresor auf den Webdienst oder in eine lokale Datei verschieben, den Papierkorb und die Einstellungen.</td></tr>
-<tr><td valign="top"><img src="menu_tools.png" width="223"></td>
+<tr><td valign="top"><img src="menu_tools.png" width="223" alt="Werkzeuge"></td>
 <td valign="top"><b>Werkzeuge</b> (Strg+T): die Sicherheitsprüfung, die Leck-Prüfung, die gespeicherten Leck-Berichte und den Schalter des SSH-Agenten.</td></tr>
-<tr><td valign="top"><img src="menu_help.png" width="174"></td>
+<tr><td valign="top"><img src="menu_help.png" width="174" alt="Hilfe"></td>
 <td valign="top"><b>Hilfe</b> (Alt+H): dieses Handbuch (F1), die Tastenkürzel, das Fenster „Über“ und die Update-Suche.</td></tr>
 </table>
 <p>Wenn Sie das Fenster minimieren (Schaltfläche oder Strg+M), wechselt die Anwendung in den Infobereich der Taskleiste. Klicken Sie auf ihr Symbol, um sie wiederherzustellen. Das Menü im Infobereich enthält <b>Wiederherstellen</b>, <b>Sperren</b> und <b>Beenden</b>.</p>
@@ -62,13 +62,13 @@
 <p>Kategorien ordnen Ihre Zugangsdaten. Eine Kategorie kann Unterkategorien enthalten, aber nur <b>eine Ebene tief</b> (eine Hauptkategorie und eine Unterebene). Kategorien werden aufsteigend sortiert, ohne Beachtung von Groß- und Kleinschreibung und Akzenten.</p>
 <ul>
 <li><b>Erstellen:</b> die Schaltfläche <i>Neue Kategorie</i>, Strg+Umschalt+N, oder ein Rechtsklick auf den Kategoriebereich und die Auswahl von <b>Neue Kategorie</b>.</li>
-<li><b>Bearbeiten:</b> Doppelklick, Eingabe drücken oder Rechtsklick &gt; <b>Bearbeiten</b>. Sie können den Namen, das Symbol (120 Symbole zur Auswahl) und die übergeordnete Kategorie ändern.</li>
-<li><b>Duplizieren:</b> Rechtsklick &gt; <b>Duplizieren</b>. Es werden nur der Name und das Symbol kopiert.</li>
-<li><b>Löschen:</b> Rechtsklick &gt; <b>Löschen</b>. Eine Kategorie kann nur gelöscht werden, wenn sie keine Zugangsdaten und keine Unterkategorien enthält; andernfalls ist die Option deaktiviert. Sie wird in den Papierkorb verschoben.</li>
+<li><b>Bearbeiten:</b> Doppelklick, Eingabe drücken oder Rechtsklick <span style="color:#1B98E0">&rarr;</span> <b>Bearbeiten</b>. Sie können den Namen, das Symbol (120 Symbole zur Auswahl) und die übergeordnete Kategorie ändern.</li>
+<li><b>Duplizieren:</b> Rechtsklick <span style="color:#1B98E0">&rarr;</span> <b>Duplizieren</b>. Es werden nur der Name und das Symbol kopiert.</li>
+<li><b>Löschen:</b> Rechtsklick <span style="color:#1B98E0">&rarr;</span> <b>Löschen</b>. Eine Kategorie kann nur gelöscht werden, wenn sie keine Zugangsdaten und keine Unterkategorien enthält; andernfalls ist die Option deaktiviert. Sie wird in den Papierkorb verschoben.</li>
 </ul>
-<p align="center"><img src="category.png" width="420"></p>
+<p align="center"><img src="category.png" width="420" alt="Das Fenster der Kategorie."></p>
 <p align="center"><i>Das Fenster der Kategorie.</i></p>
-<p align="center"><img src="menu_category.png" width="107"></p>
+<p align="center"><img src="menu_category.png" width="107" alt="Das Menü einer Kategorie."></p>
 <p align="center"><i>Das Menü einer Kategorie.</i></p>
 
 <h2><a name="credentials">5. Zugangsdaten</a></h2>
@@ -82,7 +82,7 @@
 <li><b>Anhänge</b>, <b>Ablauf</b> und das <b>Symbol</b>.</li>
 </ol>
 <p>Drücken Sie auf <b>Speichern</b> (Strg+S), um die Zugangsdaten zu speichern, oder auf <b>Abbrechen</b> (Esc), um ohne Speichern zu schließen.</p>
-<p align="center"><img src="credential_new.png" width="820"></p>
+<p align="center"><img src="credential_new.png" width="820" alt="Neue Zugangsdaten: Die Informationsart und die Struktur kommen zuerst."></p>
 <p align="center"><i>Neue Zugangsdaten: Die Informationsart und die Struktur kommen zuerst.</i></p>
 
 <h3>5.2 Informationsarten und Strukturen</h3>
@@ -99,12 +99,12 @@
 
 <h3>5.3 Anmeldungen bei Websites</h3>
 <p>Das Feld <b>Website</b> beginnt mit <i>https://</i>. Der <b>Benutzername</b> und das <b>Passwort</b> sind Pflichtfelder. Neben dem Passwort gibt es drei Schaltflächen: Passwort anzeigen (Auge), Passwort generieren (Zahnrad, siehe Kapitel 6) und Kopieren. Die Leiste unter dem Passwort zeigt seine Stärke von 0 bis 10.</p>
-<p align="center"><img src="credential_web.png" width="820"></p>
+<p align="center"><img src="credential_web.png" width="820" alt="Eine Anmeldung bei einer Website."></p>
 <p align="center"><i>Eine Anmeldung bei einer Website.</i></p>
 
 <h3>5.4 Karten und andere Strukturen</h3>
 <p>Jede Struktur hat eigene Felder. Eine Karte hat zum Beispiel Inhaber, Nummer, Gültigkeitsdatum, Sicherheitscode, PIN und Bank. Geheime Felder (wie Code und PIN) sind verborgen, bis Sie auf die Auge-Schaltfläche drücken. Neben jedem Feld steht eine Kopierschaltfläche. Felder mit * sind Pflichtfelder.</p>
-<p align="center"><img src="credential_card.png" width="820"></p>
+<p align="center"><img src="credential_card.png" width="820" alt="Eine Kreditkarte."></p>
 <p align="center"><i>Eine Kreditkarte.</i></p>
 
 <h3>5.5 Anhänge</h3>
@@ -116,7 +116,7 @@
 
 <h3>5.7 Mit Zugangsdaten arbeiten</h3>
 <p>Klicken Sie mit der rechten Maustaste auf Zugangsdaten, um ihr Menü zu sehen. Ein Doppelklick (oder Eingabe) öffnet sie zum Bearbeiten.</p>
-<p align="center"><img src="menu_credential.png" width="156"></p>
+<p align="center"><img src="menu_credential.png" width="156" alt="Das Menü der Zugangsdaten."></p>
 <p align="center"><i>Das Menü der Zugangsdaten.</i></p>
 <ul>
 <li><b>Benutzernamen kopieren</b> (Strg+B) und <b>Passwort kopieren</b> (Strg+C): Ein kleiner Hinweis <i>Kopiert</i> erscheint. Die Zwischenablage wird nach 30 Sekunden geleert;</li>
@@ -128,19 +128,19 @@
 
 <h2><a name="generator">6. Der Passwortgenerator</a></h2>
 <p>Drücken Sie auf die Zahnrad-Schaltfläche neben einem Passwort. Wählen Sie die <b>Länge</b> (8 bis 32) und die Zeichenarten: Großbuchstaben, Kleinbuchstaben, Ziffern, Sonderzeichen und lateinische Zeichen (mit Akzent). Das erzeugte Passwort enthält nie Leerzeichen oder die einzelnen Zeichen <b>' " ` &acute; ^ ~ &uml; , .</b>. Drücken Sie auf <b>Anderes generieren</b>, um ein neues zu erhalten. Die Leiste zeigt die Stärke von 0 (Rot) bis 10 (Grün). Bestätigen Sie mit <b>OK</b>, um es zu verwenden.</p>
-<p align="center"><img src="generator.png" width="420"></p>
+<p align="center"><img src="generator.png" width="420" alt="Der Passwortgenerator."></p>
 <p align="center"><i>Der Passwortgenerator.</i></p>
 
 <h2><a name="search">7. Suche und Sortierung</a></h2>
 <p>Drücken Sie Strg+F oder klicken Sie in das Suchfeld und geben Sie einen Begriff ein: Die Anwendung sucht im Namen, in der Beschreibung, in der URL, im Benutzernamen und in der Struktur jeder Zugangsdaten, in allen Kategorien (nie im Passwort). Klicken Sie auf einen Spaltenkopf, um danach zu sortieren. Die Liste wird immer ohne Beachtung von Groß- und Kleinschreibung und Akzenten angezeigt.</p>
 
 <h2><a name="trash">8. Der Papierkorb</a></h2>
-<p>Beim Löschen einer Kategorie oder von Zugangsdaten werden sie nur in den Papierkorb verschoben (<i>Datei &gt; Papierkorb...</i> oder die Papierkorb-Schaltfläche). Es gibt keine automatische Löschung. Im Papierkorb können Sie Elemente <b>Wiederherstellen</b> (die Wiederherstellung von Zugangsdaten stellt auch ihre Kategorie wieder her, falls diese ebenfalls im Papierkorb liegt), die ausgewählten <b>Endgültig löschen</b> oder den <b>Papierkorb leeren</b>. Das endgültige Löschen fragt immer nach und kann nicht rückgängig gemacht werden.</p>
-<p align="center"><img src="trash.png" width="560"></p>
+<p>Beim Löschen einer Kategorie oder von Zugangsdaten werden sie nur in den Papierkorb verschoben (<i>Datei <span style="color:#1B98E0">&rarr;</span> Papierkorb...</i> oder die Papierkorb-Schaltfläche). Es gibt keine automatische Löschung. Im Papierkorb können Sie Elemente <b>Wiederherstellen</b> (die Wiederherstellung von Zugangsdaten stellt auch ihre Kategorie wieder her, falls diese ebenfalls im Papierkorb liegt), die ausgewählten <b>Endgültig löschen</b> oder den <b>Papierkorb leeren</b>. Das endgültige Löschen fragt immer nach und kann nicht rückgängig gemacht werden.</p>
+<p align="center"><img src="trash.png" width="560" alt="Der Papierkorb."></p>
 <p align="center"><i>Der Papierkorb.</i></p>
 
 <h2><a name="audit">9. Sicherheitsprüfung</a></h2>
-<p><i>Werkzeuge &gt; Sicherheitsprüfung...</i> prüft die Passwörter Ihrer Zugangsdaten und vergibt eine Gesamtbewertung von 0 bis 100:</p>
+<p><i>Werkzeuge <span style="color:#1B98E0">&rarr;</span> Sicherheitsprüfung...</i> prüft die Passwörter Ihrer Zugangsdaten und vergibt eine Gesamtbewertung von 0 bis 100:</p>
 <ul>
 <li><b>Schwache</b> Passwörter (Stärke unter 5);</li>
 <li><b>Mehrfach verwendete</b> Passwörter, in Gruppen angezeigt;</li>
@@ -148,15 +148,15 @@
 <li><b>Abgelaufene</b> Zugangsdaten und solche, die <b>bald ablaufen</b> (30 Tage).</li>
 </ul>
 <p>Zugangsdaten im Papierkorb werden nicht berücksichtigt. Nichts wird gespeichert, und kein Passwort erscheint im Bericht. Doppelklicken Sie auf Zugangsdaten, um sie zu bearbeiten und das Problem zu beheben.</p>
-<p align="center"><img src="audit.png" width="620"></p>
+<p align="center"><img src="audit.png" width="620" alt="Die Sicherheitsprüfung."></p>
 <p align="center"><i>Die Sicherheitsprüfung.</i></p>
 
 <h2><a name="leaks">10. Leck-Prüfung</a></h2>
-<p><i>Werkzeuge &gt; Leck-Prüfung...</i> vergleicht Ihre Passwörter mit der Liste von Have I Been Pwned, die Passwörter aus Datenlecks enthält. Ihre Passwörter bleiben privat: Es wird nur der <b>Anfang eines Einweg-Hashs</b> jedes Passworts (die ersten 5 Zeichen) gesendet, und der Vergleich erfolgt auf Ihrem Computer. Die Anwendung fragt bei jedem Durchlauf um Ihre Zustimmung.</p>
-<p>Das Ergebnis ist ein Bericht mit den Zugangsdaten, deren Passwort gefunden wurde, und wie oft. <b>Der Bericht wird im Tresor gespeichert</b> (verschlüsselt, mit Namen und Anzahlen, nie mit einem Passwort), damit Sie ihn später unter <i>Werkzeuge &gt; Gespeicherte Leck-Berichte...</i> wieder lesen können. Dort können Sie jeden Bericht öffnen oder löschen. Ändern Sie die im Bericht aufgeführten Passwörter und verwenden Sie sie nie wieder.</p>
-<p align="center"><img src="breach_report.png" width="620"></p>
+<p><i>Werkzeuge <span style="color:#1B98E0">&rarr;</span> Leck-Prüfung...</i> vergleicht Ihre Passwörter mit der Liste von Have I Been Pwned, die Passwörter aus Datenlecks enthält. Ihre Passwörter bleiben privat: Es wird nur der <b>Anfang eines Einweg-Hashs</b> jedes Passworts (die ersten 5 Zeichen) gesendet, und der Vergleich erfolgt auf Ihrem Computer. Die Anwendung fragt bei jedem Durchlauf um Ihre Zustimmung.</p>
+<p>Das Ergebnis ist ein Bericht mit den Zugangsdaten, deren Passwort gefunden wurde, und wie oft. <b>Der Bericht wird im Tresor gespeichert</b> (verschlüsselt, mit Namen und Anzahlen, nie mit einem Passwort), damit Sie ihn später unter <i>Werkzeuge <span style="color:#1B98E0">&rarr;</span> Gespeicherte Leck-Berichte...</i> wieder lesen können. Dort können Sie jeden Bericht öffnen oder löschen. Ändern Sie die im Bericht aufgeführten Passwörter und verwenden Sie sie nie wieder.</p>
+<p align="center"><img src="breach_report.png" width="620" alt="Ein Bericht der Leck-Prüfung."></p>
 <p align="center"><i>Ein Bericht der Leck-Prüfung.</i></p>
-<p align="center"><img src="breach_history.png" width="560"></p>
+<p align="center"><img src="breach_history.png" width="560" alt="Die gespeicherten Leck-Berichte."></p>
 <p align="center"><i>Die gespeicherten Leck-Berichte.</i></p>
 
 <h2><a name="ssh">11. SSH-Schlüssel, Terminal und Agent</a></h2>
@@ -166,26 +166,26 @@
 <li>Mit einem privaten Schlüssel wird der Schlüssel zur Anmeldung verwendet, und das Feld Passwort ist seine Passphrase (sie wird nie an den Server gesendet);</li>
 <li>Ohne Schlüssel meldet das Passwort an.</li>
 </ul>
-<p align="center"><img src="credential_ssh.png" width="820"></p>
+<p align="center"><img src="credential_ssh.png" width="820" alt="Zugangsdaten mit SSH-Schlüsseln."></p>
 <p align="center"><i>Zugangsdaten mit SSH-Schlüsseln.</i></p>
 
 <h3>11.2 Das SSH-Terminal</h3>
 <p>Klicken Sie mit der rechten Maustaste auf die Zugangsdaten und wählen Sie <b>Mit SSH verbinden</b> (Strg+Umschalt+H). Ein Terminalfenster öffnet sich, zeigt den ausgeführten Befehl (<i>$ ssh benutzer@server</i>), verbindet sich und öffnet die Shell des Servers. Für jeden Server können Sie ein eigenes Fenster öffnen. Kopieren Sie mit <b>Strg+Umschalt+C</b>, einfügen mit <b>Strg+Umschalt+V</b> und blättern Sie mit dem Mausrad.</p>
 <p>Beim ersten Verbinden mit einem Server zeigt die Anwendung dessen <b>Schlüssel-Fingerabdruck</b>. Prüfen Sie ihn nach Möglichkeit beim Administrator des Servers und akzeptieren Sie nur, wenn er stimmt. Die akzeptierten Schlüssel werden gespeichert. Ändert sich der Schlüssel eines bekannten Servers, warnt die Anwendung vor einem möglichen Angriff und fährt nur fort, wenn Sie dies bestätigen. Wenn Sie den Tresor sperren, werden alle Terminals geschlossen.</p>
-<p align="center"><img src="ssh_host_key.png" width="512"></p>
+<p align="center"><img src="ssh_host_key.png" width="512" alt="Die erste Verbindung mit einem Server."></p>
 <p align="center"><i>Die erste Verbindung mit einem Server.</i></p>
-<p align="center"><img src="ssh_terminal.png" width="760"></p>
+<p align="center"><img src="ssh_terminal.png" width="760" alt="Das SSH-Terminal."></p>
 <p align="center"><i>Das SSH-Terminal.</i></p>
 
 <h3>11.3 Der SSH-Agent</h3>
-<p>Der SSH-Agent ermöglicht anderen Programmen wie <b>ssh</b> und <b>git</b>, sich mit den privaten Schlüsseln Ihrer Zugangsdaten mit SSH-Schlüsseln anzumelden, ohne dass die Schlüssel die Anwendung verlassen oder in eine Datei gelangen. Er ist <b>standardmäßig ausgeschaltet</b>. Aktivieren Sie ihn unter <i>Werkzeuge &gt; SSH-Agent</i> oder in den Einstellungen. Er arbeitet nur, während der Tresor entsperrt ist; eine Statuszeile zeigt <i>SSH-Agent läuft</i>.</p>
+<p>Der SSH-Agent ermöglicht anderen Programmen wie <b>ssh</b> und <b>git</b>, sich mit den privaten Schlüsseln Ihrer Zugangsdaten mit SSH-Schlüsseln anzumelden, ohne dass die Schlüssel die Anwendung verlassen oder in eine Datei gelangen. Er ist <b>standardmäßig ausgeschaltet</b>. Aktivieren Sie ihn unter <i>Werkzeuge <span style="color:#1B98E0">&rarr;</span> SSH-Agent</i> oder in den Einstellungen. Er arbeitet nur, während der Tresor entsperrt ist; eine Statuszeile zeigt <i>SSH-Agent läuft</i>.</p>
 <p>Richten Sie den SSH-Client auf die Adresse des Agenten aus, die in den Einstellungen angezeigt wird:</p>
 <ul>
 <li><b>Windows:</b> Fügen Sie <i>IdentityAgent \\.\pipe\msp-ssh-agent</i> in die Datei <i>~/.ssh/config</i> ein;</li>
 <li><b>Linux:</b> Setzen Sie die Variable <i>SSH_AUTH_SOCK</i> auf den angezeigten Pfad.</li>
 </ul>
 <p>Jedes Mal, wenn ein Programm eine Signatur anfordert, fragt Sie die Anwendung: <b>Einmal erlauben</b>, <b>Für N Minuten erlauben</b> (N wählen Sie in den Einstellungen) oder <b>Ablehnen</b>. Wenn Sie den Tresor sperren oder die Anwendung schließen, endet der Agent und die Schlüssel werden vergessen.</p>
-<p align="center"><img src="ssh_agent_question.png" width="501"></p>
+<p align="center"><img src="ssh_agent_question.png" width="501" alt="Die Frage vor jeder Signatur."></p>
 <p align="center"><i>Die Frage vor jeder Signatur.</i></p>
 
 <h2><a name="autotype">12. Auto-Type</a></h2>
@@ -193,34 +193,34 @@
 
 <h2><a name="transfer">13. Import, Export und Sicherung</a></h2>
 <h3>13.1 Importieren</h3>
-<p><i>Datei &gt; Zugangsdaten importieren...</i> liest CSV- und XLSX-Listen sowie die Exporte anderer Passwortmanager: allgemeines XML, KeePass (1.x XML und CSV, 2.x XML), KeePassX XML, nPassword, 1Password (1pux und CSV), 1Password Pro, LastPass CSV, Passphrase Keeper und CodeWallet. Das Format wird anhand des Inhalts erkannt. Jede andere CSV-Datei durchläuft ein Fenster, in dem Sie festlegen, welche Spalte in welches Feld kommt.</p>
-<p align="center"><img src="import_mapping.png" width="560"></p>
+<p><i>Datei <span style="color:#1B98E0">&rarr;</span> Zugangsdaten importieren...</i> liest CSV- und XLSX-Listen sowie die Exporte anderer Passwortmanager: allgemeines XML, KeePass (1.x XML und CSV, 2.x XML), KeePassX XML, nPassword, 1Password (1pux und CSV), 1Password Pro, LastPass CSV, Passphrase Keeper und CodeWallet. Das Format wird anhand des Inhalts erkannt. Jede andere CSV-Datei durchläuft ein Fenster, in dem Sie festlegen, welche Spalte in welches Feld kommt.</p>
+<p align="center"><img src="import_mapping.png" width="560" alt="Auswahl der Spalten der Datei."></p>
 <p align="center"><i>Auswahl der Spalten der Datei.</i></p>
 <p>Jede Zeile braucht einen Namen, einen Benutzernamen und ein Passwort (die URL ist optional). Zeilen ohne diese Angaben werden übersprungen und aufgelistet. Zeilen, die im Tresor bereits vorhanden sind (gleiche Kategorie, gleicher Name, gleiche URL, gleicher Benutzername und gleiches Passwort), werden ebenfalls übersprungen. Wenn Sie dieselbe Datei zweimal importieren, entstehen daher keine Doppelungen. Nicht vorhandene Kategorien werden angelegt, und Zeilen ohne Kategorie kommen in <b>Importiert</b>. Am Ende wird ein Textbericht (ohne Passwörter) im selben Ordner wie die Datei gespeichert.</p>
 <h3>13.2 Exportieren</h3>
-<p><i>Datei &gt; Zugangsdaten exportieren...</i> schreibt CSV oder XLSX. Diese Dateien sind <b>nicht verschlüsselt</b>: Die Anwendung warnt Sie und bittet um Bestätigung. Löschen Sie die Datei, sobald Sie sie nicht mehr brauchen.</p>
+<p><i>Datei <span style="color:#1B98E0">&rarr;</span> Zugangsdaten exportieren...</i> schreibt CSV oder XLSX. Diese Dateien sind <b>nicht verschlüsselt</b>: Die Anwendung warnt Sie und bittet um Bestätigung. Löschen Sie die Datei, sobald Sie sie nicht mehr brauchen.</p>
 <h3>13.3 Sichern und Wiederherstellen</h3>
-<p><i>Datei &gt; Tresor sichern...</i> erstellt eine verschlüsselte Sicherung (<i>.mspbackup</i>) des gesamten Tresors. Sie ist durch das Master-Passwort geschützt, das Sie <b>zum Zeitpunkt der Sicherung</b> hatten. Zum Wiederherstellen verwenden Sie <i>Sicherung wiederherstellen...</i> im Startfenster; dabei wird eine neue Tresordatei angelegt, und eine vorhandene Datei wird nie überschrieben.</p>
+<p><i>Datei <span style="color:#1B98E0">&rarr;</span> Tresor sichern...</i> erstellt eine verschlüsselte Sicherung (<i>.mspbackup</i>) des gesamten Tresors. Sie ist durch das Master-Passwort geschützt, das Sie <b>zum Zeitpunkt der Sicherung</b> hatten. Zum Wiederherstellen verwenden Sie <i>Sicherung wiederherstellen...</i> im Startfenster; dabei wird eine neue Tresordatei angelegt, und eine vorhandene Datei wird nie überschrieben.</p>
 
 <h2><a name="web">14. Der Webdienst</a></h2>
 <p>Statt einer Datei auf Ihrem Computer kann der Tresor auf einem Webdienst liegen. Alles bleibt auf dem Dienst (es gibt keine lokale Kopie), und der Dienst speichert nur verschlüsselte Daten: Er erhält nie Ihr Master-Passwort oder Ihre Schlüssel.</p>
 <p>Wählen Sie im Startfenster <b>Webdienst verwenden...</b>. Geben Sie die <b>Adresse</b> des Dienstes ein (sie muss https sein; http ist nur für Ihren eigenen Computer erlaubt) und entweder das <b>Zugriffstoken</b> eines vorhandenen Tresors oder einen <b>Einladungscode</b>, um einen neuen Tresor anzulegen (den Code erhalten Sie vom Administrator des Dienstes). Beim Anlegen eines Tresors erzeugt die Anwendung das Zugriffstoken, speichert es im sicheren Speicher Ihres Systems (Windows-Anmeldeinformationsverwaltung oder Linux Secret Service) und zeigt es <b>nur einmal</b> an: Bewahren Sie eine Kopie auf.</p>
-<p align="center"><img src="web_service.png" width="560"></p>
+<p align="center"><img src="web_service.png" width="560" alt="Verbindung mit dem Webdienst."></p>
 <p align="center"><i>Verbindung mit dem Webdienst.</i></p>
-<p>Verwenden Sie <i>Datei &gt; Tresor auf den Webdienst verschieben...</i> oder <i>Tresor in eine lokale Datei verschieben...</i>, um einen Tresor von einem Ort zum anderen zu bringen. Die Kopie behält dasselbe Master-Passwort und wird Datensatz für Datensatz geprüft. Die alte lokale Datei wird umbenannt, nie gelöscht, und die Kopie auf dem Dienst wird nicht gelöscht, wenn Sie wieder zu einer Datei zurückkehren.</p>
+<p>Verwenden Sie <i>Datei <span style="color:#1B98E0">&rarr;</span> Tresor auf den Webdienst verschieben...</i> oder <i>Tresor in eine lokale Datei verschieben...</i>, um einen Tresor von einem Ort zum anderen zu bringen. Die Kopie behält dasselbe Master-Passwort und wird Datensatz für Datensatz geprüft. Die alte lokale Datei wird umbenannt, nie gelöscht, und die Kopie auf dem Dienst wird nicht gelöscht, wenn Sie wieder zu einer Datei zurückkehren.</p>
 
 <h2><a name="settings">15. Einstellungen, Tastenkürzel und Hilfe</a></h2>
 <h3>15.1 Einstellungen</h3>
-<p><i>Datei &gt; Einstellungen...</i> legt das <b>Design</b> fest (Systemeinstellung verwenden, Hell oder Dunkel), die <b>Farbe</b> (Blau, Grün, Rot oder Dunkelgrau), die <b>Sprache</b> (Systemeinstellung verwenden, Englisch, brasilianisches Portugiesisch, europäisches Portugiesisch, Spanisch, Französisch oder Deutsch), den Prozessschutz (blockiert Bildschirmaufnahmen und das Lesen des Speichers), den SSH-Agenten und die Zeit, für die ein Schlüssel erlaubt bleibt, und öffnet die Änderung des Master-Passworts. Beim Wechsel der Sprache wird das Fenster neu aufgebaut, ohne den Tresor zu sperren.</p>
-<p align="center"><img src="preferences.png" width="560"></p>
+<p><i>Datei <span style="color:#1B98E0">&rarr;</span> Einstellungen...</i> legt das <b>Design</b> fest (Systemeinstellung verwenden, Hell oder Dunkel), die <b>Farbe</b> (Blau, Grün, Rot oder Dunkelgrau), die <b>Sprache</b> (Systemeinstellung verwenden, Englisch, brasilianisches Portugiesisch, europäisches Portugiesisch, Spanisch, Französisch oder Deutsch), den Prozessschutz (blockiert Bildschirmaufnahmen und das Lesen des Speichers), den SSH-Agenten und die Zeit, für die ein Schlüssel erlaubt bleibt, und öffnet die Änderung des Master-Passworts. Beim Wechsel der Sprache wird das Fenster neu aufgebaut, ohne den Tresor zu sperren.</p>
+<p align="center"><img src="preferences.png" width="560" alt="Die Einstellungen."></p>
 <p align="center"><i>Die Einstellungen.</i></p>
 <h3>15.2 Master-Passwort ändern</h3>
 <p>Verwenden Sie <b>Master-Passwort ändern...</b> in den Einstellungen. Geben Sie das aktuelle Passwort und das neue zweimal ein. Nur der Schlüssel, der Ihre Daten schützt, wird neu verschlüsselt, daher geht es schnell, und der Inhalt des Tresors ändert sich nicht.</p>
-<p align="center"><img src="change_password.png" width="420"></p>
+<p align="center"><img src="change_password.png" width="420" alt="Ändern des Master-Passworts."></p>
 <p align="center"><i>Ändern des Master-Passworts.</i></p>
 <h3>15.3 Tastenkürzel</h3>
-<p><i>Hilfe &gt; Tastenkürzel</i> listet alle auf, und Sie können sie dort auch ändern.</p>
-<p align="center"><img src="shortcuts.png" width="500"></p>
+<p><i>Hilfe <span style="color:#1B98E0">&rarr;</span> Tastenkürzel</i> listet alle auf, und Sie können sie dort auch ändern.</p>
+<p align="center"><img src="shortcuts.png" width="500" alt="Die Tastenkürzel."></p>
 <p align="center"><i>Die Tastenkürzel.</i></p>
 <table border="1" cellspacing="0" cellpadding="4">
 <tr><td>Strg+L</td><td>Sperren</td><td>Strg+N</td><td>Neue Zugangsdaten</td></tr>
@@ -233,15 +233,15 @@
 <tr><td>Strg+S</td><td>Speichern (in den Formularen)</td><td>Esc</td><td>Abbrechen (in den Formularen)</td></tr>
 </table>
 <h3>15.4 Über</h3>
-<p><i>Hilfe &gt; Über</i> zeigt Name, Version, Lizenz (GPL-3.0), Webseite, Repository und E-Mail-Adresse der Anwendung.</p>
-<p align="center"><img src="about.png" width="420"></p>
+<p><i>Hilfe <span style="color:#1B98E0">&rarr;</span> Über</i> zeigt Name, Version, Lizenz (GPL-3.0), Webseite, Repository und E-Mail-Adresse der Anwendung.</p>
+<p align="center"><img src="about.png" width="420" alt="Das Fenster „Über“."></p>
 <p align="center"><i>Das Fenster „Über“.</i></p>
 
 <h3>15.5 Nach Updates suchen</h3>
-<p><i>Hilfe &gt; Nach Updates suchen</i>: Fragt die Projekt-Webseite, welche Version die neueste ist. Es wird nichts über Sie oder Ihren Tresor gesendet, nur die Anfrage einer öffentlichen Seite. Ist die installierte Version die neueste, sagt es eine Meldung. Weicht die Nummer ab, bietet das Fenster die Schaltfläche <b>Herunterladen</b>, die die Projekt-Webseite in Ihrem Browser öffnet; die Anwendung lädt und installiert nichts von selbst. Es läuft nur, wenn Sie den Eintrag wählen.</p>
-<p align="center"><img src="update_current.png" width="262"></p>
+<p><i>Hilfe <span style="color:#1B98E0">&rarr;</span> Nach Updates suchen</i>: Fragt die Projekt-Webseite, welche Version die neueste ist. Es wird nichts über Sie oder Ihren Tresor gesendet, nur die Anfrage einer öffentlichen Seite. Ist die installierte Version die neueste, sagt es eine Meldung. Weicht die Nummer ab, bietet das Fenster die Schaltfläche <b>Herunterladen</b>, die die Projekt-Webseite in Ihrem Browser öffnet; die Anwendung lädt und installiert nichts von selbst. Es läuft nur, wenn Sie den Eintrag wählen.</p>
+<p align="center"><img src="update_current.png" width="262" alt="Die installierte Version ist die neueste."></p>
 <p align="center"><i>Die installierte Version ist die neueste.</i></p>
-<p align="center"><img src="update_newer.png" width="348"></p>
+<p align="center"><img src="update_newer.png" width="348" alt="Eine neuere Version ist verfügbar."></p>
 <p align="center"><i>Eine neuere Version ist verfügbar.</i></p>
 
 <h2><a name="security">16. So werden Ihre Daten geschützt</a></h2>
@@ -259,7 +259,7 @@
 <p>Die Firefox-Erweiterung füllt Ihre Anmeldungen auf Webseiten aus, speichert neue und erzeugt Passwörter. <b>Der Tresor verlässt die Anwendung nie</b>: Die Erweiterung behält keine Kopie Ihrer Daten, und die Anwendung muss mit entsperrtem Tresor geöffnet sein.</p>
 <h3>17.1 Verbinden</h3>
 <ol>
-<li>Öffnen Sie in der Anwendung <b>Werkzeuge &gt; Browser-Integration</b>, schalten Sie sie ein und installieren Sie die Verbindungsdateien.</li>
+<li>Öffnen Sie in der Anwendung <b>Werkzeuge <span style="color:#1B98E0">&rarr;</span> Browser-Integration</b>, schalten Sie sie ein und installieren Sie die Verbindungsdateien.</li>
 <li>Installieren Sie die Erweiterung in Firefox, klicken Sie auf ihr Symbol und wählen Sie <b>Mit der Anwendung verbinden</b>.</li>
 <li>Die Erweiterung zeigt einen sechsstelligen Code. Prüfen Sie, ob die Anwendung den <b>gleichen Code</b> zeigt, und erlauben Sie dort die Verbindung. Bis zu 8 Browser können verbunden werden; jeder lässt sich im selben Fenster trennen.</li>
 </ol>

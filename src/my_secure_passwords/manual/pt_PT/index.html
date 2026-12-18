@@ -22,13 +22,13 @@
 <h2><a name="start">2. Primeiros passos</a></h2>
 <h3>2.1 Criar o seu cofre</h3>
 <p>Na primeira vez que abre a aplicação ainda não existe nenhum cofre. A janela inicial mostra o caminho onde o cofre será criado (por predefinição, <i>Documentos\My Secure Passwords\vault.msp</i>). Escreva a palavra-passe mestra duas vezes. A barra por baixo do primeiro campo mostra a força da palavra-passe: procure chegar ao verde. A palavra-passe mestra tem de ter pelo menos 8 caracteres, mas uma frase longa é bem melhor. Depois carregue em <b>Criar cofre</b>.</p>
-<p align="center"><img src="create_vault.png" width="650"></p>
+<p align="center"><img src="create_vault.png" width="650" alt="Criar um cofre: palavra-passe mestra, repetição e barra de força."></p>
 <p align="center"><i>Criar um cofre: palavra-passe mestra, repetição e barra de força.</i></p>
 <p><b>Atenção:</b> a palavra-passe mestra não pode ser recuperada. Escreva-a e guarde-a num local seguro.</p>
 
 <h3>2.2 Desbloquear o cofre</h3>
 <p>Das próximas vezes, a aplicação volta a abrir o último cofre que utilizou. Escreva a palavra-passe mestra e carregue em <b>Desbloquear</b>. <b>Cancelar</b> fecha a aplicação.</p>
-<p align="center"><img src="unlock.png" width="650"></p>
+<p align="center"><img src="unlock.png" width="650" alt="A janela de desbloqueio."></p>
 <p align="center"><i>A janela de desbloqueio.</i></p>
 
 <h3>2.3 Outros cofres, cópias de segurança e o serviço web</h3>
@@ -39,21 +39,21 @@
 <li><b>Restaurar uma cópia de segurança…</b>: criar um novo ficheiro de cofre a partir de uma cópia de segurança (um cofre existente nunca é substituído);</li>
 <li><b>Utilizar o serviço web…</b>: guardar o cofre num serviço web (ver capítulo 14).</li>
 </ul>
-<p>O cofre é um único ficheiro. Faça cópias dele (ou use <i>Ficheiro &gt; Fazer cópia de segurança do cofre…</i>) para que um disco avariado não leve consigo as suas palavras-passe.</p>
+<p>O cofre é um único ficheiro. Faça cópias dele (ou use <i>Ficheiro <span style="color:#1B98E0">&rarr;</span> Fazer cópia de segurança do cofre…</i>) para que um disco avariado não leve consigo as suas palavras-passe.</p>
 
 <h2><a name="main">3. A janela principal</a></h2>
 <p>À esquerda estão as <b>categorias</b>; à direita, as <b>credenciais</b> da categoria selecionada. A caixa de pesquisa por cima das credenciais procura em todas as categorias.</p>
-<p align="center"><img src="main.png" width="980"></p>
+<p align="center"><img src="main.png" width="980" alt="A janela principal."></p>
 <p align="center"><i>A janela principal.</i></p>
 <p>A barra de ferramentas tem apenas ícones; pouse o rato sobre um deles para ver o nome. À esquerda: <b>Nova categoria</b> e <b>Nova credencial</b>. À direita: <b>Reciclagem</b> e <b>Bloquear</b>. O item selecionado aparece a negrito. Prima <b>Tab</b> e <b>Shift+Tab</b> para passar de uma lista para a outra, e <b>Enter</b> para editar o item selecionado.</p>
 
 <h3>Os menus</h3>
 <table border="1" cellspacing="0" cellpadding="6">
-<tr><td valign="top"><img src="menu_file.png" width="237"></td>
+<tr><td valign="top"><img src="menu_file.png" width="237" alt="Ficheiro"></td>
 <td valign="top"><b>Ficheiro</b> (Alt+F): importar e exportar credenciais, fazer cópia de segurança do cofre, mover o cofre para o serviço web ou para um ficheiro local, a reciclagem e as preferências.</td></tr>
-<tr><td valign="top"><img src="menu_tools.png" width="241"></td>
+<tr><td valign="top"><img src="menu_tools.png" width="241" alt="Ferramentas"></td>
 <td valign="top"><b>Ferramentas</b> (Ctrl+T): a auditoria de segurança, a verificação de fugas, os relatórios de fugas guardados e a opção do agente SSH.</td></tr>
-<tr><td valign="top"><img src="menu_help.png" width="173"></td>
+<tr><td valign="top"><img src="menu_help.png" width="173" alt="Ajuda"></td>
 <td valign="top"><b>Ajuda</b> (Alt+H): este manual (F1), os atalhos do teclado, a janela Sobre e a procura de atualizações.</td></tr>
 </table>
 <p>Ao minimizar a janela (botão ou Ctrl+M), a aplicação vai para a área de notificação do sistema. Clique no ícone dela para a restaurar. O menu dessa área tem <b>Restaurar</b>, <b>Bloquear</b> e <b>Sair</b>.</p>
@@ -62,13 +62,13 @@
 <p>As categorias organizam as suas credenciais. Uma categoria pode conter subcategorias, mas apenas <b>um nível</b> de profundidade (uma categoria principal e uma subcategoria). As categorias são listadas por ordem crescente, sem distinguir maiúsculas nem acentos.</p>
 <ul>
 <li><b>Criar:</b> o botão <i>Nova categoria</i>, Ctrl+Shift+N, ou clique com o botão direito na área das categorias e escolha <b>Nova categoria</b>.</li>
-<li><b>Editar:</b> duplo clique, Enter, ou botão direito &gt; <b>Editar</b>. Pode alterar o nome, o ícone (há 120 ícones à escolha) e a categoria principal.</li>
-<li><b>Duplicar:</b> botão direito &gt; <b>Duplicar</b>. Só o nome e o ícone são copiados.</li>
-<li><b>Eliminar:</b> botão direito &gt; <b>Eliminar</b>. Uma categoria só pode ser eliminada quando não tem credenciais nem subcategorias; caso contrário, a opção fica desativada. A categoria vai para a reciclagem.</li>
+<li><b>Editar:</b> duplo clique, Enter, ou botão direito <span style="color:#1B98E0">&rarr;</span> <b>Editar</b>. Pode alterar o nome, o ícone (há 120 ícones à escolha) e a categoria principal.</li>
+<li><b>Duplicar:</b> botão direito <span style="color:#1B98E0">&rarr;</span> <b>Duplicar</b>. Só o nome e o ícone são copiados.</li>
+<li><b>Eliminar:</b> botão direito <span style="color:#1B98E0">&rarr;</span> <b>Eliminar</b>. Uma categoria só pode ser eliminada quando não tem credenciais nem subcategorias; caso contrário, a opção fica desativada. A categoria vai para a reciclagem.</li>
 </ul>
-<p align="center"><img src="category.png" width="420"></p>
+<p align="center"><img src="category.png" width="420" alt="A janela da categoria."></p>
 <p align="center"><i>A janela da categoria.</i></p>
-<p align="center"><img src="menu_category.png" width="107"></p>
+<p align="center"><img src="menu_category.png" width="107" alt="O menu de uma categoria."></p>
 <p align="center"><i>O menu de uma categoria.</i></p>
 
 <h2><a name="credentials">5. Credenciais</a></h2>
@@ -82,7 +82,7 @@
 <li><b>Anexos</b>, <b>Expiração</b> e o <b>Ícone</b>.</li>
 </ol>
 <p>Carregue em <b>Guardar</b> (Ctrl+S) para a gravar, ou em <b>Cancelar</b> (Esc) para sair sem gravar.</p>
-<p align="center"><img src="credential_new.png" width="820"></p>
+<p align="center"><img src="credential_new.png" width="820" alt="Uma nova credencial: o tipo de informação e a estrutura vêm primeiro."></p>
 <p align="center"><i>Uma nova credencial: o tipo de informação e a estrutura vêm primeiro.</i></p>
 
 <h3>5.2 Tipos de informação e estruturas</h3>
@@ -99,12 +99,12 @@
 
 <h3>5.3 Acessos a sites</h3>
 <p>O campo <b>Site</b> começa por <i>https://</i>. Os campos <b>Nome de utilizador</b> e <b>Palavra-passe</b> são obrigatórios. Ao lado da palavra-passe há três botões: mostrar a palavra-passe (olho), gerar uma palavra-passe (engrenagem, ver capítulo 6) e copiar. A barra por baixo da palavra-passe mostra a sua força de 0 a 10.</p>
-<p align="center"><img src="credential_web.png" width="820"></p>
+<p align="center"><img src="credential_web.png" width="820" alt="Um acesso a um site."></p>
 <p align="center"><i>Um acesso a um site.</i></p>
 
 <h3>5.4 Cartões e outras estruturas</h3>
 <p>Cada estrutura tem os seus próprios campos. Por exemplo, um cartão tem titular, número, data de validade, código de segurança, PIN e banco. Os campos secretos (como o código e o PIN) ficam ocultos até carregar no botão do olho. Ao lado de cada campo há um botão de cópia. Os campos marcados com * são obrigatórios.</p>
-<p align="center"><img src="credential_card.png" width="820"></p>
+<p align="center"><img src="credential_card.png" width="820" alt="Um cartão de crédito."></p>
 <p align="center"><i>Um cartão de crédito.</i></p>
 
 <h3>5.5 Anexos</h3>
@@ -116,7 +116,7 @@
 
 <h3>5.7 Trabalhar com uma credencial</h3>
 <p>Clique com o botão direito numa credencial para ver o seu menu. Faça duplo clique nela (ou prima Enter) para a editar.</p>
-<p align="center"><img src="menu_credential.png" width="161"></p>
+<p align="center"><img src="menu_credential.png" width="161" alt="O menu de uma credencial."></p>
 <p align="center"><i>O menu de uma credencial.</i></p>
 <ul>
 <li><b>Copiar nome de utilizador</b> (Ctrl+B) e <b>Copiar palavra-passe</b> (Ctrl+C): aparece um pequeno balão <i>Copiado</i>. A área de transferência é apagada passados 30 segundos;</li>
@@ -128,19 +128,19 @@
 
 <h2><a name="generator">6. O gerador de palavras-passe</a></h2>
 <p>Carregue no botão da engrenagem ao lado de uma palavra-passe. Escolha o <b>comprimento</b> (de 8 a 32) e os tipos de caracteres: maiúsculas, minúsculas, números, caracteres especiais e caracteres latinos (acentuados). A palavra-passe gerada nunca tem espaços nem os caracteres isolados <b>' " ` &acute; ^ ~ &uml; , .</b>. Carregue em <b>Gerar outra</b> para obter uma nova. A barra mostra a força de 0 (vermelho) a 10 (verde). Carregue em <b>Aceitar</b> para a usar.</p>
-<p align="center"><img src="generator.png" width="420"></p>
+<p align="center"><img src="generator.png" width="420" alt="O gerador de palavras-passe."></p>
 <p align="center"><i>O gerador de palavras-passe.</i></p>
 
 <h2><a name="search">7. Pesquisa e ordenação</a></h2>
 <p>Prima Ctrl+F ou clique na caixa de pesquisa e escreva: a aplicação procura no nome, na descrição, no URL, no nome de utilizador e na estrutura de cada credencial, em todas as categorias (nunca na palavra-passe). Clique no título de uma coluna para ordenar por ela. A lista é sempre apresentada sem distinguir maiúsculas nem acentos.</p>
 
 <h2><a name="trash">8. A reciclagem</a></h2>
-<p>Eliminar uma categoria ou uma credencial apenas as move para a reciclagem (<i>Ficheiro &gt; Reciclagem…</i> ou o botão da barra). Não há eliminação automática. Na reciclagem pode <b>Restaurar</b> itens (restaurar uma credencial restaura também a sua categoria, se esta também estiver na reciclagem), <b>Eliminar definitivamente</b> os itens selecionados, ou <b>Esvaziar reciclagem</b>. A eliminação definitiva pede sempre confirmação e não pode ser desfeita.</p>
-<p align="center"><img src="trash.png" width="560"></p>
+<p>Eliminar uma categoria ou uma credencial apenas as move para a reciclagem (<i>Ficheiro <span style="color:#1B98E0">&rarr;</span> Reciclagem…</i> ou o botão da barra). Não há eliminação automática. Na reciclagem pode <b>Restaurar</b> itens (restaurar uma credencial restaura também a sua categoria, se esta também estiver na reciclagem), <b>Eliminar definitivamente</b> os itens selecionados, ou <b>Esvaziar reciclagem</b>. A eliminação definitiva pede sempre confirmação e não pode ser desfeita.</p>
+<p align="center"><img src="trash.png" width="560" alt="A reciclagem."></p>
 <p align="center"><i>A reciclagem.</i></p>
 
 <h2><a name="audit">9. Auditoria de segurança</a></h2>
-<p><i>Ferramentas &gt; Auditoria de segurança…</i> verifica as palavras-passe das suas credenciais e dá uma pontuação geral de 0 a 100:</p>
+<p><i>Ferramentas <span style="color:#1B98E0">&rarr;</span> Auditoria de segurança…</i> verifica as palavras-passe das suas credenciais e dá uma pontuação geral de 0 a 100:</p>
 <ul>
 <li><b>Fracas</b>: palavras-passe com força inferior a 5;</li>
 <li><b>Repetidas</b>: palavras-passe iguais, mostradas em grupos;</li>
@@ -148,15 +148,15 @@
 <li><b>Expiradas</b> e as <b>prestes a expirar</b> (dentro de 30 dias).</li>
 </ul>
 <p>As credenciais que estão na reciclagem não são incluídas. Nada é guardado e nenhuma palavra-passe aparece no relatório. Faça duplo clique numa credencial para a editar e resolver o problema.</p>
-<p align="center"><img src="audit.png" width="620"></p>
+<p align="center"><img src="audit.png" width="620" alt="A auditoria de segurança."></p>
 <p align="center"><i>A auditoria de segurança.</i></p>
 
 <h2><a name="leaks">10. Verificação de fugas</a></h2>
-<p><i>Ferramentas &gt; Verificação de fugas…</i> compara as suas palavras-passe com a lista do Have I Been Pwned, com as palavras-passe que surgiram em fugas de dados. As suas palavras-passe continuam privadas: é enviado apenas o <b>início de 5 caracteres de um hash unidirecional</b> de cada palavra-passe, e a comparação é feita no seu computador. A aplicação pede a sua autorização sempre que é executada.</p>
-<p>O resultado é um relatório com as credenciais cuja palavra-passe foi encontrada e o número de vezes. O <b>relatório fica guardado no cofre</b> (cifrado, apenas com nomes e contagens, nunca com uma palavra-passe), para poder ser consultado mais tarde em <i>Ferramentas &gt; Relatórios de fugas guardados…</i>, onde pode abrir ou eliminar cada um. Altere as palavras-passe indicadas num relatório e nunca mais as utilize.</p>
-<p align="center"><img src="breach_report.png" width="620"></p>
+<p><i>Ferramentas <span style="color:#1B98E0">&rarr;</span> Verificação de fugas…</i> compara as suas palavras-passe com a lista do Have I Been Pwned, com as palavras-passe que surgiram em fugas de dados. As suas palavras-passe continuam privadas: é enviado apenas o <b>início de 5 caracteres de um hash unidirecional</b> de cada palavra-passe, e a comparação é feita no seu computador. A aplicação pede a sua autorização sempre que é executada.</p>
+<p>O resultado é um relatório com as credenciais cuja palavra-passe foi encontrada e o número de vezes. O <b>relatório fica guardado no cofre</b> (cifrado, apenas com nomes e contagens, nunca com uma palavra-passe), para poder ser consultado mais tarde em <i>Ferramentas <span style="color:#1B98E0">&rarr;</span> Relatórios de fugas guardados…</i>, onde pode abrir ou eliminar cada um. Altere as palavras-passe indicadas num relatório e nunca mais as utilize.</p>
+<p align="center"><img src="breach_report.png" width="620" alt="Um relatório de verificação de fugas."></p>
 <p align="center"><i>Um relatório de verificação de fugas.</i></p>
-<p align="center"><img src="breach_history.png" width="560"></p>
+<p align="center"><img src="breach_history.png" width="560" alt="Os relatórios de fugas guardados."></p>
 <p align="center"><i>Os relatórios de fugas guardados.</i></p>
 
 <h2><a name="ssh">11. Chaves SSH, terminal e agente</a></h2>
@@ -166,26 +166,26 @@
 <li>Com uma chave privada, é a chave que é usada para iniciar sessão, e o campo Palavra-passe é a sua frase-passe (nunca é enviada ao servidor);</li>
 <li>Sem chave, inicia-se sessão com a palavra-passe.</li>
 </ul>
-<p align="center"><img src="credential_ssh.png" width="820"></p>
+<p align="center"><img src="credential_ssh.png" width="820" alt="Uma credencial de chaves SSH."></p>
 <p align="center"><i>Uma credencial de chaves SSH.</i></p>
 
 <h3>11.2 O terminal SSH</h3>
 <p>Clique com o botão direito na credencial e escolha <b>Ligar por SSH</b> (Ctrl+Shift+H). Abre-se uma janela de terminal, que mostra o comando executado (<i>$ ssh utilizador@servidor</i>), liga-se ao servidor e apresenta-lhe a linha de comandos dele. Pode abrir uma janela para cada servidor. Copie com <b>Ctrl+Shift+C</b>, cole com <b>Ctrl+Shift+V</b> e desloque-se com a roda do rato.</p>
 <p>Na primeira vez que se liga a um servidor, a aplicação mostra a <b>impressão digital da chave</b> dele. Confirme-a com o administrador do servidor, se possível, e aceite apenas se estiver correta. As chaves aceites ficam memorizadas. Se a chave de um servidor conhecido mudar, a aplicação avisa de uma possível tentativa de ataque e só continua se você confirmar. Bloquear o cofre fecha todos os terminais.</p>
-<p align="center"><img src="ssh_host_key.png" width="477"></p>
+<p align="center"><img src="ssh_host_key.png" width="477" alt="A primeira ligação a um servidor."></p>
 <p align="center"><i>A primeira ligação a um servidor.</i></p>
-<p align="center"><img src="ssh_terminal.png" width="760"></p>
+<p align="center"><img src="ssh_terminal.png" width="760" alt="O terminal SSH."></p>
 <p align="center"><i>O terminal SSH.</i></p>
 
 <h3>11.3 O agente SSH</h3>
-<p>O agente SSH permite que outros programas, como o <b>ssh</b> e o <b>git</b>, se autentiquem com as chaves privadas das suas credenciais de chaves SSH, sem que as chaves saiam da aplicação ou sejam gravadas num ficheiro. Está <b>desativado por predefinição</b>. Ative-o em <i>Ferramentas &gt; Agente SSH</i> ou nas preferências. Só funciona enquanto o cofre estiver desbloqueado; uma linha de estado mostra <i>Agente SSH em execução</i>.</p>
+<p>O agente SSH permite que outros programas, como o <b>ssh</b> e o <b>git</b>, se autentiquem com as chaves privadas das suas credenciais de chaves SSH, sem que as chaves saiam da aplicação ou sejam gravadas num ficheiro. Está <b>desativado por predefinição</b>. Ative-o em <i>Ferramentas <span style="color:#1B98E0">&rarr;</span> Agente SSH</i> ou nas preferências. Só funciona enquanto o cofre estiver desbloqueado; uma linha de estado mostra <i>Agente SSH em execução</i>.</p>
 <p>Aponte o cliente SSH para o endereço do agente que aparece nas preferências:</p>
 <ul>
 <li><b>Windows:</b> acrescente <i>IdentityAgent \\.\pipe\msp-ssh-agent</i> ao ficheiro <i>~/.ssh/config</i>;</li>
 <li><b>Linux:</b> defina a variável <i>SSH_AUTH_SOCK</i> com o caminho indicado.</li>
 </ul>
 <p>Sempre que um programa pede uma assinatura, a aplicação pergunta-lhe: <b>Permitir uma vez</b>, <b>Permitir durante N minutos</b> (escolhe N nas preferências) ou <b>Recusar</b>. Bloquear o cofre ou fechar a aplicação termina o agente e esquece as chaves.</p>
-<p align="center"><img src="ssh_agent_question.png" width="464"></p>
+<p align="center"><img src="ssh_agent_question.png" width="464" alt="A pergunta antes de cada assinatura."></p>
 <p align="center"><i>A pergunta antes de cada assinatura.</i></p>
 
 <h2><a name="autotype">12. Auto-Type</a></h2>
@@ -193,34 +193,34 @@
 
 <h2><a name="transfer">13. Importação, exportação e cópias de segurança</a></h2>
 <h3>13.1 Importar</h3>
-<p><i>Ficheiro &gt; Importar credenciais…</i> lê listas em CSV e XLSX e as exportações de outros gestores de palavras-passe: XML genérico, KeePass (XML e CSV da versão 1.x, XML da versão 2.x), KeePassX XML, nPassword, 1Password (1pux e CSV), 1Password Pro, LastPass, Passphrase Keeper e CodeWallet. O formato é reconhecido pelo conteúdo. Qualquer outro CSV passa por uma janela em que indica a coluna que vai para cada campo.</p>
-<p align="center"><img src="import_mapping.png" width="560"></p>
+<p><i>Ficheiro <span style="color:#1B98E0">&rarr;</span> Importar credenciais…</i> lê listas em CSV e XLSX e as exportações de outros gestores de palavras-passe: XML genérico, KeePass (XML e CSV da versão 1.x, XML da versão 2.x), KeePassX XML, nPassword, 1Password (1pux e CSV), 1Password Pro, LastPass, Passphrase Keeper e CodeWallet. O formato é reconhecido pelo conteúdo. Qualquer outro CSV passa por uma janela em que indica a coluna que vai para cada campo.</p>
+<p align="center"><img src="import_mapping.png" width="560" alt="A escolha das colunas do ficheiro."></p>
 <p align="center"><i>A escolha das colunas do ficheiro.</i></p>
 <p>Cada linha precisa de um nome, de um nome de utilizador e de uma palavra-passe (o URL é opcional). As linhas sem eles são ignoradas e listadas. As linhas que já existem no cofre (mesma categoria, nome, URL, nome de utilizador e palavra-passe) também são ignoradas, por isso importar o mesmo ficheiro duas vezes não duplica nada. As categorias que não existem são criadas, e as linhas sem categoria vão para <b>Importadas</b>. No fim, é guardado um relatório de texto (sem palavras-passe) na mesma pasta do ficheiro.</p>
 <h3>13.2 Exportar</h3>
-<p><i>Ficheiro &gt; Exportar credenciais…</i> grava um ficheiro CSV ou XLSX. Estes ficheiros <b>não são cifrados</b>: a aplicação avisa-o e pede confirmação. Elimine o ficheiro assim que deixar de precisar dele.</p>
+<p><i>Ficheiro <span style="color:#1B98E0">&rarr;</span> Exportar credenciais…</i> grava um ficheiro CSV ou XLSX. Estes ficheiros <b>não são cifrados</b>: a aplicação avisa-o e pede confirmação. Elimine o ficheiro assim que deixar de precisar dele.</p>
 <h3>13.3 Fazer e restaurar cópias de segurança</h3>
-<p><i>Ficheiro &gt; Fazer cópia de segurança do cofre…</i> cria uma cópia cifrada (<i>.mspbackup</i>) de todo o cofre. Está protegida pela palavra-passe mestra que tiver <b>na altura da cópia</b>. Para a restaurar, use <i>Restaurar uma cópia de segurança…</i> na janela inicial; isto cria um novo ficheiro de cofre e nunca substitui um existente.</p>
+<p><i>Ficheiro <span style="color:#1B98E0">&rarr;</span> Fazer cópia de segurança do cofre…</i> cria uma cópia cifrada (<i>.mspbackup</i>) de todo o cofre. Está protegida pela palavra-passe mestra que tiver <b>na altura da cópia</b>. Para a restaurar, use <i>Restaurar uma cópia de segurança…</i> na janela inicial; isto cria um novo ficheiro de cofre e nunca substitui um existente.</p>
 
 <h2><a name="web">14. O serviço web</a></h2>
 <p>Em vez de um ficheiro no seu computador, o cofre pode estar num serviço web. Tudo fica no serviço (não há cópia local) e o serviço guarda apenas dados cifrados: nunca recebe a sua palavra-passe mestra nem as suas chaves.</p>
 <p>Na janela inicial escolha <b>Utilizar o serviço web…</b>. Escreva o <b>endereço</b> do serviço (tem de ser https; http só é aceite para o seu próprio computador) e, quer o <b>token de acesso</b> de um cofre existente, quer um <b>código de convite</b> para criar um cofre novo (quem administra o serviço fornece-lho). Ao criar um cofre, a aplicação gera o token de acesso, guarda-o no cofre de credenciais do sistema (Gestor de Credenciais do Windows ou Secret Service do Linux) e mostra-o <b>apenas uma vez</b>: guarde uma cópia.</p>
-<p align="center"><img src="web_service.png" width="560"></p>
+<p align="center"><img src="web_service.png" width="560" alt="A ligação ao serviço web."></p>
 <p align="center"><i>A ligação ao serviço web.</i></p>
-<p>Use <i>Ficheiro &gt; Mover o cofre para o serviço web…</i> ou <i>Mover o cofre para um ficheiro local…</i> para transferir um cofre de um sítio para o outro. A cópia mantém a mesma palavra-passe mestra e é verificada registo a registo. O antigo ficheiro local é renomeado, nunca eliminado, e a cópia no serviço web não é eliminada quando volta a um ficheiro.</p>
+<p>Use <i>Ficheiro <span style="color:#1B98E0">&rarr;</span> Mover o cofre para o serviço web…</i> ou <i>Mover o cofre para um ficheiro local…</i> para transferir um cofre de um sítio para o outro. A cópia mantém a mesma palavra-passe mestra e é verificada registo a registo. O antigo ficheiro local é renomeado, nunca eliminado, e a cópia no serviço web não é eliminada quando volta a um ficheiro.</p>
 
 <h2><a name="settings">15. Preferências, atalhos e ajuda</a></h2>
 <h3>15.1 Preferências</h3>
-<p><i>Ficheiro &gt; Preferências…</i> define o <b>tema</b> (seguir o sistema, claro ou escuro), a <b>cor</b> (azul, verde, vermelho ou cinzento escuro), o <b>idioma</b> (seguir o sistema, inglês, português do Brasil, português de Portugal, espanhol, francês ou alemão), a proteção do processo (bloqueia a captura de ecrã e a leitura da memória), o agente SSH e o tempo durante o qual uma chave fica permitida, e abre a alteração da palavra-passe mestra. Ao mudar o idioma, a janela é reconstruída sem bloquear o cofre.</p>
-<p align="center"><img src="preferences.png" width="560"></p>
+<p><i>Ficheiro <span style="color:#1B98E0">&rarr;</span> Preferências…</i> define o <b>tema</b> (seguir o sistema, claro ou escuro), a <b>cor</b> (azul, verde, vermelho ou cinzento escuro), o <b>idioma</b> (seguir o sistema, inglês, português do Brasil, português de Portugal, espanhol, francês ou alemão), a proteção do processo (bloqueia a captura de ecrã e a leitura da memória), o agente SSH e o tempo durante o qual uma chave fica permitida, e abre a alteração da palavra-passe mestra. Ao mudar o idioma, a janela é reconstruída sem bloquear o cofre.</p>
+<p align="center"><img src="preferences.png" width="560" alt="As preferências."></p>
 <p align="center"><i>As preferências.</i></p>
 <h3>15.2 Alterar a palavra-passe mestra</h3>
 <p>Use <b>Alterar palavra-passe mestra…</b> nas preferências. Escreva a palavra-passe atual e a nova duas vezes. Apenas a chave que protege os seus dados é recifrada, por isso é rápido, e o conteúdo do cofre não muda.</p>
-<p align="center"><img src="change_password.png" width="420"></p>
+<p align="center"><img src="change_password.png" width="420" alt="Alterar a palavra-passe mestra."></p>
 <p align="center"><i>Alterar a palavra-passe mestra.</i></p>
 <h3>15.3 Atalhos do teclado</h3>
-<p><i>Ajuda &gt; Atalhos do teclado</i> mostra todos eles, e pode alterá-los nessa janela.</p>
-<p align="center"><img src="shortcuts.png" width="500"></p>
+<p><i>Ajuda <span style="color:#1B98E0">&rarr;</span> Atalhos do teclado</i> mostra todos eles, e pode alterá-los nessa janela.</p>
+<p align="center"><img src="shortcuts.png" width="500" alt="Os atalhos do teclado."></p>
 <p align="center"><i>Os atalhos do teclado.</i></p>
 <table border="1" cellspacing="0" cellpadding="4">
 <tr><td>Ctrl+L</td><td>Bloquear</td><td>Ctrl+N</td><td>Nova credencial</td></tr>
@@ -233,15 +233,15 @@
 <tr><td>Ctrl+S</td><td>Guardar (nos formulários)</td><td>Esc</td><td>Cancelar (nos formulários)</td></tr>
 </table>
 <h3>15.4 Sobre</h3>
-<p><i>Ajuda &gt; Sobre</i> mostra o nome, a versão, a licença (GPL-3.0), o site, o repositório e o e-mail da aplicação.</p>
-<p align="center"><img src="about.png" width="420"></p>
+<p><i>Ajuda <span style="color:#1B98E0">&rarr;</span> Sobre</i> mostra o nome, a versão, a licença (GPL-3.0), o site, o repositório e o e-mail da aplicação.</p>
+<p align="center"><img src="about.png" width="420" alt="A janela Sobre."></p>
 <p align="center"><i>A janela Sobre.</i></p>
 
 <h3>15.5 Procurar atualizações</h3>
-<p><i>Ajuda &gt; Procurar atualizações</i>: Pergunta ao site do projeto qual é a versão mais recente. Nada sobre si ou o seu cofre é enviado, apenas um pedido de uma página pública. Se a versão instalada for a mais recente, uma mensagem avisa. Se o número for diferente, a janela oferece o botão <b>Transferir</b>, que abre o site do projeto no seu navegador; a aplicação não transfere nem instala nada sozinha. Só corre quando escolhe o item.</p>
-<p align="center"><img src="update_current.png" width="232"></p>
+<p><i>Ajuda <span style="color:#1B98E0">&rarr;</span> Procurar atualizações</i>: Pergunta ao site do projeto qual é a versão mais recente. Nada sobre si ou o seu cofre é enviado, apenas um pedido de uma página pública. Se a versão instalada for a mais recente, uma mensagem avisa. Se o número for diferente, a janela oferece o botão <b>Transferir</b>, que abre o site do projeto no seu navegador; a aplicação não transfere nem instala nada sozinha. Só corre quando escolhe o item.</p>
+<p align="center"><img src="update_current.png" width="232" alt="A versão instalada é a mais recente."></p>
 <p align="center"><i>A versão instalada é a mais recente.</i></p>
-<p align="center"><img src="update_newer.png" width="338"></p>
+<p align="center"><img src="update_newer.png" width="338" alt="Existe uma versão mais recente."></p>
 <p align="center"><i>Existe uma versão mais recente.</i></p>
 
 <h2><a name="security">16. Como os seus dados são protegidos</a></h2>
@@ -259,7 +259,7 @@
 <p>A extensão do Firefox preenche os seus inícios de sessão nas páginas da web, guarda os novos e gera palavras-passe. <b>O cofre nunca sai da aplicação</b>: a extensão não guarda cópia dos seus dados, e a aplicação tem de estar aberta com o cofre desbloqueado.</p>
 <h3>17.1 Ligar</h3>
 <ol>
-<li>Na aplicação abra <b>Ferramentas &gt; Integração com o navegador</b>, ative-a e instale os ficheiros de ligação.</li>
+<li>Na aplicação abra <b>Ferramentas <span style="color:#1B98E0">&rarr;</span> Integração com o navegador</b>, ative-a e instale os ficheiros de ligação.</li>
 <li>Instale a extensão no Firefox, clique no ícone e escolha <b>Ligar à aplicação</b>.</li>
 <li>A extensão mostra um código de seis dígitos. Confirme que a aplicação mostra o <b>mesmo código</b> e permita aí a ligação. Podem ligar-se até 8 navegadores, e cada um pode ser desligado na mesma janela.</li>
 </ol>
