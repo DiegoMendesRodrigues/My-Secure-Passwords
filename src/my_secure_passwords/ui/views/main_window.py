@@ -886,11 +886,12 @@ class MainWindow(QMainWindow):
             return
         try:
             if query:
+                # One read for the whole vault, not one per category.
                 shown = [
                     (credential, self._category_path(owner))
-                    for owner in self._categories.values()
-                    for credential in service.credentials(owner.id)
-                    if self._matches(credential, query)
+                    for credential in service.all_credentials()
+                    if (owner := self._categories.get(credential.category_id))
+                    and self._matches(credential, query)
                 ]
             else:
                 shown = [

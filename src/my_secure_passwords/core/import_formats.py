@@ -395,7 +395,11 @@ def read_1pux(data: bytes) -> list[list[str]]:
             info = archive.getinfo("export.data")
             if info.file_size > MAX_ARCHIVE_ENTRY_SIZE:
                 raise ImportFormatError("the 1Password export is too large")
-            content = archive.read(info)
+            # Read at most the limit, whatever the header of the entry says.
+            with archive.open(info) as entry:
+                content = entry.read(MAX_ARCHIVE_ENTRY_SIZE + 1)
+            if len(content) > MAX_ARCHIVE_ENTRY_SIZE:
+                raise ImportFormatError("the 1Password export is too large")
         document = json.loads(content.decode("utf-8"))
         rows: list[list[str]] = []
         for account in document["accounts"]:

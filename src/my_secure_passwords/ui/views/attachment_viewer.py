@@ -92,8 +92,6 @@ class _TextView(QTextEdit):
         self.setReadOnly(True)
         self.setAcceptRichText(False)
         self._html = ""
-        self._plain = ""
-        self._markdown = False
         self._sources: dict[str, QImage] = {}
         self._percent = 100
 
@@ -124,12 +122,9 @@ class _TextView(QTextEdit):
         self._render()
 
     def show_plain(self, text: str) -> None:
-        self._plain = text
         self.setPlainText(text)
 
     def show_markdown(self, text: str) -> None:
-        self._markdown = True
-        self._plain = text
         self.document().setMarkdown(text)
 
     def _render(self) -> None:

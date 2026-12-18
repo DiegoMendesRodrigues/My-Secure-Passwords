@@ -764,11 +764,6 @@ class CredentialDialog(QDialog):
         )
         self._describe_show_button(button, visible)
 
-    def _toggle_password(self, visible: bool) -> None:
-        """Show or hide the password."""
-        if self.password is not None and self.show_button is not None:
-            self._toggle_echo(self.password, self.show_button, visible)
-
     def _describe_show_button(
         self, button: QPushButton, visible: bool
     ) -> None:

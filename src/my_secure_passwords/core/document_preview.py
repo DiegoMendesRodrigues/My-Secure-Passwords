@@ -124,7 +124,8 @@ def _xml(package: zipfile.ZipFile, name: str) -> ET.Element:
     if b"<!DOCTYPE" in content[:4096] or b"<!ENTITY" in content[:65536]:
         raise PreviewError("unsafe XML")
     try:
-        return ET.fromstring(content)
+        # DTDs and entities were refused above, so this is safe.
+        return ET.fromstring(content)  # nosec B314
     except ET.ParseError as error:
         raise PreviewError(f"{name} is damaged") from error
 

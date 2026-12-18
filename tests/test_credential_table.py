@@ -1095,3 +1095,13 @@ def test_exports_of_other_managers_are_imported(
     path.write_bytes(csv_bytes([header, row]))
     import_file(target, path, FALLBACK)
     assert placement(target) == [expected]
+
+
+def test_xlsx_that_expands_too_much_is_refused(monkeypatch):
+    book = Workbook()
+    book.active.append(["a", "b"])
+    buffer = io.BytesIO()
+    book.save(buffer)
+    monkeypatch.setattr(credential_table, "MAX_EXPANDED_SIZE", 10)
+    with pytest.raises(ImportFormatError):
+        credential_table.read_xlsx(buffer.getvalue())

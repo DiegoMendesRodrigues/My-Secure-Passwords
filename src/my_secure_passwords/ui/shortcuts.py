@@ -21,8 +21,6 @@ DEFAULTS = {
     "manual": "F1",
     "minimize": "Ctrl+M",
 }
-#: Shortcuts that are not edited: Tab moves between the lists.
-FIXED = {"switch_lists": "Tab"}
 _PREFIX = "shortcuts/"
 
 

@@ -28,6 +28,8 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');
+header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
+header('X-Frame-Options: DENY');
 
 /** @param array<string, mixed> $body @param array<string, string> $headers */
 function respond(int $status, array $body, array $headers = []): never

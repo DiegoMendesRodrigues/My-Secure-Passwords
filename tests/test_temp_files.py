@@ -171,3 +171,10 @@ def test_copy_that_cannot_be_removed_is_kept_for_a_later_cleanup(
     temp_files.cleanup()
     assert not path.parent.exists()
     assert temp_files._folders == []
+
+
+@pytest.mark.parametrize(
+    "name", ["a.docm", "b.XLSM", "c.pptm", "d.chm", "e.iso", "f.php"]
+)
+def test_macro_and_image_files_are_never_opened(name):
+    assert temp_files.is_executable(name)

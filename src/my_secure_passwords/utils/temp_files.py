@@ -17,6 +17,11 @@ EXECUTABLE_SUFFIXES = frozenset(
     .exe .com .bat .cmd .msi .msp .scr .pif .cpl .dll .lnk .url .reg .hta
     .ps1 .psm1 .vbs .vbe .js .jse .wsf .wsh .jar .py .pyw .sh .bash .run
     .desktop .appimage .app .command .appx .msix .apk .deb .rpm
+    .docm .dotm .xlsm .xltm .xlam .pptm .potm .ppam .ppsm .sldm .xll .wll
+    .iqy .slk .chm .jnlp .application .gadget .msc .inf .scf .ws .vb .wsc
+    .ps1xml .psc1 .psd1 .appxbundle .msixbundle .iso .img .vhd .vhdx .dmg
+    .pkg .rb .pl .php .cgi .bin .elf .so .dylib .pyz .pyc .pyo
+    .settingcontent-ms .library-ms .search-ms
     """.split()
 )
 

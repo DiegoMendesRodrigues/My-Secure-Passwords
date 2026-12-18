@@ -47,6 +47,8 @@ BASE_COLUMNS = (
 )
 COLUMNS = (*BASE_COLUMNS, "Structure", "Details")
 MAX_FILE_SIZE = 32 * 1024 * 1024
+# What an XLSX package may expand to (it is a ZIP file).
+MAX_EXPANDED_SIZE = 256 * 1024 * 1024
 MAX_ROWS = 100_000
 # The limit of the text of one XLSX cell.
 MAX_CELL_LENGTH = 32767
@@ -373,7 +375,16 @@ def read_csv(data: bytes) -> list[list[str]]:
 def read_xlsx(data: bytes) -> list[list[str]]:
     """Read the first sheet of an XLSX file as text, evaluating nothing."""
     try:
+        with zipfile.ZipFile(io.BytesIO(data)) as package:
+            # A small file can expand into gigabytes (a "zip bomb").
+            if (
+                sum(item.file_size for item in package.infolist())
+                > MAX_EXPANDED_SIZE
+            ):
+                raise ImportFormatError("the XLSX file is too large")
         workbook = load_workbook(io.BytesIO(data), read_only=True)
+    except ImportFormatError:
+        raise
     except (zipfile.BadZipFile, KeyError, ValueError, OSError):
         raise ImportFormatError("the XLSX file is not valid") from None
     except Exception:
