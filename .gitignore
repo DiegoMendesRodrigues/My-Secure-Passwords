@@ -32,3 +32,8 @@ CLAUDE.md
 # JavaScript tooling
 node_modules/
 web-ext-artifacts/
+
+# Presentation website (deployed separately to the hosting)
+website/
+scripts/make_site_shots.py
+scripts/make_share_images.py
