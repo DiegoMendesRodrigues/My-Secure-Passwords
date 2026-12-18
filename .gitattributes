@@ -1,0 +1,14 @@
+# Text files are stored and checked out with LF on every system.
+* text=auto eol=lf
+
+# Binary files are never converted.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.qm binary
+*.msp binary
+*.mspbackup binary
+*.zip binary
+*.msix binary
+*.gz binary
