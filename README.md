@@ -7,8 +7,29 @@
 A desktop password manager for Windows 11 and Linux. Credentials are kept
 in an encrypted vault file that only your master password opens.
 
-**Status: in development.** There are no installers yet; see
+**Status: in development.** The packages (Windows MSIX and Linux archive) are
+built by the *Release build* workflow of GitHub Actions; see
 [INSTALL.md](INSTALL.md) to run it from the source code.
+
+## Firefox extension
+
+<!-- Highlight: the second main part of the project. -->
+**Use your vault in Firefox, without it ever leaving the app.** The extension
+in [`src/my_secure_passwords_firefox`](src/my_secure_passwords_firefox):
+
+- finds the login fields of the page and lists your accounts for that site
+  (several accounts per site);
+- fills the user name and the password (`Ctrl+Shift+L` or the icon);
+- saves new logins and updates changed passwords, after you log in;
+- generates passwords in the browser and fills the new-password fields;
+- ties credentials to extra sites, or to one exact address.
+
+It works with a local vault file or with the web service, because only the
+desktop app opens the vault: the extension keeps no copy, makes no network
+request of its own, and a browser is connected only after you compare a
+six-digit code in the app. Every save, update and (by default) fill asks you
+first. Details: [docs/BROWSER_EXTENSION.md](docs/BROWSER_EXTENSION.md);
+download, build and test: [INSTALL.md](INSTALL.md#firefox-extension).
 
 ## Features
 
@@ -25,10 +46,8 @@ in an encrypted vault file that only your master password opens.
   the host key
 - SSH agent (off by default): serves the keys of your *SSH keys* credentials
   to `ssh` and `git` while the vault is open, asking before every use
-- Firefox extension (`src/my_secure_passwords_firefox`): fills the logins
-  of the sites, saves and updates credentials and generates passwords. The
-  vault never leaves the application; the browser is paired after you compare
-  a code, and each fill asks first
+- Firefox extension: fills logins, saves and updates credentials and
+  generates passwords, with the vault staying in the app (see above)
 - Leak check (Tools menu): compares the passwords with the Have I Been
   Pwned list sending only a 5-character hash prefix, after your approval,
   and saves the report in the vault to be read again later
@@ -109,7 +128,8 @@ interface is described in [docs/API.md](docs/API.md).
 
 ## Not yet available
 
-Installers and the Microsoft Store package.
+Signed installers, the Microsoft Store package and the extension on
+addons.mozilla.org (submission in progress).
 The order of work is in
 [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) (Portuguese).
 

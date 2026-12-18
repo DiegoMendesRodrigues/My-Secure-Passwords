@@ -13,6 +13,10 @@ is published by itself).
 Build on the system you package for (PyInstaller does not cross-compile), in
 an environment made with `pip install ".[dev]"`.
 
+The Firefox extension is not part of these packages: it is built with
+`npm run build` (see `INSTALL.md`) and distributed by addons.mozilla.org.
+The packages carry only its host, `msp-native-host`.
+
 ## Choices
 
 * **onedir, never onefile.** Onefile unpacks itself to a temporary folder at

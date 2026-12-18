@@ -6,7 +6,8 @@ fills them in. The vault never leaves the application: the extension keeps no
 copy, and it talks to the application only through the native messaging host
 that Firefox starts (`my_secure_passwords.native_host`).
 
-How it works and why it is safe: see "Plano da fase 22" in
+What it does: `docs/BROWSER_EXTENSION.md`. Installing, building and testing
+it: `INSTALL.md`. How it works and why it is safe: see "Plano da fase 22" in
 `docs/IMPLEMENTATION_PLAN.md` and `core/browser_bridge.py`.
 
 ## Layout

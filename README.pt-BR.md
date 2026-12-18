@@ -7,8 +7,29 @@
 Gerenciador de senhas para Windows 11 e Linux. As credenciais ficam em um
 arquivo de cofre cifrado, que só a sua senha mestra abre.
 
-**Situação: em desenvolvimento.** Ainda não há instaladores; veja o
+**Situação: em desenvolvimento.** Os pacotes (MSIX do Windows e arquivo do
+Linux) são gerados pelo workflow *Release build* do GitHub Actions; veja o
 [INSTALL.pt-BR.md](INSTALL.pt-BR.md) para executar a partir do código-fonte.
+
+## Extensão do Firefox
+
+<!-- Destaque: a segunda parte principal do projeto. -->
+**Use seu cofre no Firefox, sem que ele saia do aplicativo.** A extensão em
+[`src/my_secure_passwords_firefox`](src/my_secure_passwords_firefox):
+
+- encontra os campos de login da página e lista suas contas para o site
+  (várias contas por site);
+- preenche o usuário e a senha (`Ctrl+Shift+L` ou o ícone);
+- salva logins novos e atualiza senhas trocadas, depois de você entrar;
+- gera senhas no navegador e preenche os campos de senha nova;
+- associa credenciais a outros sites, ou a um endereço exato.
+
+Funciona com um arquivo de cofre local ou com o serviço web, porque só o
+aplicativo abre o cofre: a extensão não guarda cópia, não faz requisição de
+rede própria, e um navegador só é conectado depois de você comparar um código
+de seis dígitos no aplicativo. Todo salvar, atualizar e (por padrão) preencher
+pergunta antes. Detalhes: [docs/BROWSER_EXTENSION.pt-BR.md](docs/BROWSER_EXTENSION.pt-BR.md);
+baixar, compilar e testar: [INSTALL.pt-BR.md](INSTALL.pt-BR.md#extensão-do-firefox).
 
 ## Recursos
 
@@ -19,10 +40,8 @@ arquivo de cofre cifrado, que só a sua senha mestra abre.
   assinaturas, infraestrutura de TI) com 34 estruturas de credencial, cada
   uma com seus próprios campos (cartões, contas bancárias, passaportes,
   chaves SSH, chaves de API, códigos de recuperação e mais).
-- Extensão do Firefox (`src/my_secure_passwords_firefox`): preenche os
-  logins dos sites, salva e atualiza credenciais e gera senhas. O cofre nunca
-  sai do aplicativo; o navegador é pareado depois de você comparar um código,
-  e cada preenchimento pergunta antes
+- Extensão do Firefox: preenche logins, salva e atualiza credenciais e gera
+  senhas, com o cofre ficando no aplicativo (veja acima)
 - Terminal SSH integrado: *Conectar com SSH* numa credencial da estrutura
   *Chaves SSH* abre uma janela de terminal e faz o login (chave ou senha),
   conferindo a chave do servidor
@@ -111,7 +130,8 @@ interface HTTP está descrita em [docs/API.md](docs/API.md) (em inglês).
 
 ## Ainda não disponível
 
-Instaladores e o pacote da Microsoft Store. A ordem do trabalho está em
+Instaladores assinados, o pacote da Microsoft Store e a extensão em
+addons.mozilla.org (envio em andamento). A ordem do trabalho está em
 [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 ## Links e licença
