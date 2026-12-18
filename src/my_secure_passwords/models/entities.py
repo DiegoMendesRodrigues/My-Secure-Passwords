@@ -133,6 +133,12 @@ class Credential:
     # saved before it was kept, which the audit dates by ``updated_at``.
     password_changed_at: str = ""
     fields: dict[str, str] = field(default_factory=dict, repr=False)
+    # Extra sites where the browser extension may offer this credential,
+    # one host name per line, and how the page is compared with the
+    # addresses of the credential ("" = same registrable domain, "host" =
+    # same host only). See core.site_match.
+    sites: str = field(default="", repr=False)
+    site_match: str = ""
 
     @property
     def deleted(self) -> bool:

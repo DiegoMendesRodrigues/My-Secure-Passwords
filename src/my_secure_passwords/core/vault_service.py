@@ -61,6 +61,8 @@ _OPTIONAL_CREDENTIAL_FIELDS = (
     "deleted_at",
     "kind",
     "password_changed_at",
+    "sites",
+    "site_match",
 )
 # A mapping of texts, also added later (the fields of the structure).
 _CREDENTIAL_MAP = "fields"
@@ -779,6 +781,8 @@ class VaultService:
         for name in _CATEGORY_FIELDS:
             if not fields[name].strip():
                 raise ValidationError(f"{name} is required")
+        if fields.get("site_match", "") not in ("", "host"):
+            raise ValidationError("site_match must be empty or 'host'")
         for name in ("expires_at", "deleted_at"):
             text = fields.get(name, "")
             if text and parse_time(text) is None:

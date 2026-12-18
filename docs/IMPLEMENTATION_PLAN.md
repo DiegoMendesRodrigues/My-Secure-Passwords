@@ -193,6 +193,109 @@ Ordem sugerida: F18, F19, F21. A F20 (gerador de frases-senha) foi retirada do p
 | F21 canal no Windows | Pipe próprio e `IdentityAgent`, em vez de substituir o agente do Windows? | Sim |
 | F21 Pageant (PuTTY) | Atender também o protocolo do Pageant? | Fora do escopo desta fase |
 
+## Plano da fase 22: extensão para o Mozilla Firefox (pedido em 18/12/2026; nada implementado)
+
+### Objetivo e princípio
+
+Uma extensão do Firefox que reconhece os formulários de login, pergunta ao aplicativo desktop quais credenciais combinam com o site e preenche usuário e senha. Também salva credenciais novas, atualiza senhas e gera senhas no navegador. **O cofre continua só no aplicativo**: a extensão nunca abre o arquivo, nunca fala com o serviço web, nunca vê a senha mestra e não guarda cópia de nada (só o par de chaves do pareamento e preferências). Os modos local e remoto funcionam sem diferença para a extensão, porque quem acessa o cofre (SQLite ou serviço web) é o aplicativo, que já faz isso.
+
+### Arquitetura
+
+```
+Firefox
+ ├─ página ── content script (acha campos, preenche; não guarda segredos)
+ └─ background (script de eventos da extensão; é o único que fala com o host)
+        │  Native Messaging (stdin/stdout, JSON com tamanho; connectNative)
+        ▼
+  msp-native-host (programa minúsculo; só repassa bytes, não decifra nada)
+        │  canal local do usuário (pipe nomeado no Windows, socket Unix no Linux)
+        ▼
+  Aplicativo desktop (cofre aberto: SQLite ou serviço web)
+```
+
+- **Por que Native Messaging:** é o mecanismo oficial do Firefox para falar com um programa local. O manifesto do host lista `allowed_extensions` com o ID da nossa extensão, e só ela consegue iniciá-lo. Não há porta TCP aberta em `localhost`, que qualquer página poderia tentar alcançar.
+- **Host:** executável pequeno (`msp-native-host`, só biblioteca padrão) incluído no pacote. O Firefox não passa argumentos ao host além do caminho do manifesto e do ID, então o executável é separado do aplicativo. Ele lê o quadro do Firefox, repassa ao canal do aplicativo e devolve a resposta. Se o aplicativo não estiver aberto, responde `app_not_running`.
+- **Canal do aplicativo:** reaproveita `utils/agent_channel.py` (mesmo quadro de 4 bytes de tamanho, limite de clientes, tempo ocioso, ACL do pipe só do usuário atual, `SO_PEERCRED` no Linux), generalizado para aceitar nome do canal e tamanho máximo (hoje usa o do agente SSH). Nomes novos: `\\.\pipe\msp-browser` e `msp-browser.sock`.
+- **Lado do aplicativo:** `core/browser_bridge.py` (protocolo, pareamento, correspondência e tratamento das mensagens; sem GUI nem rede) e `ui/browser_bridge_controller.py` (mesmo desenho do `ssh_agent_controller.py`: o canal roda em outra thread, a interface pergunta ao usuário por sinal Qt e a thread espera a resposta com tempo limite). Só atende com o cofre aberto.
+- **Código da extensão:** `src/my_secure_passwords_firefox/` (nova pasta ao lado do serviço web), JavaScript puro em módulos ES, sem framework e sem empacotador, para manter pouca dependência externa; `web-ext` só para lint, execução e empacotamento. WebExtension Manifest V3 (no Firefox o background é um script de eventos, não service worker), `browser_specific_settings.gecko.id` fixo e `strict_min_version` conforme o suporte a X25519 no WebCrypto (conferir na fase 22.0).
+
+### Segurança (o ponto central)
+
+1. **Pareamento com autorização explícita.** Na primeira conexão a extensão gera um par X25519 (chave privada não extraível, guardada no IndexedDB da extensão) e pede o pareamento. O aplicativo mostra uma janela: "O Firefox quer se conectar", com um código de 6 dígitos que a extensão exibe e que o usuário confere ou digita no aplicativo (anti-sequestro do primeiro contato). Aprovado, o aplicativo guarda a chave pública, o nome e a data do dispositivo no cofre de credenciais do sistema (mesmo lugar do token do serviço web), nunca no arquivo de configuração. Em Preferências o usuário lista e revoga pareamentos.
+2. **Autenticação e cifra de ponta a ponta entre extensão e aplicativo.** Toda sessão faz um aperto de mão: desafio aleatório do aplicativo, resposta assinada pela chave do pareamento e chave de sessão efêmera (ECDH + HKDF), com AES-256-GCM, contador crescente (anti-repetição) e tipo da mensagem no AAD. O host e qualquer processo que apenas alcance o canal veem só dados cifrados e não conseguem pedir nada sem a chave do pareamento.
+3. **Quem decide o site é o navegador, não a página.** O endereço usado na busca vem do background (`sender.tab.url` e `sender.frameId`), nunca de texto enviado pelo content script. Exige `https` (`http` só para `localhost`), compara pelo host em forma Punycode e nunca preenche em iframe de outra origem do que a página de topo, a menos que o usuário peça e o iframe seja do mesmo domínio.
+4. **Correspondência de domínio.** Por padrão o domínio registrável (eTLD+1, pela Public Suffix List) do endereço da credencial deve ser igual ao da página; a credencial pode exigir "só este host". Um domínio extra só vale se o usuário o associar (item 5). Sem correspondência não se oferece nada. Biblioteca da lista: avaliar `publicsuffix2` ou `publicsuffixlist` (conferir licença contra a GPL-3.0 e o `THIRD-PARTY-NOTICES.txt`).
+5. **Associação de sites com autorização.** Credencial que o usuário quer usar em outro domínio recebe a lista opcional `sites` (chave nova e opcional no registro cifrado, formato 1; cofres antigos abrem, o serviço web não vê). A associação só nasce numa confirmação no aplicativo ("Associar accounts.exemplo.com à credencial X?") ou na tela de edição da credencial (campo "Sites associados"). A extensão nunca grava uma associação sozinha.
+6. **Lista sem segredos, senha só sob pedido.** Buscar por domínio devolve só id, nome, usuário e ícone. A senha vai em outra mensagem, para uma credencial escolhida pelo usuário na extensão, e a resposta cifrada é entregue ao content script apenas no momento do preenchimento e descartada logo depois. Configuração no aplicativo: confirmar no aplicativo cada preenchimento (padrão ligado na primeira versão) ou uma vez por site e por sessão.
+7. **Sem interface injetada na página na v1.** A escolha da conta fica no popup da barra de ferramentas, no menu de contexto e num atalho (`Ctrl+Shift+L`, alterável pelo Firefox). Menus desenhados dentro da página podem ser espiados ou clicados por scripts do site (clickjacking). Preencher só por gesto do usuário; preenchimento automático ao carregar fica fora (e, se vier depois, desligado por padrão). O content script dispara `input` e `change` para os frameworks, mas não expõe a senha em atributo do DOM nem em variável global.
+8. **Cofre bloqueado.** A extensão não desbloqueia nada e a senha mestra nunca passa por ela. Com o cofre bloqueado ou o aplicativo fechado, o popup diz isso e oferece abrir o aplicativo; sem estado em cache que revele que existem credenciais.
+9. **Bloqueio por inatividade.** Um preenchimento aprovado pelo usuário conta como atividade (reinicia os 3 minutos); listar credenciais não conta. Bloquear o cofre derruba o canal e as sessões, e a extensão volta ao estado "bloqueado".
+10. **Limites de abuso.** Máximo de pedidos por minuto por sessão, tamanho máximo de mensagem, tempo limite de resposta do usuário, e nenhum registro em log de endereços, nomes, usuários ou senhas.
+11. **Conteúdo do host e do manifesto.** Os arquivos são gravados na pasta de dados do aplicativo ou em Documentos (ver o risco do MSIX abaixo); o host é verificado pelo caminho absoluto, e o instalador apaga os dois quando a integração é desligada.
+12. **Limite honesto (vai para o modelo de ameaças).** Malware rodando como o mesmo usuário pode ler o perfil do Firefox, a memória do navegador e o canal local. O pareamento e a cifra protegem contra processos que só alcançam o canal e contra páginas, não contra um sistema já comprometido. É o mesmo limite do agente SSH e da área de transferência.
+
+### Protocolo (JSON, versão 1; cifrado depois do aperto de mão)
+
+| Mensagem | Quem envia | Efeito |
+|---|---|---|
+| `hello`, `pair`, `pair_confirm` | extensão | Aperto de mão e pareamento (janela de aprovação no aplicativo) |
+| `status` | extensão | `locked`, `unlocked`, `app_not_running`, versão do protocolo |
+| `find {origin}` | extensão | Lista `{id, name, username, icon}` das credenciais que combinam; nada de senha |
+| `get_secret {id, origin}` | extensão | Devolve usuário e senha da credencial escolhida (pode pedir confirmação no aplicativo); confere de novo a correspondência com `origin` |
+| `save {origin, username, password, title?}` | extensão | O aplicativo pergunta ao usuário e grava com `VaultService.add_credential` (categoria escolhida; padrão uma categoria "Navegador") |
+| `update_password {id, origin, password}` | extensão | O aplicativo pergunta, grava com `save_credential` e o serviço carimba `password_changed_at` |
+| `generate {options}` | extensão | Gera pela `core/password_generator.py` (mesmas regras e nota 0 a 10 do aplicativo) e devolve senha e nota; só é gravada se o usuário aceitar salvar |
+| `associate {id, origin}` | extensão | Pede a associação do site; só vale com a confirmação do usuário no aplicativo |
+| `lock_notice` | aplicativo | Avisa que o cofre foi bloqueado |
+
+Modo remoto: `save` e `update_password` usam o controle de versão otimista já existente; em conflito, o aplicativo recarrega e repete uma vez, depois avisa.
+
+### Detecção de formulários (content script)
+
+Campo de senha `input[type=password]` visível, mais o campo de usuário anterior mais próximo no mesmo `form` (ou no mesmo contêiner quando não há `form`): `autocomplete=username|email`, `type=email`, nomes e rótulos comuns em en, pt e es. Suporta formulário em duas etapas (usuário e depois senha) guardando o usuário só na memória da aba, e páginas de troca de senha (`autocomplete=new-password`, dois campos de senha). `MutationObserver` para formulários que aparecem depois (SPA). Detecta o envio por `submit` e por clique em botão sem `form`, para oferecer salvar ou atualizar, e ignora campos `autocomplete=off` só quando for um campo de senha única do próprio site de pagamento (decisão: ignorar `off`, como os outros gerenciadores).
+
+### Fases de entrega (cada uma segue o fluxo de sempre: código, traduções, documentos, testes, suíte, conferência do desenvolvedor, só então commit)
+
+| Fase | Entregas | Pronto quando | Modelo |
+|---|---|---|---|
+| F22.0 Spike | Native Messaging ponta a ponta no Windows e no Linux com um host de teste; X25519 e AES-GCM no WebCrypto do Firefox; Firefox em snap/Flatpak; MSIX e o registro de hosts (ver riscos) | Relatório de 1 página em `docs/` com o que funciona e a decisão sobre cada risco | Sonnet; Opus decide |
+| F22.1 Protocolo e domínio | `core/browser_bridge.py` (mensagens, aperto de mão, pareamento, limites), `core/site_match.py` (host, eTLD+1, Punycode, `sites`), chave opcional `sites` em `Credential` e no registro cifrado; docs em `vault-format.md` | Testes: correspondência (subdomínio, homógrafo, esquema, porta, IDN), repetição e adulteração recusadas, pareamento revogado deixa de funcionar | Sonnet; revisão do Opus |
+| F22.2 Canal e host | `utils/agent_channel.py` generalizado; `native_host/` (host, instalador do manifesto e do registro no Windows `HKCU\Software\Mozilla\NativeMessagingHosts` e no Linux `~/.mozilla/native-messaging-hosts`); empacotamento | Teste com um "Firefox falso" (quadros por stdin/stdout) conversando com o aplicativo de teste | Sonnet; Haiku nos scripts |
+| F22.3 Interface no aplicativo | `ui/browser_bridge_controller.py`, janelas de pareamento e de aprovação (preencher, salvar, atualizar, associar), seção em Preferências (ligar, pareamentos, revogar, instalar ou remover a integração, confirmar cada preenchimento), item em Ferramentas, indicador na bandeja; campo "Sites associados" na edição da credencial | Testes pytest-qt dos fluxos, incluindo negar e tempo esgotado | Sonnet |
+| F22.4 Extensão: ler e preencher | `manifest.json`, background, content script, popup (estado, contas do site, escolher), menu de contexto e atalho, página de opções (pareamento e idioma) | Preenche em páginas de teste locais (uma e duas etapas, iframe, SPA); recusa `http` e domínio diferente | Sonnet; Haiku nas páginas de teste |
+| F22.5 Extensão: salvar, atualizar e gerar | Detecção de envio, oferta de salvar e atualizar, geração no popup e no campo de senha nova, nota de força | Ida e volta no cofre local e no remoto; conflito de versão tratado | Sonnet |
+| F22.6 Textos, documentos e publicação | `_locales` nos 6 idiomas da extensão (en, pt_BR, pt_PT, es, fr, de), textos do aplicativo (`scripts/i18n.py`), página no manual do usuário, `THREAT_MODEL.md`, `PRIVACY_POLICY` (a extensão não faz requisição de rede; as permissões estão listadas), `README`/`INSTALL`, `THIRD-PARTY-NOTICES`, `web-ext lint`, envio e assinatura no AMO (addons.mozilla.org) | Lint limpo; versão assinada instalável em um Firefox comum | Haiku; Opus revisa a segurança |
+
+Testes: pytest para o protocolo, o canal e o host (sem navegador); testes de unidade em JS com `node --test` para a detecção de formulários e a correspondência de campos (jsdom só como dependência de desenvolvimento); roteiro manual com o Firefox para o resto (o desenvolvedor confere, como nas fases 18 a 21). Teste automatizado de ponta a ponta com Firefox e `geckodriver` só se o spike mostrar que carregar a extensão assinada ou temporária é viável no CI.
+
+### Mudanças em arquivos existentes
+
+`models/entities.py` e `core/vault_service.py` (campo `sites`, e o salvar do navegador reaproveita `add_credential`/`save_credential`); `core/vault_format` e `docs/vault-format.md` (chave opcional); `ui/views/credential_dialog.py` e `preferences_dialog.py`; `main_window.py` (menu Ferramentas); `utils/agent_channel.py`; `config.py` (nomes do canal e do host); `pyproject.toml`; `CLAUDE.md` (descrição da integração e a nova pasta no desenho de diretórios); `docs/THREAT_MODEL.md`; `PRIVACY_POLICY` (en e pt-BR); manual (6 idiomas) e capturas (`scripts/make_manual_shots.py`).
+
+### Riscos e perguntas em aberto
+
+| Tema | Risco | Proposta |
+|---|---|---|
+| MSIX (F10) | O registro `HKCU` gravado por um app empacotado é virtualizado e o Firefox não o vê; o executável do host fica numa pasta protegida do pacote | O spike F22.0 decide: manifesto e host numa pasta fora do pacote (Documentos\My Secure Passwords\browser) e registro gravado por um passo fora do pacote, ou a extensão "Mozilla" declarada no manifesto do pacote se a Store aceitar. Sem solução limpa, o Firefox fica de fora do pacote da Store e vai no instalador normal |
+| Firefox em snap (Ubuntu) ou Flatpak | O isolamento pode impedir o Native Messaging para programas fora do sandbox | Verificar no spike; documentar as distribuições em que funciona (Debian, MX, Mint, Pop!_OS, Zorin com o pacote da Mozilla ou `.deb`) e o que fazer no Ubuntu |
+| Segredos no DOM | Scripts da página leem o valor depois do preenchimento (inevitável em qualquer gerenciador) | Preencher só sob gesto do usuário, só no domínio correto, só `https` |
+| Primeiro uso | Fricção do pareamento e do aplicativo precisar estar aberto | Assistente curto no aplicativo e na página de opções, mensagens claras para cofre bloqueado |
+| Stack | JavaScript e uma pasta nova fogem da stack do CLAUDE.md; a decisão arquitetural diz que mudanças de tecnologia dependem do desenvolvedor | Pedir o aceite explícito antes da F22.4 (a extensão não tem alternativa em Python) |
+| Extensão do Chrome e outros | Fora do escopo; o protocolo e o host servem de base (Chromium usa `allowed_origins`) | Registrar como evolução futura |
+
+### Decisões a fechar antes de começar
+
+| Assunto | Pergunta | Sugestão |
+|---|---|---|
+| Canal | Native Messaging com host separado, em vez de porta em `localhost` | Sim |
+| Confirmação | Confirmar no aplicativo cada preenchimento na v1? | Sim, com opção de "uma vez por site e por sessão" |
+| Preenchimento automático ao carregar | Entra na v1? | Não |
+| Menu dentro da página | Entra na v1? | Não, só popup, menu de contexto e atalho |
+| Categoria de salvar | Qual categoria recebe as credenciais salvas? | Perguntar no diálogo, padrão "Navegador" |
+| Gerar senha | Gerar no aplicativo (Python) ou em JS? | No aplicativo, para manter uma única regra e a nota igual |
+| Domínio | eTLD+1 por padrão ou host exato? | eTLD+1, com "só este host" por credencial |
+| Publicação | AMO listada ou só assinatura não listada? | Listada, depois de a F22.6 passar na revisão |
+
 ## Decisões pendentes
 
 | Tema | Recomendação |

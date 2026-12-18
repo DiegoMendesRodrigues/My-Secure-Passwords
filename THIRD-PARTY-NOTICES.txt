@@ -28,6 +28,7 @@ anyio                  4.16.0   MIT
 certifi                2026.11.20  MPL-2.0
 idna                   3.22     BSD-3-Clause
 keyring                25.7.0   MIT
+publicsuffixlist       1.1.2    MPL-2.0 (includes the Public Suffix List, MPL-2.0)
 jaraco.classes         3.4.0    MIT
 jaraco.functools       4.6.0    MIT
 jaraco.context         6.1.2    MIT

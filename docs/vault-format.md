@@ -65,7 +65,11 @@ The plaintext is a UTF-8 JSON object without extra spaces:
   `fields` (an object of texts with the fields of the structure that have no
   key of their own, such as `number` of a card; absent means none) and
   `password_changed_at` (ISO 8601 UTC text, the last change of the
-  password; absent in credentials saved before it was kept). The
+  password; absent in credentials saved before it was kept), `sites` (extra
+  host names, one per line, where the browser extension may offer the
+  credential; absent means none) and `site_match` (`host` to compare the page
+  with the exact host only; absent or empty means the same registrable
+  domain). The
   structures and their fields are listed in `core/structures.py`; a reader
   that does not know a `kind` treats the credential as a web login and keeps
   the keys it does not know.
