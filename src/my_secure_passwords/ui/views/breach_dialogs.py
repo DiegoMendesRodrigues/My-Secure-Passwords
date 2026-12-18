@@ -107,7 +107,9 @@ class BreachReportDialog(QDialog):
                 [
                     item.name,
                     item.username,
-                    self.tr("{0} times").format(f"{item.count:,}"),
+                    self.tr("{0} times").format(
+                        QLocale().toString(item.count)
+                    ),
                 ]
             )
             row.setData(0, _ROLE, str(item.credential_id))

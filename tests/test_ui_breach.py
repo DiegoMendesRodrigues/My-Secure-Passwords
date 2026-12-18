@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
-from PySide6.QtCore import QCoreApplication, QFile, QSettings, Qt
+from PySide6.QtCore import QCoreApplication, QFile, QLocale, QSettings, Qt
 from PySide6.QtWidgets import (
     QDialog,
     QHeaderView,
@@ -464,7 +464,8 @@ def test_report_lists_each_finding_with_its_count(qtbot):
     row = tree.topLevelItem(0)
     assert row.text(0) == "Bank"
     assert row.text(1) == "ana"
-    assert row.text(2) == "1,234 times"
+    # Grouped as the language of the interface groups numbers.
+    assert row.text(2) == f"{QLocale().toString(1234)} times"
     assert tree.topLevelItem(1).text(2) == "7 times"
 
 
