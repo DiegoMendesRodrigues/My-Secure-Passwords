@@ -52,6 +52,7 @@ ANCHORS = {
     "web",
     "settings",
     "security",
+    "firefox",
     "faq",
 }
 
@@ -137,8 +138,8 @@ def test_page_has_every_anchor(language: str) -> None:
     page = MANUAL_DIR / language / "index.html"
     assert page.is_file()
     anchors = _scan(page).anchors
-    assert len(anchors) == 17
-    assert len(set(anchors)) == 17
+    assert len(anchors) == 18
+    assert len(set(anchors)) == 18
     assert set(anchors) == ANCHORS
 
 
@@ -302,13 +303,13 @@ def test_prepare_manual_anchors_generated_sections() -> None:
 
 
 @pytest.mark.parametrize("language", list(TITLES))
-def test_contents_has_seventeen_chapters_with_anchors(
+def test_contents_has_eighteen_chapters_with_anchors(
     qtbot, language: str
 ) -> None:
     dialog = ManualDialog(language=language)
     qtbot.addWidget(dialog)
     contents = dialog.contents
-    assert contents.topLevelItemCount() == 17
+    assert contents.topLevelItemCount() == 18
     for index in range(contents.topLevelItemCount()):
         item = contents.topLevelItem(index)
         assert item.data(0, Qt.ItemDataRole.UserRole)

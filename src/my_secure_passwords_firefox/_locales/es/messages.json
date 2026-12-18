@@ -1,0 +1,129 @@
+{
+  "extensionName": {
+    "message": "My Secure Passwords"
+  },
+  "extensionDescription": {
+    "message": "Rellena los inicios de sesión de los sitios que visitas con las credenciales de tu cofre de My Secure Passwords. El cofre permanece en la aplicación de escritorio."
+  },
+  "commandFill": {
+    "message": "Rellenar el inicio de sesión de esta página"
+  },
+  "pairButton": {
+    "message": "Conectar con la aplicación"
+  },
+  "retryButton": {
+    "message": "Reintentar"
+  },
+  "unpairButton": {
+    "message": "Desconectar este navegador"
+  },
+  "pairingWait": {
+    "message": "Esperando a la aplicación…"
+  },
+  "pairingCode": {
+    "message": "Comprueba que la aplicación muestra este código y permite allí la conexión:"
+  },
+  "unpaired": {
+    "message": "Conecta este navegador a My Secure Passwords. Abre primero la aplicación y desbloquea tu cofre."
+  },
+  "pairFailed": {
+    "message": "La conexión no fue aprobada."
+  },
+  "unavailable": {
+    "message": "Abre My Secure Passwords y desbloquea tu cofre; luego inténtalo de nuevo. Activa Herramientas > Integración con el navegador si aún no lo has hecho."
+  },
+  "hostMissing": {
+    "message": "Los archivos de conexión no están instalados. En My Secure Passwords, abre Herramientas > Integración con el navegador e instálalos."
+  },
+  "failed": {
+    "message": "Algo salió mal. Inténtalo de nuevo."
+  },
+  "badPage": {
+    "message": "Esta página no se puede rellenar."
+  },
+  "noMatch": {
+    "message": "No hay credenciales para $host$.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "chooseAccount": {
+    "message": "Elige la cuenta que usar en $host$:",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "filling": {
+    "message": "Rellenando…"
+  },
+  "denied": {
+    "message": "La aplicación no lo permitió."
+  },
+  "noForm": {
+    "message": "No se encontró ningún formulario de inicio de sesión en esta página."
+  },
+  "moved": {
+    "message": "La página cambió mientras elegías. No se rellenó nada."
+  },
+  "dismissButton": {
+    "message": "Ahora no"
+  },
+  "saveButton": {
+    "message": "Guardar"
+  },
+  "updateButton": {
+    "message": "Actualizar"
+  },
+  "promptSave": {
+    "message": "¿Guardar el inicio de sesión $user$ de $host$?",
+    "placeholders": {
+      "user": {
+        "content": "$1"
+      },
+      "host": {
+        "content": "$2"
+      }
+    }
+  },
+  "promptUpdate": {
+    "message": "¿Actualizar la contraseña de \"$name$\" en $host$?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "host": {
+        "content": "$2"
+      }
+    }
+  },
+  "saved": {
+    "message": "Guardado en tu cofre."
+  },
+  "updated": {
+    "message": "Actualizado en tu cofre."
+  },
+  "generateButton": {
+    "message": "Generar una contraseña"
+  },
+  "fillNewButton": {
+    "message": "Rellenar los campos de contraseña nueva"
+  },
+  "strength": {
+    "message": "Seguridad: $score$ de 10",
+    "placeholders": {
+      "score": {
+        "content": "$1"
+      }
+    }
+  },
+  "newFilled": {
+    "message": "Contraseña rellenada. Envía el formulario y guárdala aquí."
+  },
+  "noNewForm": {
+    "message": "No se encontró ningún campo de contraseña nueva en esta página."
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "extensionName": {
+    "message": "My Secure Passwords"
+  },
+  "extensionDescription": {
+    "message": "Füllt die Anmeldungen der besuchten Websites mit den Zugangsdaten aus Ihrem My-Secure-Passwords-Tresor aus. Der Tresor bleibt in der Desktop-Anwendung."
+  },
+  "commandFill": {
+    "message": "Die Anmeldung dieser Seite ausfüllen"
+  },
+  "pairButton": {
+    "message": "Mit der Anwendung verbinden"
+  },
+  "retryButton": {
+    "message": "Erneut versuchen"
+  },
+  "unpairButton": {
+    "message": "Diesen Browser trennen"
+  },
+  "pairingWait": {
+    "message": "Warten auf die Anwendung …"
+  },
+  "pairingCode": {
+    "message": "Prüfen Sie, ob die Anwendung diesen Code anzeigt, und erlauben Sie dort die Verbindung:"
+  },
+  "unpaired": {
+    "message": "Verbinden Sie diesen Browser mit My Secure Passwords. Öffnen Sie zuerst die Anwendung und entsperren Sie Ihren Tresor."
+  },
+  "pairFailed": {
+    "message": "Die Verbindung wurde nicht genehmigt."
+  },
+  "unavailable": {
+    "message": "Öffnen Sie My Secure Passwords und entsperren Sie Ihren Tresor, dann versuchen Sie es erneut. Aktivieren Sie Werkzeuge > Browser-Integration, falls noch nicht geschehen."
+  },
+  "hostMissing": {
+    "message": "Die Verbindungsdateien sind nicht installiert. Öffnen Sie in My Secure Passwords Werkzeuge > Browser-Integration und installieren Sie sie."
+  },
+  "failed": {
+    "message": "Etwas ist schiefgegangen. Versuchen Sie es erneut."
+  },
+  "badPage": {
+    "message": "Diese Seite kann nicht ausgefüllt werden."
+  },
+  "noMatch": {
+    "message": "Keine Zugangsdaten für $host$.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "chooseAccount": {
+    "message": "Wählen Sie das Konto für $host$:",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "filling": {
+    "message": "Wird ausgefüllt …"
+  },
+  "denied": {
+    "message": "Die Anwendung hat es nicht erlaubt."
+  },
+  "noForm": {
+    "message": "Auf dieser Seite wurde kein Anmeldeformular gefunden."
+  },
+  "moved": {
+    "message": "Die Seite hat sich während der Auswahl geändert. Es wurde nichts ausgefüllt."
+  },
+  "dismissButton": {
+    "message": "Nicht jetzt"
+  },
+  "saveButton": {
+    "message": "Speichern"
+  },
+  "updateButton": {
+    "message": "Aktualisieren"
+  },
+  "promptSave": {
+    "message": "Die Anmeldung $user$ für $host$ speichern?",
+    "placeholders": {
+      "user": {
+        "content": "$1"
+      },
+      "host": {
+        "content": "$2"
+      }
+    }
+  },
+  "promptUpdate": {
+    "message": "Das Passwort von „$name$“ für $host$ aktualisieren?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "host": {
+        "content": "$2"
+      }
+    }
+  },
+  "saved": {
+    "message": "In Ihrem Tresor gespeichert."
+  },
+  "updated": {
+    "message": "In Ihrem Tresor aktualisiert."
+  },
+  "generateButton": {
+    "message": "Passwort erzeugen"
+  },
+  "fillNewButton": {
+    "message": "Felder für das neue Passwort ausfüllen"
+  },
+  "strength": {
+    "message": "Stärke: $score$ von 10",
+    "placeholders": {
+      "score": {
+        "content": "$1"
+      }
+    }
+  },
+  "newFilled": {
+    "message": "Passwort eingetragen. Senden Sie das Formular und speichern Sie es dann hier."
+  },
+  "noNewForm": {
+    "message": "Auf dieser Seite wurde kein Feld für ein neues Passwort gefunden."
+  }
+}

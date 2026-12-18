@@ -98,6 +98,22 @@ it again. You can open or delete each report in *Tools > Saved leak
 reports…*. If the vault is on a web service, the encrypted report is kept
 there with the rest of the vault, unreadable to the operator.
 
+### 3.3 The Firefox extension (only on your computer)
+
+If you install the Firefox extension, it talks **only to the application on
+the same computer**, through the native messaging of Firefox and a channel
+that only your user can open. It makes **no network request** of its own
+and sends nothing to us or to anyone else. It asks Firefox for these
+permissions: `nativeMessaging` (to reach the application), `storage` (to
+remember the application it is paired with) and access to web pages (to find
+the login form and fill it). It keeps no copy of your vault: the credentials
+go to a page only when you choose them, after the application checked the
+address of the page. What you type in a login form is held in memory for
+at most two minutes, only to offer to save it, and is then discarded. The
+extension keeps a key of its own in the browser and the application keeps
+a list of the paired browsers in the credential store of your operating
+system; "Disconnect" removes both.
+
 ## 4. What we do not do
 
 - No telemetry, analytics, tracking, crash reports or advertising.
@@ -109,6 +125,8 @@ there with the rest of the vault, unreadable to the operator.
   When you copy a password it is placed in the clipboard and removed after 30
   seconds. Auto-Type types into the window you pointed at, without the
   clipboard.
+- The Firefox extension never sends data over the Internet; it reaches only
+  the application on your computer.
 - The SSH terminal and the SSH agent connect only to the servers you
   choose. Nothing typed or shown in the terminal is stored.
 

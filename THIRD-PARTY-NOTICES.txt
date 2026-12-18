@@ -38,6 +38,10 @@ Lucide icons           1.93.0   ISC, parts MIT (from Feather)
 
 The full Lucide and Feather notices are in assets/icons/LICENSE.
 
+The Firefox extension (src/my_secure_passwords_firefox) is plain JavaScript
+and ships no third-party code; Node, jsdom and web-ext are used only to test
+and check it and are not distributed.
+
 The web service (src/my_secure_passwords_server) is plain PHP and uses no
 third-party library.
 The installers, once they exist, must include the license texts above.

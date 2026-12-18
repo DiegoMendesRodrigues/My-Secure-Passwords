@@ -248,7 +248,24 @@
 </ul>
 <p>Buenos hábitos: use una contraseña maestra larga que no utilice en ningún otro lugar, guarde una copia de seguridad cifrada en otro sitio, ejecute de vez en cuando la auditoría de seguridad y la comprobación de filtraciones, y bloquee la bóveda cuando se aleje del equipo (Ctrl+L).</p>
 
-<h2><a name="faq">17. Preguntas y problemas</a></h2>
+<h2><a name="firefox">17. Extensión de Firefox</a></h2>
+<p>La extensión de Firefox rellena tus inicios de sesión en las páginas web, guarda los nuevos y genera contraseñas. <b>El cofre nunca sale de la aplicación</b>: la extensión no guarda copia de tus datos y la aplicación debe estar abierta con el cofre desbloqueado.</p>
+<h3>17.1 Conectar</h3>
+<ol>
+<li>En la aplicación abre <b>Herramientas &gt; Integración con el navegador</b>, actívala e instala los archivos de conexión.</li>
+<li>Instala la extensión en Firefox, haz clic en su icono y elige <b>Conectar con la aplicación</b>.</li>
+<li>La extensión muestra un código de seis dígitos. Comprueba que la aplicación muestra el <b>mismo código</b> y permite allí la conexión. Se pueden conectar hasta 8 navegadores y cada uno se puede desconectar en la misma ventana.</li>
+</ol>
+<h3>17.2 Rellenar, guardar y generar</h3>
+<ul>
+<li><b>Rellenar:</b> haz clic en el icono (o pulsa Ctrl+Shift+L) en una página con formulario de inicio de sesión y elige la cuenta. La aplicación pide confirmación, salvo que lo desactives en <i>Integración con el navegador</i>. Una credencial vale para el sitio y sus subdominios; en la credencial, <b>Sitios del navegador</b> añade otras direcciones y <b>dirección exacta</b> la limita a una sola.</li>
+<li><b>Guardar o actualizar:</b> tras iniciar sesión con una cuenta nueva, o con la contraseña cambiada, el icono muestra un <b>!</b>. Haz clic para guardar o actualizar; la aplicación siempre pregunta antes.</li>
+<li><b>Generar:</b> en la ventana emergente, <b>Generar una contraseña</b> y <b>Rellenar los campos de contraseña nueva</b>.</li>
+</ul>
+<h3>17.3 Seguridad</h3>
+<p>La extensión solo trata páginas cuya dirección lee del navegador, nunca de la propia página. El http simple solo vale para localhost. Los campos ocultos nunca se rellenan y, al bloquear el cofre, la extensión deja de funcionar hasta que lo desbloquees.</p>
+
+<h2><a name="faq">18. Preguntas y problemas</a></h2>
 <p><b>Olvidé la contraseña maestra.</b> No se puede recuperar. Si tiene una copia de seguridad hecha con una contraseña que recuerde, restáurela.</p>
 <p><b>La bóveda dice que los datos están dañados.</b> Es posible que el archivo esté corrupto. Restaure la copia de seguridad más reciente.</p>
 <p><b>Auto-Type no hace nada.</b> Asegúrese de que la ventana correcta tiene el foco cuando terminen los 6 segundos. En Linux instale <i>xdotool</i> y use una sesión X11.</p>

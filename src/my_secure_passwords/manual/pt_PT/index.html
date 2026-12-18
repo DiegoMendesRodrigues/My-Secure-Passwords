@@ -248,7 +248,24 @@
 </ul>
 <p>Bons hábitos: use uma palavra-passe mestra longa que não utilize em mais lado nenhum, guarde uma cópia de segurança cifrada noutro local, faça de vez em quando a auditoria de segurança e a verificação de fugas, e bloqueie o cofre quando se afastar do computador (Ctrl+L).</p>
 
-<h2><a name="faq">17. Perguntas e problemas</a></h2>
+<h2><a name="firefox">17. Extensão do Firefox</a></h2>
+<p>A extensão do Firefox preenche os seus inícios de sessão nas páginas da web, guarda os novos e gera palavras-passe. <b>O cofre nunca sai da aplicação</b>: a extensão não guarda cópia dos seus dados, e a aplicação tem de estar aberta com o cofre desbloqueado.</p>
+<h3>17.1 Ligar</h3>
+<ol>
+<li>Na aplicação abra <b>Ferramentas &gt; Integração com o navegador</b>, ative-a e instale os ficheiros de ligação.</li>
+<li>Instale a extensão no Firefox, clique no ícone e escolha <b>Ligar à aplicação</b>.</li>
+<li>A extensão mostra um código de seis dígitos. Confirme que a aplicação mostra o <b>mesmo código</b> e permita aí a ligação. Podem ligar-se até 8 navegadores, e cada um pode ser desligado na mesma janela.</li>
+</ol>
+<h3>17.2 Preencher, guardar e gerar</h3>
+<ul>
+<li><b>Preencher:</b> clique no ícone (ou prima Ctrl+Shift+L) numa página com formulário de início de sessão e escolha a conta. A aplicação pede confirmação, a menos que o desative em <i>Integração com o navegador</i>. Uma credencial vale para o site e os seus subdomínios; na credencial, <b>Sites do navegador</b> acrescenta outros endereços e <b>endereço exato</b> limita-a a um só.</li>
+<li><b>Guardar ou atualizar:</b> depois de iniciar sessão com uma conta nova, ou com a palavra-passe alterada, o ícone mostra um <b>!</b>. Clique para guardar ou atualizar; a aplicação pergunta sempre primeiro.</li>
+<li><b>Gerar:</b> no popup, <b>Gerar uma palavra-passe</b> e <b>Preencher os campos da palavra-passe nova</b>.</li>
+</ul>
+<h3>17.3 Segurança</h3>
+<p>A extensão só trata páginas cujo endereço lê do navegador, nunca da própria página. O http simples só vale para localhost. Os campos escondidos nunca são preenchidos, e ao bloquear o cofre a extensão deixa de funcionar até o desbloquear.</p>
+
+<h2><a name="faq">18. Perguntas e problemas</a></h2>
 <p><b>Esqueci-me da palavra-passe mestra.</b> Não pode ser recuperada. Se tiver uma cópia de segurança feita com uma palavra-passe que se lembre, restaure-a.</p>
 <p><b>O cofre diz que os dados estão danificados.</b> O ficheiro pode estar corrompido. Restaure a cópia de segurança mais recente.</p>
 <p><b>O Auto-Type não faz nada.</b> Confirme que a janela certa tem o foco quando acabarem os 6 segundos. No Linux, instale o <i>xdotool</i> e use uma sessão X11.</p>

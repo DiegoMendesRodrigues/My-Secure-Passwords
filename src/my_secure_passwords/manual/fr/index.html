@@ -248,7 +248,24 @@
 </ul>
 <p>Bonnes habitudes : utilisez un mot de passe principal long que vous n'employez nulle part ailleurs, gardez une sauvegarde chiffrée dans un autre endroit, lancez de temps en temps l'audit de sécurité et la vérification des fuites, et verrouillez le coffre lorsque vous quittez l'ordinateur (Ctrl+L).</p>
 
-<h2><a name="faq">17. Questions et problèmes</a></h2>
+<h2><a name="firefox">17. Extension Firefox</a></h2>
+<p>L'extension Firefox remplit vos identifiants sur les pages web, enregistre les nouveaux et génère des mots de passe. <b>Le coffre ne quitte jamais l'application</b> : l'extension ne garde aucune copie de vos données, et l'application doit être ouverte avec le coffre déverrouillé.</p>
+<h3>17.1 Connexion</h3>
+<ol>
+<li>Dans l'application, ouvrez <b>Outils &gt; Intégration au navigateur</b>, activez-la et installez les fichiers de connexion.</li>
+<li>Installez l'extension dans Firefox, cliquez sur son icône et choisissez <b>Se connecter à l'application</b>.</li>
+<li>L'extension affiche un code à six chiffres. Vérifiez que l'application affiche le <b>même code</b> et autorisez-y la connexion. Jusqu'à 8 navigateurs peuvent être connectés, chacun pouvant être déconnecté dans la même fenêtre.</li>
+</ol>
+<h3>17.2 Remplir, enregistrer et générer</h3>
+<ul>
+<li><b>Remplir :</b> cliquez sur l'icône (ou appuyez sur Ctrl+Shift+L) sur une page avec un formulaire de connexion et choisissez le compte. L'application demande confirmation, sauf si vous le désactivez dans <i>Intégration au navigateur</i>. Un identifiant vaut pour le site et ses sous-domaines ; dans l'identifiant, <b>Sites du navigateur</b> ajoute d'autres adresses et <b>adresse exacte</b> le limite à une seule.</li>
+<li><b>Enregistrer ou mettre à jour :</b> après une connexion avec un nouveau compte, ou un mot de passe modifié, l'icône affiche un <b>!</b>. Cliquez pour enregistrer ou mettre à jour ; l'application demande toujours d'abord.</li>
+<li><b>Générer :</b> dans la fenêtre de l'extension, <b>Générer un mot de passe</b> et <b>Remplir les champs du nouveau mot de passe</b>.</li>
+</ul>
+<h3>17.3 Sécurité</h3>
+<p>L'extension ne traite que les pages dont elle lit l'adresse dans le navigateur, jamais dans la page elle-même. Le http simple ne vaut que pour localhost. Les champs cachés ne sont jamais remplis, et le verrouillage du coffre arrête l'extension jusqu'au déverrouillage.</p>
+
+<h2><a name="faq">18. Questions et problèmes</a></h2>
 <p><b>J'ai oublié le mot de passe principal.</b> Il ne peut pas être récupéré. Si vous disposez d'une sauvegarde faite avec un mot de passe dont vous vous souvenez, restaurez-la.</p>
 <p><b>Le coffre indique que les données sont endommagées.</b> Le fichier est peut-être corrompu. Restaurez la sauvegarde la plus récente.</p>
 <p><b>Auto-Type ne fait rien.</b> Vérifiez que la bonne fenêtre a le focus à la fin des 6 secondes. Sous Linux, installez <i>xdotool</i> et utilisez une session X11.</p>

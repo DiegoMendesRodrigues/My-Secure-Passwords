@@ -100,6 +100,22 @@ relatório em *Ferramentas > Relatórios de vazamentos salvos…*. Se o cofre
 estiver em um serviço web, o relatório criptografado fica guardado lá, junto
 com o restante do cofre, ilegível para o operador.
 
+### 3.3 A extensão do Firefox (somente no seu computador)
+
+Se você instalar a extensão do Firefox, ela conversa **somente com o
+aplicativo no mesmo computador**, pela mensagem nativa do Firefox e por um
+canal que só o seu usuário consegue abrir. Ela **não faz nenhuma requisição
+de rede** própria e não envia nada para nós nem para ninguém. Pede ao
+Firefox estas permissões: `nativeMessaging` (para falar com o aplicativo),
+`storage` (para lembrar com qual aplicativo está pareada) e acesso às páginas
+da web (para achar o formulário de login e preenchê-lo). Ela não guarda
+cópia do seu cofre: as credenciais vão para a página somente quando você as
+escolhe, depois de o aplicativo conferir o endereço da página. O que você
+digita num formulário de login fica na memória por no máximo dois minutos,
+só para oferecer salvá-lo, e depois é descartado. A extensão guarda uma
+chave própria no navegador e o aplicativo guarda a lista dos navegadores
+pareados no cofre de credenciais do sistema; "Desconectar" remove as duas.
+
 ## 4. O que não fazemos
 
 - Não há telemetria, análise de uso, rastreamento, relatórios de falhas nem
@@ -114,6 +130,8 @@ com o restante do cofre, ilegível para o operador.
   programas. Quando você copia uma senha, ela vai para a área de transferência
   e é removida após 30 segundos. O Auto-Type digita na janela que você
   escolheu, sem usar a área de transferência.
+- A extensão do Firefox nunca envia dados pela Internet; ela só alcança o
+  aplicativo no seu computador.
 - O terminal SSH e o agente SSH se conectam somente aos servidores que você
   escolher. Nada do que é digitado ou exibido no terminal é armazenado.
 

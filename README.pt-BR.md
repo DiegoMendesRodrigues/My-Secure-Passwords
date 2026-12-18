@@ -19,6 +19,10 @@ arquivo de cofre cifrado, que só a sua senha mestra abre.
   assinaturas, infraestrutura de TI) com 34 estruturas de credencial, cada
   uma com seus próprios campos (cartões, contas bancárias, passaportes,
   chaves SSH, chaves de API, códigos de recuperação e mais).
+- Extensão do Firefox (`src/my_secure_passwords_firefox`): preenche os
+  logins dos sites, salva e atualiza credenciais e gera senhas. O cofre nunca
+  sai do aplicativo; o navegador é pareado depois de você comparar um código,
+  e cada preenchimento pergunta antes
 - Terminal SSH integrado: *Conectar com SSH* numa credencial da estrutura
   *Chaves SSH* abre uma janela de terminal e faz o login (chave ou senha),
   conferindo a chave do servidor

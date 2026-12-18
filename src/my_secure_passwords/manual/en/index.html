@@ -248,7 +248,24 @@
 </ul>
 <p>Good habits: use a long master password that you use nowhere else, keep an encrypted backup in another place, run the security audit and the leak check from time to time, and lock the vault when you leave the computer (Ctrl+L).</p>
 
-<h2><a name="faq">17. Questions and problems</a></h2>
+<h2><a name="firefox">17. Firefox extension</a></h2>
+<p>The Firefox extension fills your logins on the web pages, saves the new ones and generates passwords. <b>The vault never leaves the application</b>: the extension keeps no copy of your data, and the application has to be open with the vault unlocked.</p>
+<h3>17.1 Connecting</h3>
+<ol>
+<li>In the application open <b>Tools &gt; Browser integration</b>, switch it on and install the connection files.</li>
+<li>Install the extension in Firefox, click its icon and choose <b>Connect to the application</b>.</li>
+<li>The extension shows a six-digit code. Check that the application shows the <b>same code</b> and allow the connection there. Up to 8 browsers can be connected, and each can be disconnected in the same window.</li>
+</ol>
+<h3>17.2 Filling, saving and generating</h3>
+<ul>
+<li><b>Fill:</b> click the icon (or press Ctrl+Shift+L) on a page with a login form and choose the account. The application asks you to confirm, unless you turned that off in <i>Browser integration</i>. A credential matches the site and its subdomains; in the credential, <b>Browser sites</b> adds other addresses and <b>exact host</b> limits it to one address.</li>
+<li><b>Save or update:</b> after you log in with a new account, or with a changed password, the icon shows a <b>!</b>. Click it to save or update; the application always asks first.</li>
+<li><b>Generate:</b> in the popup, <b>Generate a password</b> and <b>Fill the new password fields</b>.</li>
+</ul>
+<h3>17.3 Safety</h3>
+<p>The extension only talks to pages whose address it reads from the browser, never from the page itself. Plain http works only for localhost. Hidden fields are never filled, and when you lock the vault the extension stops working until you unlock it.</p>
+
+<h2><a name="faq">18. Questions and problems</a></h2>
 <p><b>I forgot the master password.</b> It cannot be recovered. If you have a backup made with a password you remember, restore it.</p>
 <p><b>The vault says the data is damaged.</b> The file may be corrupted. Restore the most recent backup.</p>
 <p><b>Auto-Type does nothing.</b> Make sure the right window has the focus when the 6 seconds end. On Linux install <i>xdotool</i> and use an X11 session.</p>

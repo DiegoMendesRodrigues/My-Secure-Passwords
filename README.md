@@ -25,6 +25,10 @@ in an encrypted vault file that only your master password opens.
   the host key
 - SSH agent (off by default): serves the keys of your *SSH keys* credentials
   to `ssh` and `git` while the vault is open, asking before every use
+- Firefox extension (`src/my_secure_passwords_firefox`): fills the logins
+  of the sites, saves and updates credentials and generates passwords. The
+  vault never leaves the application; the browser is paired after you compare
+  a code, and each fill asks first
 - Leak check (Tools menu): compares the passwords with the Have I Been
   Pwned list sending only a 5-character hash prefix, after your approval,
   and saves the report in the vault to be read again later

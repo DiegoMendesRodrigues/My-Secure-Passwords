@@ -32,6 +32,18 @@ manualmente no Linux.
 O Auto-Type precisa de uma sessão X11 e do pacote `xdotool` (`sudo apt install
 xdotool`); no Wayland ele fica desligado.
 
+## Extensão do Firefox
+
+1. No aplicativo abra **Ferramentas > Integração com o navegador**, ligue-a e
+   instale os arquivos de conexão (Windows: uma chave em `HKCU`; Linux: um
+   arquivo em `~/.mozilla/native-messaging-hosts`). O Firefox em Snap ou
+   Flatpak só alcança o aplicativo pelo portal da área de trabalho e pode não
+   funcionar.
+2. Instale a extensão (`src/my_secure_passwords_firefox`; em desenvolvimento,
+   `about:debugging` > *Carregar extensão temporária* > `manifest.json`).
+3. Clique no ícone, escolha *Conectar ao aplicativo* e compare o código de
+   seis dígitos com o do aplicativo. Exige o Firefox 130 ou mais recente.
+
 ## Desenvolvimento
 
 | Tarefa | Comando (dentro do ambiente virtual) |

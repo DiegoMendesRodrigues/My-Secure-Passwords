@@ -1,0 +1,129 @@
+{
+  "extensionName": {
+    "message": "My Secure Passwords"
+  },
+  "extensionDescription": {
+    "message": "Preenche os inícios de sessão dos sites que visita com as credenciais do seu cofre My Secure Passwords. O cofre fica na aplicação de secretária."
+  },
+  "commandFill": {
+    "message": "Preencher o início de sessão desta página"
+  },
+  "pairButton": {
+    "message": "Ligar à aplicação"
+  },
+  "retryButton": {
+    "message": "Tentar novamente"
+  },
+  "unpairButton": {
+    "message": "Desligar este navegador"
+  },
+  "pairingWait": {
+    "message": "A aguardar a aplicação…"
+  },
+  "pairingCode": {
+    "message": "Verifique se a aplicação mostra este código e permita aí a ligação:"
+  },
+  "unpaired": {
+    "message": "Ligue este navegador ao My Secure Passwords. Abra primeiro a aplicação e desbloqueie o seu cofre."
+  },
+  "pairFailed": {
+    "message": "A ligação não foi aprovada."
+  },
+  "unavailable": {
+    "message": "Abra o My Secure Passwords e desbloqueie o seu cofre; depois tente novamente. Ative Ferramentas > Integração com o navegador, se ainda não o fez."
+  },
+  "hostMissing": {
+    "message": "Os ficheiros de ligação não estão instalados. No My Secure Passwords, abra Ferramentas > Integração com o navegador e instale-os."
+  },
+  "failed": {
+    "message": "Ocorreu um erro. Tente novamente."
+  },
+  "badPage": {
+    "message": "Esta página não pode ser preenchida."
+  },
+  "noMatch": {
+    "message": "Sem credenciais para $host$.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "chooseAccount": {
+    "message": "Escolha a conta a usar em $host$:",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "filling": {
+    "message": "A preencher…"
+  },
+  "denied": {
+    "message": "A aplicação não o permitiu."
+  },
+  "noForm": {
+    "message": "Não foi encontrado nenhum formulário de início de sessão nesta página."
+  },
+  "moved": {
+    "message": "A página mudou enquanto escolhia. Nada foi preenchido."
+  },
+  "dismissButton": {
+    "message": "Agora não"
+  },
+  "saveButton": {
+    "message": "Guardar"
+  },
+  "updateButton": {
+    "message": "Atualizar"
+  },
+  "promptSave": {
+    "message": "Guardar o início de sessão $user$ de $host$?",
+    "placeholders": {
+      "user": {
+        "content": "$1"
+      },
+      "host": {
+        "content": "$2"
+      }
+    }
+  },
+  "promptUpdate": {
+    "message": "Atualizar a palavra-passe de \"$name$\" em $host$?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "host": {
+        "content": "$2"
+      }
+    }
+  },
+  "saved": {
+    "message": "Guardado no seu cofre."
+  },
+  "updated": {
+    "message": "Atualizado no seu cofre."
+  },
+  "generateButton": {
+    "message": "Gerar uma palavra-passe"
+  },
+  "fillNewButton": {
+    "message": "Preencher os campos da palavra-passe nova"
+  },
+  "strength": {
+    "message": "Robustez: $score$ de 10",
+    "placeholders": {
+      "score": {
+        "content": "$1"
+      }
+    }
+  },
+  "newFilled": {
+    "message": "Palavra-passe preenchida. Envie o formulário e guarde-a aqui."
+  },
+  "noNewForm": {
+    "message": "Não foi encontrado nenhum campo de palavra-passe nova nesta página."
+  }
+}

@@ -248,7 +248,24 @@
 </ul>
 <p>Gute Gewohnheiten: Verwenden Sie ein langes Master-Passwort, das Sie nirgendwo sonst benutzen, bewahren Sie eine verschlüsselte Sicherung an einem anderen Ort auf, führen Sie von Zeit zu Zeit die Sicherheitsprüfung und die Leck-Prüfung durch und sperren Sie den Tresor, wenn Sie den Computer verlassen (Strg+L).</p>
 
-<h2><a name="faq">17. Fragen und Probleme</a></h2>
+<h2><a name="firefox">17. Firefox-Erweiterung</a></h2>
+<p>Die Firefox-Erweiterung füllt Ihre Anmeldungen auf Webseiten aus, speichert neue und erzeugt Passwörter. <b>Der Tresor verlässt die Anwendung nie</b>: Die Erweiterung behält keine Kopie Ihrer Daten, und die Anwendung muss mit entsperrtem Tresor geöffnet sein.</p>
+<h3>17.1 Verbinden</h3>
+<ol>
+<li>Öffnen Sie in der Anwendung <b>Werkzeuge &gt; Browser-Integration</b>, schalten Sie sie ein und installieren Sie die Verbindungsdateien.</li>
+<li>Installieren Sie die Erweiterung in Firefox, klicken Sie auf ihr Symbol und wählen Sie <b>Mit der Anwendung verbinden</b>.</li>
+<li>Die Erweiterung zeigt einen sechsstelligen Code. Prüfen Sie, ob die Anwendung den <b>gleichen Code</b> zeigt, und erlauben Sie dort die Verbindung. Bis zu 8 Browser können verbunden werden; jeder lässt sich im selben Fenster trennen.</li>
+</ol>
+<h3>17.2 Ausfüllen, speichern und erzeugen</h3>
+<ul>
+<li><b>Ausfüllen:</b> Klicken Sie auf einer Seite mit Anmeldeformular auf das Symbol (oder drücken Sie Strg+Umschalt+L) und wählen Sie das Konto. Die Anwendung fragt nach, außer Sie schalten das in <i>Browser-Integration</i> ab. Ein Eintrag gilt für die Website und ihre Subdomains; im Eintrag fügt <b>Browser-Websites</b> weitere Adressen hinzu und <b>genaue Adresse</b> beschränkt ihn auf eine einzige.</li>
+<li><b>Speichern oder aktualisieren:</b> Nach der Anmeldung mit einem neuen Konto oder einem geänderten Passwort zeigt das Symbol ein <b>!</b>. Klicken Sie darauf; die Anwendung fragt immer zuerst.</li>
+<li><b>Erzeugen:</b> im Popup <b>Passwort erzeugen</b> und <b>Felder für das neue Passwort ausfüllen</b>.</li>
+</ul>
+<h3>17.3 Sicherheit</h3>
+<p>Die Erweiterung behandelt nur Seiten, deren Adresse sie vom Browser liest, nie von der Seite selbst. Einfaches http gilt nur für localhost. Versteckte Felder werden nie ausgefüllt, und nach dem Sperren des Tresors arbeitet die Erweiterung erst nach dem Entsperren wieder.</p>
+
+<h2><a name="faq">18. Fragen und Probleme</a></h2>
 <p><b>Ich habe das Master-Passwort vergessen.</b> Es kann nicht wiederhergestellt werden. Wenn Sie eine Sicherung mit einem Passwort haben, das Sie kennen, stellen Sie sie wieder her.</p>
 <p><b>Der Tresor meldet, dass die Daten beschädigt sind.</b> Die Datei ist möglicherweise beschädigt. Stellen Sie die neueste Sicherung wieder her.</p>
 <p><b>Auto-Type tut nichts.</b> Achten Sie darauf, dass beim Ablauf der 6 Sekunden das richtige Fenster den Fokus hat. Unter Linux installieren Sie <i>xdotool</i> und verwenden Sie eine X11-Sitzung.</p>

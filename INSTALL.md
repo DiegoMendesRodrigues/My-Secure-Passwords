@@ -31,6 +31,18 @@ Qt may need system libraries (on Debian and Ubuntu, `libegl1`, `libgl1`,
 Auto-Type needs an X11 session and the `xdotool` package (`sudo apt install
 xdotool`); on Wayland it is turned off.
 
+## Firefox extension
+
+1. In the application open **Tools > Browser integration**, switch it on and
+   install the connection files (Windows: a key under `HKCU`; Linux: a file
+   in `~/.mozilla/native-messaging-hosts`). Firefox from Snap or Flatpak
+   reaches the application only through the desktop portal and may not work.
+2. Install the extension (`src/my_secure_passwords_firefox`; in development,
+   `about:debugging` > *Load Temporary Add-on* > `manifest.json`).
+3. Click its icon, choose *Connect to the application* and compare the
+   six-digit code with the one in the application. Requires Firefox 130 or
+   later.
+
 ## Development
 
 | Task | Command (inside the virtual environment) |

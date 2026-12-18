@@ -44,6 +44,7 @@ system.
 | **E. Shoulder surfer or someone at an unlocked computer** | Use the computer while the user is away. | Read or copy credentials. |
 | **F. Abuser of the registration** (anyone on the Internet) | Send many requests to the service. | Create vaults, exhaust the service, guess tokens. |
 | **G. Malicious file** (an import file, an attachment, a crafted SSH server or agent client) | Be opened or processed by the application. | Run code, leak data. |
+| **H. Malicious web page or extension** | Ask the browser integration for passwords, fake the address of a site, make the extension save or fill something. | Steal credentials through the browser. |
 
 ## 4. Threats and how they are handled
 
@@ -191,6 +192,45 @@ database access uses prepared statements.
   Passwords are not sent when a key exists. Nothing typed or shown in the
   terminal is saved to a file or a log. Remote output is rendered by a
   terminal emulator and never run.
+
+### H. Web pages and the browser extension
+
+The Firefox extension is a second door to the vault, so it is built so that
+a hostile page, another extension or another program cannot use it.
+
+- **Only the application opens the vault.** The extension asks the
+  application through a native messaging host (a small program with no
+  dependencies) and a local channel (named pipe on Windows, Unix socket
+  mode 0600 in a 0700 folder on Linux). The extension never unlocks the
+  vault and keeps no vault data; when the vault is locked the channel is
+  closed.
+- **Pairing.** Each browser has an Ed25519 key that Firefox does not let
+  scripts export, and the application has its own, which the browser pins.
+  A new browser is paired only after the user compares a six-digit code
+  shown in both and approves it in the application (5 attempts a minute, 8
+  browsers at most). The session is an X25519 key exchange signed by both
+  sides, with AES-256-GCM and counters; a different application key,
+  a replayed or reordered message and a revoked browser are refused.
+- **The address comes from the browser.** The site is read from the tab by
+  the extension, never from the page; https only (http for localhost). A
+  credential matches the registrable domain of the Public Suffix List
+  (including private suffixes) or, if the user chose it, the exact host;
+  IP addresses and localhost need the exact host. The application matches
+  again before it hands over a password, and the extension checks that the
+  tab did not move before it fills.
+- **Secrets move only when the user chooses.** Looking up accounts returns
+  no password. A fill asks the user (it can be switched off in the
+  preferences); saving, updating and associating a site always ask. Hidden
+  fields are never filled, and forms for new passwords are not filled with
+  stored ones. A save is offered only after a real user action (`isTrusted`),
+  so a script of the page cannot trigger it.
+- **No oracle.** The check that tells whether a typed password is already
+  stored never returns a password and is limited to 10 a minute.
+- **Residual risks.** A program running as the same user can open the
+  channel but cannot pair without the user approving the code. A
+  compromised Firefox profile, or a malicious extension that can read the
+  pages, sees what is filled into a page, as with any password manager.
+  Only the top frame of a page is filled.
 
 ## 5. Metadata that is visible
 

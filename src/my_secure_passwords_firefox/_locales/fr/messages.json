@@ -1,0 +1,129 @@
+{
+  "extensionName": {
+    "message": "My Secure Passwords"
+  },
+  "extensionDescription": {
+    "message": "Remplit les identifiants des sites que vous visitez avec ceux de votre coffre My Secure Passwords. Le coffre reste dans l'application de bureau."
+  },
+  "commandFill": {
+    "message": "Remplir l'identifiant de cette page"
+  },
+  "pairButton": {
+    "message": "Se connecter à l'application"
+  },
+  "retryButton": {
+    "message": "Réessayer"
+  },
+  "unpairButton": {
+    "message": "Déconnecter ce navigateur"
+  },
+  "pairingWait": {
+    "message": "En attente de l'application…"
+  },
+  "pairingCode": {
+    "message": "Vérifiez que l'application affiche ce code, puis autorisez-y la connexion :"
+  },
+  "unpaired": {
+    "message": "Connectez ce navigateur à My Secure Passwords. Ouvrez d'abord l'application et déverrouillez votre coffre."
+  },
+  "pairFailed": {
+    "message": "La connexion n'a pas été approuvée."
+  },
+  "unavailable": {
+    "message": "Ouvrez My Secure Passwords et déverrouillez votre coffre, puis réessayez. Activez Outils > Intégration au navigateur si ce n'est pas fait."
+  },
+  "hostMissing": {
+    "message": "Les fichiers de connexion ne sont pas installés. Dans My Secure Passwords, ouvrez Outils > Intégration au navigateur et installez-les."
+  },
+  "failed": {
+    "message": "Une erreur s'est produite. Réessayez."
+  },
+  "badPage": {
+    "message": "Cette page ne peut pas être remplie."
+  },
+  "noMatch": {
+    "message": "Aucun identifiant pour $host$.",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "chooseAccount": {
+    "message": "Choisissez le compte à utiliser sur $host$ :",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "filling": {
+    "message": "Remplissage…"
+  },
+  "denied": {
+    "message": "L'application ne l'a pas autorisé."
+  },
+  "noForm": {
+    "message": "Aucun formulaire de connexion n'a été trouvé sur cette page."
+  },
+  "moved": {
+    "message": "La page a changé pendant votre choix. Rien n'a été rempli."
+  },
+  "dismissButton": {
+    "message": "Pas maintenant"
+  },
+  "saveButton": {
+    "message": "Enregistrer"
+  },
+  "updateButton": {
+    "message": "Mettre à jour"
+  },
+  "promptSave": {
+    "message": "Enregistrer l'identifiant $user$ pour $host$ ?",
+    "placeholders": {
+      "user": {
+        "content": "$1"
+      },
+      "host": {
+        "content": "$2"
+      }
+    }
+  },
+  "promptUpdate": {
+    "message": "Mettre à jour le mot de passe de « $name$ » pour $host$ ?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "host": {
+        "content": "$2"
+      }
+    }
+  },
+  "saved": {
+    "message": "Enregistré dans votre coffre."
+  },
+  "updated": {
+    "message": "Mis à jour dans votre coffre."
+  },
+  "generateButton": {
+    "message": "Générer un mot de passe"
+  },
+  "fillNewButton": {
+    "message": "Remplir les champs du nouveau mot de passe"
+  },
+  "strength": {
+    "message": "Robustesse : $score$ sur 10",
+    "placeholders": {
+      "score": {
+        "content": "$1"
+      }
+    }
+  },
+  "newFilled": {
+    "message": "Mot de passe saisi. Envoyez le formulaire, puis enregistrez-le ici."
+  },
+  "noNewForm": {
+    "message": "Aucun champ de nouveau mot de passe n'a été trouvé sur cette page."
+  }
+}
