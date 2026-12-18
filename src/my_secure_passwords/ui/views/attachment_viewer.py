@@ -410,6 +410,11 @@ class AttachmentViewer(QDialog):
             if image.isNull():
                 break
             pixmaps.append(QPixmap.fromImage(image))
+        # The reader must go before the buffer it reads from: which of the
+        # two Python frees first changes with the version, and a reader that
+        # outlives its device crashed Qt (Python 3.12 on Linux).
+        del reader
+        buffer.close()
         return pixmaps
 
     # Full screen and zoom

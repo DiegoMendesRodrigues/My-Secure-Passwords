@@ -376,6 +376,21 @@ def test_unix_socket_is_removed_when_stopped(unix_channel):
 
 
 @needs_unix
+def test_unix_socket_drops_a_connected_client_when_stopped(unix_channel):
+    unix_channel.start()
+    client = _unix_client(unix_channel.location)
+    try:
+        assert _unix_ask(client, b"one") == b"answer:one"
+
+        unix_channel.stop()
+
+        # The conversation ends at once, without another message.
+        assert client.recv(1) == b""
+    finally:
+        client.close()
+
+
+@needs_unix
 def test_unix_socket_replaces_a_dead_socket_file(socket_dir):
     path = str(socket_dir / "dead.sock")
     leftover = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)

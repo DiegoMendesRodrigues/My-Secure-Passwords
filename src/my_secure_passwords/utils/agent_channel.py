@@ -201,6 +201,8 @@ class UnixChannel(_Base):
     def __init__(self, handler: Handler | None, location: str, **kw) -> None:
         super().__init__(handler, location, **kw)
         self._server: socket.socket | None = None
+        self._clients: set[socket.socket] = set()
+        self._clients_lock = threading.Lock()
 
     def _open(self) -> None:
         path = Path(self.location)
@@ -236,6 +238,13 @@ class UnixChannel(_Base):
             server.close()
         with contextlib.suppress(OSError):
             Path(self.location).unlink()
+        # Drop the clients that are connected: stopping the channel (the
+        # vault was locked) must not leave a conversation open.
+        with self._clients_lock:
+            clients = list(self._clients)
+        for client in clients:
+            with contextlib.suppress(OSError):
+                client.shutdown(socket.SHUT_RDWR)
 
     def _accept_loop(self) -> None:
         server = self._server
@@ -277,6 +286,13 @@ class UnixChannel(_Base):
 
     def _client(self, client: socket.socket, peer: str) -> None:
         client.settimeout(self._idle)
+        with self._clients_lock:
+            self._clients.add(client)
+        if self._stop.is_set():  # stopped while this client was accepted
+            client.close()
+            with self._clients_lock:
+                self._clients.discard(client)
+            return
 
         def read(count: int) -> bytes:
             data = b""
@@ -292,6 +308,8 @@ class UnixChannel(_Base):
         except OSError:
             pass
         finally:
+            with self._clients_lock:
+                self._clients.discard(client)
             client.close()
 
 
