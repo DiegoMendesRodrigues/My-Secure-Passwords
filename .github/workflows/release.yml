@@ -84,7 +84,30 @@ jobs:
           timeout 8 "dist/My Secure Passwords/My Secure Passwords" || [ $? -eq 124 ]
       - name: Build the archive
         run: python scripts/build_linux.py
+      - name: Build the .deb and .rpm packages
+        run: |
+          sudo apt-get install -y rpm
+          python scripts/build_linux_packages.py
+      - name: Install the .deb on Debian 12 and Ubuntu 22.04
+        run: |
+          for image in debian:12 ubuntu:22.04; do
+            docker run --rm -v "$PWD/dist:/pk" \
+              -e QT_QPA_PLATFORM=offscreen -e MSP_NO_PROTECTION=1 "$image" sh -c '
+                apt-get update -qq && apt-get install -y -qq /pk/*.deb \
+                  && test -x /usr/bin/my-secure-passwords \
+                  && (timeout 8 my-secure-passwords || [ $? -eq 124 ])'
+          done
+      - name: Install the .rpm on Fedora
+        run: |
+          docker run --rm -v "$PWD/dist:/pk" \
+            -e QT_QPA_PLATFORM=offscreen -e MSP_NO_PROTECTION=1 fedora:latest sh -c '
+              dnf install -y -q /pk/*.rpm \
+                && test -x /usr/bin/my-secure-passwords \
+                && (timeout 8 my-secure-passwords || [ $? -eq 124 ])'
       - uses: actions/upload-artifact@v5
         with:
           name: linux
-          path: dist/*.tar.gz
+          path: |
+            dist/*.tar.gz
+            dist/*.deb
+            dist/*.rpm
