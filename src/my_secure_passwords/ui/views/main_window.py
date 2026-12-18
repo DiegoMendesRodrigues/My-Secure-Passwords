@@ -48,13 +48,18 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from my_secure_passwords.config import APP_NAME, default_vault_path
+from my_secure_passwords.config import (
+    APP_NAME,
+    WEBSITE_URL,
+    default_vault_path,
+)
 from my_secure_passwords.core import (
     audit,
     breach,
     ssh_agent,
     ssh_session,
     structures,
+    updates,
 )
 from my_secure_passwords.core.credential_store import (
     CredentialStore,
@@ -99,6 +104,7 @@ from my_secure_passwords.ui.views.help_dialogs import (
     AboutDialog,
     ManualDialog,
     ShortcutsDialog,
+    UpdateNotice,
 )
 from my_secure_passwords.ui.views.password_dialog import ChangePasswordDialog
 from my_secure_passwords.ui.views.preferences_dialog import PreferencesDialog
@@ -401,8 +407,9 @@ class MainWindow(QMainWindow):
         self.about_action = help_menu.addAction(
             self.tr("About"), self.show_about
         )
-        self.updates_action = help_menu.addAction(self.tr("Check for updates"))
-        self.updates_action.setEnabled(False)
+        self.updates_action = help_menu.addAction(
+            self.tr("Check for updates"), self.check_updates
+        )
         self.file_menu = file_menu
         self.tools_menu = tools_menu
         self.help_menu = help_menu
@@ -834,6 +841,30 @@ class MainWindow(QMainWindow):
     def show_about(self) -> None:
         """Show the About window."""
         AboutDialog(self).exec()
+
+    def check_updates(self) -> None:
+        """Ask the web site for the latest version and tell the result.
+
+        The user asked for it by choosing the menu item. Nothing about the
+        user or the vault is sent. A different version number sends the user
+        to the web site, in the default browser.
+        """
+        try:
+            with busy(self, self.tr("Checking for updates…")) as notice:
+                latest = notice.run(updates.http_latest_version())
+        except updates.UpdateError:
+            self.warn(
+                self.tr(
+                    "The update service could not be reached. Check the "
+                    "connection and try again."
+                )
+            )
+            return
+        notice_box = UpdateNotice(not updates.is_current(latest), self)
+        notice_box.exec()
+        if notice_box.wants_download:
+            QDesktopServices.openUrl(QUrl(WEBSITE_URL))
+        notice_box.deleteLater()
 
     # System tray
 

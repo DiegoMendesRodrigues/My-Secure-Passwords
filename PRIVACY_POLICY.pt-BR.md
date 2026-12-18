@@ -3,12 +3,12 @@
 [English](PRIVACY_POLICY.md)
 
 **My Secure Passwords** é um gerenciador de senhas gratuito e de código aberto
-(GPL-3.0). Última atualização: 17 de dezembro de 2026 (versão 0.1.0).
+(GPL-3.0). Última atualização: 18 de dezembro de 2026 (versão 0.1.0).
 
 Em resumo: **seus dados ficam no seu computador, criptografados, e não
 coletamos nada sobre você.** O aplicativo não tem conta, publicidade, análise
-de uso, telemetria nem relatório de falhas. Há apenas duas situações
-opcionais em que o aplicativo se comunica com a Internet, e ambas são
+de uso, telemetria nem relatório de falhas. Há apenas três situações
+opcionais em que o aplicativo se comunica com a Internet, e todas são
 descritas abaixo.
 
 ## 1. Quem é responsável
@@ -33,7 +33,7 @@ O projeto é mantido por Diego Mendes Rodrigues. Contato:
 O aplicativo não envia esses dados para nós nem para qualquer outra pessoa.
 Não mantemos servidores que recebam informações do aplicativo.
 
-## 3. As duas conexões opcionais
+## 3. As conexões opcionais
 
 ### 3.1 O serviço web (somente se você escolher)
 
@@ -116,6 +116,27 @@ só para oferecer salvá-lo, e depois é descartado. A extensão guarda uma
 chave própria no navegador e o aplicativo guarda a lista dos navegadores
 pareados no cofre de credenciais do sistema; "Desconectar" remove as duas.
 
+### 3.4 A verificação de atualizações (somente quando você pedir)
+
+*Ajuda > Verificar por atualizações…* pergunta ao nosso site qual é a versão
+mais recente: uma única requisição `GET` por HTTPS a
+`https://mysecurepasswords.aplicativoia.online/version.php`. Ela nunca roda
+sozinha: só começa quando você escolhe esse item de menu.
+
+A requisição **não leva nada sobre você**: nenhum cofre, credencial, nome de
+usuário, idioma, versão instalada ou informação do sistema, e nenhum cookie.
+Ela tem um `User-Agent` genérico (apenas o nome do aplicativo). O site
+responde com o número da versão mais recente, e a comparação é feita no seu
+computador. Se o número for diferente do instalado, o aplicativo oferece um
+botão que abre o nosso site no seu navegador padrão; ele não baixa nem
+instala nada sozinho.
+
+O que o site e as redes no caminho podem ver: **o seu endereço IP e a hora da
+requisição**, como em qualquer visita a uma página da web. O site mantém os
+registros de acesso comuns em hospedagem web (veja a Política de
+Privacidade do site). Você pode simplesmente não usar o item e nada é
+enviado.
+
 ## 4. O que não fazemos
 
 - Não há telemetria, análise de uso, rastreamento, relatórios de falhas nem
@@ -123,9 +144,9 @@ pareados no cofre de credenciais do sistema; "Desconectar" remove as duas.
 - Não há conta nem login conosco; não pedimos endereço de e-mail.
 - Não vendemos, alugamos nem compartilhamos dados. Não temos os seus dados
   para compartilhar.
-- No momento não há verificação automática de atualizações (o item de menu
-  está desabilitado). Se ela for incluída, esta política dirá isso antes do
-  lançamento.
+- Não há verificação automática de atualizações: o aplicativo procura uma
+  nova versão somente quando você escolhe *Ajuda > Verificar por
+  atualizações…* (seção 3.4).
 - O aplicativo não lê a sua área de transferência, o seu navegador nem outros
   programas. Quando você copia uma senha, ela vai para a área de transferência
   e é removida após 30 segundos. O Auto-Type digita na janela que você

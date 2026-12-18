@@ -985,6 +985,14 @@ The report is saved in the vault, with names and counts only. Continue?</transla
         <translation>The browser integration could not be started: the address is already in use, or the credential store of the system is not available.</translation>
     </message>
     <message>
+        <source>Checking for updates…</source>
+        <translation>Checking for updates…</translation>
+    </message>
+    <message>
+        <source>The update service could not be reached. Check the connection and try again.</source>
+        <translation>The update service could not be reached. Check the connection and try again.</translation>
+    </message>
+    <message>
         <source>Restore</source>
         <translation>Restore</translation>
     </message>
@@ -2284,6 +2292,25 @@ To restore it you will need the master password you have now.</translation>
     <message>
         <source>New vault</source>
         <translation>New vault</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateNotice</name>
+    <message>
+        <source>There is a newer version available for download.</source>
+        <translation>There is a newer version available for download.</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Download</translation>
+    </message>
+    <message>
+        <source>The installed version is up to date.</source>
+        <translation>The installed version is up to date.</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
     </message>
 </context>
 <context>

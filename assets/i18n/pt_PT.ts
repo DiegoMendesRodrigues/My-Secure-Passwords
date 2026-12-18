@@ -997,6 +997,14 @@ O relatório fica guardado no cofre, apenas com nomes e contagens. Continuar?</t
         <translation>Não foi possível iniciar a integração com o navegador: o endereço já está em uso ou o cofre de credenciais do sistema não está disponível.</translation>
     </message>
     <message>
+        <source>Checking for updates…</source>
+        <translation>A verificar atualizações…</translation>
+    </message>
+    <message>
+        <source>The update service could not be reached. Check the connection and try again.</source>
+        <translation>Não foi possível aceder ao serviço de atualização. Verifique a ligação e tente novamente.</translation>
+    </message>
+    <message>
         <source>Restore</source>
         <translation>Restaurar</translation>
     </message>
@@ -2284,6 +2292,25 @@ Para a restaurar, vai precisar da palavra-passe mestra que tem agora.</translati
     <message>
         <source>New vault</source>
         <translation>Novo cofre</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateNotice</name>
+    <message>
+        <source>There is a newer version available for download.</source>
+        <translation>Existe uma versão mais recente para transferir.</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Transferir</translation>
+    </message>
+    <message>
+        <source>The installed version is up to date.</source>
+        <translation>A versão instalada é a atual.</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>Ok</translation>
     </message>
 </context>
 <context>

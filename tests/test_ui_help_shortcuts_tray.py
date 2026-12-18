@@ -323,9 +323,116 @@ def test_user_manual_is_enabled_and_bound_to_f1(make_window):
     assert window.manual_action.shortcut().toString() == "F1"
 
 
-def test_check_for_updates_is_disabled(make_window):
+def test_check_for_updates_is_enabled(make_window):
     window = make_window()
-    assert not window.updates_action.isEnabled()
+    assert window.updates_action.isEnabled()
+
+
+@pytest.fixture
+def update_boxes(monkeypatch):
+    """Record the update windows and press the button named in ``press``."""
+    shown: list[dict] = []
+    state = {"press": "ok"}
+
+    class RecordingNotice(main_window.UpdateNotice):
+        def exec(self, *args, **kwargs):
+            buttons = sorted(b.text() for b in self.buttons())
+            shown.append({"text": self.text(), "buttons": buttons})
+            if state["press"] == "download" and self.download_button:
+                self.download_button.click()
+            else:
+                self.ok_button.click()
+            return 0
+
+    monkeypatch.setattr(main_window, "UpdateNotice", RecordingNotice)
+    return shown, state
+
+
+def _site_says(monkeypatch, version: str | None) -> list[int]:
+    """Make the web site answer ``version``, or fail when it is ``None``."""
+    calls: list[int] = []
+
+    def factory():
+        def latest() -> str:
+            calls.append(1)
+            if version is None:
+                raise main_window.updates.UpdateError("down")
+            return version
+
+        return latest
+
+    monkeypatch.setattr(main_window.updates, "http_latest_version", factory)
+    return calls
+
+
+def test_the_installed_version_is_current_message(
+    make_window, monkeypatch, update_boxes, opened_urls
+):
+    shown, _ = update_boxes
+    calls = _site_says(monkeypatch, APP_VERSION)
+    window = make_window()
+    window.updates_action.trigger()
+    assert calls == [1]
+    assert shown == [
+        {"text": "The installed version is up to date.", "buttons": ["OK"]}
+    ]
+    assert opened_urls == []
+
+
+def test_a_different_version_offers_the_download(
+    make_window, monkeypatch, update_boxes, opened_urls
+):
+    shown, _ = update_boxes
+    _site_says(monkeypatch, "9.9.9")
+    window = make_window()
+    window.updates_action.trigger()
+    assert shown == [
+        {
+            "text": "There is a newer version available for download.",
+            "buttons": ["Download", "OK"],
+        }
+    ]
+    # Closing the window with OK opens nothing.
+    assert opened_urls == []
+
+
+def test_the_download_button_opens_the_site_in_the_browser(
+    make_window, monkeypatch, update_boxes, opened_urls
+):
+    _, state = update_boxes
+    state["press"] = "download"
+    _site_says(monkeypatch, "9.9.9")
+    window = make_window()
+    window.updates_action.trigger()
+    assert opened_urls == [WEBSITE_URL]
+    assert WEBSITE_URL.startswith("https://mysecurepasswords.")
+
+
+def test_a_failed_check_warns_and_shows_no_result(
+    make_window, monkeypatch, update_boxes, messages
+):
+    shown, _ = update_boxes
+    _site_says(monkeypatch, None)
+    window = make_window()
+    window.updates_action.trigger()
+    assert shown == []
+    assert len(messages["warning"]) == 1
+    assert "update service could not be reached" in messages["warning"][0]
+
+
+def test_the_update_check_sends_nothing_when_not_asked(
+    make_window, monkeypatch, update_boxes
+):
+    calls = _site_says(monkeypatch, APP_VERSION)
+    make_window()
+    assert calls == []
+
+
+def test_the_update_window_has_no_download_button_when_current(qtbot):
+    notice = main_window.UpdateNotice(False)
+    qtbot.addWidget(notice)
+    assert notice.download_button is None
+    assert not notice.wants_download
 
 
 def test_keyboard_shortcuts_and_about_are_enabled(make_window):

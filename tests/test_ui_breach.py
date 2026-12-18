@@ -831,7 +831,9 @@ def test_leak_check_menu_and_question_texts_are_translated(language):
         (context, source)
         for context, source in catalog
         if context == "MainWindow"
-        and ("Pwned" in source or "could not be reached" in source)
+        and (
+            "Pwned" in source or "leak service could not be reached" in source
+        )
     ]
     assert len(leak_texts) == 2
     for key in leak_texts:

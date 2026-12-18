@@ -985,6 +985,14 @@ El informe se guarda en la bóveda, solo con nombres y cantidades. ¿Continuar?<
         <translation>No se pudo iniciar la integración con el navegador: la dirección ya está en uso o el almacén de credenciales del sistema no está disponible.</translation>
     </message>
     <message>
+        <source>Checking for updates…</source>
+        <translation>Buscando actualizaciones…</translation>
+    </message>
+    <message>
+        <source>The update service could not be reached. Check the connection and try again.</source>
+        <translation>No se pudo acceder al servicio de actualización. Comprueba la conexión e inténtalo de nuevo.</translation>
+    </message>
+    <message>
         <source>Restore</source>
         <translation>Restaurar</translation>
     </message>
@@ -2284,6 +2292,25 @@ Para restaurarla necesitará la contraseña maestra que tiene ahora.</translatio
     <message>
         <source>New vault</source>
         <translation>Nueva bóveda</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateNotice</name>
+    <message>
+        <source>There is a newer version available for download.</source>
+        <translation>Hay una versión más reciente disponible para descargar.</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Descargar</translation>
+    </message>
+    <message>
+        <source>The installed version is up to date.</source>
+        <translation>La versión instalada es la actual.</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>Aceptar</translation>
     </message>
 </context>
 <context>

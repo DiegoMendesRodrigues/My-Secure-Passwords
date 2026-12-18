@@ -109,6 +109,13 @@ system.
   only the first 5 hexadecimal characters of each SHA-1, with padding (see
   [../PRIVACY_POLICY.md](../PRIVACY_POLICY.md)). A network attacker who
   breaks TLS could answer with false results, never learn a password.
+- The update check (*Help > Check for updates…*) makes one `GET` request
+  over HTTPS to the version page of the project web site, without
+  redirects, a 10-second timeout and a 16 KiB limit on the answer. The
+  answer is read as JSON data, never evaluated, and only a short version
+  number is accepted. A network attacker who breaks TLS could hide or invent
+  a newer version; the worst result is a button that opens the project web
+  site in the browser. Nothing is downloaded or run by the application.
 
 ### D. Local attacker with the same user account
 
@@ -239,6 +246,7 @@ a hostile page, another extension or another program cannot use it.
 | Anyone with the vault file or the database | Number of records, their types, which credential is in which category, which attachments belong to which credential, sizes of the encrypted blobs, update times, the vault id, the Argon2id parameters and salt. |
 | The web service operator | The same, plus IP addresses, times and frequency of use, and the token hash. |
 | Have I Been Pwned | The IP address and the first 5 characters of SHA-1 hashes the user chose to check, at the time of the check. |
+| The project web site | The IP address and the time of a request, when the user chooses *Check for updates…*. Nothing else is sent. |
 
 Names, descriptions, URLs, user names, passwords, icons, structure,
 expiry, trash marks, field contents and attachment names are never visible.

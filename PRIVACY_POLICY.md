@@ -3,13 +3,13 @@
 [Português (Brasil)](PRIVACY_POLICY.pt-BR.md)
 
 **My Secure Passwords** is a free and open-source password manager
-(GPL-3.0). Last update: 17 December 2026 (version 0.1.0).
+(GPL-3.0). Last update: 18 December 2026 (version 0.1.0).
 
 The short version: **your data stays on your computer, encrypted, and we do
 not collect anything about you.** The application has no account, no
 advertising, no analytics, no telemetry and no crash reporting. There are
-only two optional situations in which the application talks to the Internet,
-and both are described below.
+only three optional situations in which the application talks to the Internet,
+and all are described below.
 
 ## 1. Who is responsible
 
@@ -33,7 +33,7 @@ The project is maintained by Diego Mendes Rodrigues. Contact:
 The application does not send these data to us or to anyone else. We have
 no servers that receive information from the application.
 
-## 3. The two optional connections
+## 3. The optional connections
 
 ### 3.1 The web service (only if you choose it)
 
@@ -114,13 +114,33 @@ extension keeps a key of its own in the browser and the application keeps
 a list of the paired browsers in the credential store of your operating
 system; "Disconnect" removes both.
 
+### 3.4 The update check (only when you ask for it)
+
+*Help > Check for updates…* asks our web site which version is the latest:
+one `GET` request over HTTPS to
+`https://mysecurepasswords.aplicativoia.online/version.php`. It never runs by
+itself: it starts only when you choose that menu item.
+
+The request carries **nothing about you**: no vault, credential, user name,
+language, installed version or system information, and no cookie. It has a
+generic `User-Agent` (only the name of the application). The site answers
+with the number of the latest version, and the comparison is made on your
+computer. If the number differs from the installed one, the application
+offers a button that opens our web site in your default browser; it
+downloads and installs nothing by itself.
+
+What the web site and the networks in between can see: **your IP address and
+the time of the request**, as with any visit to a web page. The site keeps
+the access logs usual in web hosting (see the Privacy Policy of the web
+site). You can simply not use the item and nothing is sent.
+
 ## 4. What we do not do
 
 - No telemetry, analytics, tracking, crash reports or advertising.
 - No account or sign-in with us; no e-mail address is asked for.
 - No sale, rental or sharing of data. We do not have your data to share.
-- No automatic update check at present (the menu item is disabled). If one
-  is added, this policy will say so before the release.
+- No automatic update check: the application looks for a new version only
+  when you choose *Help > Check for updates…* (section 3.4).
 - The application does not read your clipboard, browser or other programs.
   When you copy a password it is placed in the clipboard and removed after 30
   seconds. Auto-Type types into the window you pointed at, without the

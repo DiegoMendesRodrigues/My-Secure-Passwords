@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QKeySequenceEdit,
     QLabel,
     QLineEdit,
+    QMessageBox,
     QPushButton,
     QTableWidget,
     QTableWidgetItem,
@@ -197,6 +198,44 @@ class AboutDialog(QDialog):
         layout.addWidget(logo)
         layout.addWidget(self.text)
         layout.addWidget(_close_button(self, self.tr("Close")))
+
+
+class UpdateNotice(QMessageBox):
+    """Tell whether the installed version is the latest one.
+
+    When a newer version exists, a Download button is offered; after
+    ``exec()``, ``wants_download`` tells whether the user chose it. The
+    caller opens the web site: the window itself opens nothing.
+    """
+
+    def __init__(self, newer: bool, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setIcon(QMessageBox.Icon.Information)
+        self.setWindowTitle(APP_NAME)
+        self.setTextFormat(Qt.TextFormat.PlainText)
+        self.download_button: QPushButton | None = None
+        if newer:
+            self.setText(
+                self.tr("There is a newer version available for download.")
+            )
+            self.download_button = self.addButton(
+                self.tr("Download"), QMessageBox.ButtonRole.ActionRole
+            )
+        else:
+            self.setText(self.tr("The installed version is up to date."))
+        self.ok_button = self.addButton(
+            self.tr("OK"), QMessageBox.ButtonRole.AcceptRole
+        )
+        self.setDefaultButton(self.ok_button)
+        self.setEscapeButton(self.ok_button)
+
+    @property
+    def wants_download(self) -> bool:
+        """Tell whether the user chose the Download button."""
+        return (
+            self.download_button is not None
+            and self.clickedButton() is self.download_button
+        )
 
 
 MANUAL_DIR = Path(__file__).parents[2] / "manual"

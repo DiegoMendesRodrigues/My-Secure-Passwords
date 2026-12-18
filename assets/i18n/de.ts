@@ -997,6 +997,14 @@ Der Bericht wird im Tresor gespeichert, nur mit Namen und Anzahlen. Fortfahren?<
         <translation>Die Browser-Integration konnte nicht gestartet werden: Die Adresse wird bereits verwendet oder der Anmeldeinformationsspeicher des Systems ist nicht verfügbar.</translation>
     </message>
     <message>
+        <source>Checking for updates…</source>
+        <translation>Suche nach Updates …</translation>
+    </message>
+    <message>
+        <source>The update service could not be reached. Check the connection and try again.</source>
+        <translation>Der Update-Dienst ist nicht erreichbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.</translation>
+    </message>
+    <message>
         <source>Restore</source>
         <translation>Wiederherstellen</translation>
     </message>
@@ -2284,6 +2292,25 @@ Zum Wiederherstellen benötigen Sie das Master-Passwort, das Sie jetzt haben.</t
     <message>
         <source>New vault</source>
         <translation>Neuer Tresor</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateNotice</name>
+    <message>
+        <source>There is a newer version available for download.</source>
+        <translation>Eine neuere Version steht zum Download bereit.</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Herunterladen</translation>
+    </message>
+    <message>
+        <source>The installed version is up to date.</source>
+        <translation>Die installierte Version ist aktuell.</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
     </message>
 </context>
 <context>

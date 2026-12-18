@@ -997,6 +997,14 @@ Le rapport est enregistré dans le coffre-fort, avec uniquement les noms et les 
         <translation>L&apos;intégration au navigateur n&apos;a pas pu démarrer : l&apos;adresse est déjà utilisée ou le magasin d&apos;identifiants du système n&apos;est pas disponible.</translation>
     </message>
     <message>
+        <source>Checking for updates…</source>
+        <translation>Recherche de mises à jour…</translation>
+    </message>
+    <message>
+        <source>The update service could not be reached. Check the connection and try again.</source>
+        <translation>Le service de mise à jour est inaccessible. Vérifiez la connexion et réessayez.</translation>
+    </message>
+    <message>
         <source>Restore</source>
         <translation>Restaurer</translation>
     </message>
@@ -2284,6 +2292,25 @@ Pour la restaurer, vous aurez besoin du mot de passe principal que vous avez act
     <message>
         <source>New vault</source>
         <translation>Nouveau coffre-fort</translation>
+    </message>
+</context>
+<context>
+    <name>UpdateNotice</name>
+    <message>
+        <source>There is a newer version available for download.</source>
+        <translation>Une version plus récente est disponible au téléchargement.</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Télécharger</translation>
+    </message>
+    <message>
+        <source>The installed version is up to date.</source>
+        <translation>La version installée est à jour.</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
     </message>
 </context>
 <context>
