@@ -47,6 +47,9 @@ The packages carry only its host, `msp-native-host`.
   "2.5.29.19={text}")`, export it, and import the public part into
   *Trusted People*. The subject must equal `--publisher`.
 * The only capability asked is `runFullTrust`.
+* The package carries every tile image at five scales, the taskbar icons
+  (`targetsize`, with and without plate) and a `resources.pri` made by
+  `makepri` with the description in the six languages.
 
 ## Not verified yet
 

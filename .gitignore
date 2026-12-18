@@ -38,3 +38,8 @@ website/
 scripts/make_site_shots.py
 scripts/make_share_images.py
 scripts/sync_manual_site.py
+
+# Microsoft Store listing (texts, screenshots and the scripts that make them)
+docs/MICROSOFT_STORE_LISTING.md
+scripts/make_store_assets.py
+scripts/demo_vault.py
