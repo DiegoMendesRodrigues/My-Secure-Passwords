@@ -44,6 +44,12 @@ xdotool`); no Wayland ele fica desligado.
 3. Clique no ícone, escolha *Conectar ao aplicativo* e compare o código de
    seis dígitos com o do aplicativo. Exige o Firefox 130 ou mais recente.
 
+## Gerar os pacotes
+
+`python scripts/build_app.py` gera a pasta do aplicativo; depois
+`scripts/build_msix.py` (Windows) ou `scripts/build_linux.py` (Linux) a
+empacotam. Veja `docs/PACKAGING.md`.
+
 ## Desenvolvimento
 
 | Tarefa | Comando (dentro do ambiente virtual) |

@@ -43,6 +43,12 @@ xdotool`); on Wayland it is turned off.
    six-digit code with the one in the application. Requires Firefox 130 or
    later.
 
+## Building the packages
+
+`python scripts/build_app.py` makes the application folder, then
+`scripts/build_msix.py` (Windows) or `scripts/build_linux.py` (Linux) pack
+it. See `docs/PACKAGING.md`.
+
 ## Development
 
 | Task | Command (inside the virtual environment) |

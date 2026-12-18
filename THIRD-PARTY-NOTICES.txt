@@ -45,3 +45,7 @@ and check it and are not distributed.
 The web service (src/my_secure_passwords_server) is plain PHP and uses no
 third-party library.
 The installers, once they exist, must include the license texts above.
+
+The packaged build is made with PyInstaller (GPL-2.0-or-later with the
+bootloader exception, which allows distributing the result under any license);
+PyInstaller is a build tool and is not part of the application.
