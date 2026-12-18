@@ -18,6 +18,8 @@ _LANGUAGE = "ui/language"
 _PROTECT = "security/protect"
 _SSH_AGENT = "ssh_agent/enabled"
 _SSH_MINUTES = "ssh_agent/minutes"
+_BROWSER = "browser/enabled"
+_BROWSER_CONFIRM = "browser/confirm_fill"
 SSH_MINUTES = (1, 60, 5)
 # The times a signature can be allowed for.
 SSH_CHOICES = (1, 5, 10, 15, 30, 60)
@@ -66,6 +68,23 @@ class Preferences:
     def set_ssh_agent(self, enabled: bool) -> None:
         """Choose whether the SSH agent starts with the open vault."""
         self._settings.setValue(_SSH_AGENT, bool(enabled))
+
+    def browser(self) -> bool:
+        """Tell whether the browser integration starts with the vault (off)."""
+        return str(self._settings.value(_BROWSER)).lower() in ("true", "1")
+
+    def set_browser(self, enabled: bool) -> None:
+        """Choose whether the browser integration starts with the vault."""
+        self._settings.setValue(_BROWSER, bool(enabled))
+
+    def browser_confirm_fill(self) -> bool:
+        """Tell whether every fill asks first (default)."""
+        value = self._settings.value(_BROWSER_CONFIRM)
+        return str(value).lower() not in ("false", "0")
+
+    def set_browser_confirm_fill(self, enabled: bool) -> None:
+        """Choose whether every fill asks first."""
+        self._settings.setValue(_BROWSER_CONFIRM, bool(enabled))
 
     def ssh_minutes(self) -> int:
         """Return for how many minutes a signature can be allowed."""

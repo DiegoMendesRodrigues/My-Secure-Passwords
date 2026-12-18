@@ -32,6 +32,7 @@ class PreferencesDialog(QDialog):
     """Choose the theme, the color and the language; change the password."""
 
     password_requested = Signal()
+    browser_requested = Signal()
 
     def __init__(
         self, preferences: Preferences, parent: QWidget | None = None
@@ -112,6 +113,9 @@ class PreferencesDialog(QDialog):
         self.password_button = QPushButton(self.tr("Change master password…"))
         self.password_button.setProperty("tall", True)
         self.password_button.clicked.connect(self.password_requested.emit)
+        self.browser_button = QPushButton(self.tr("Browser integration…"))
+        self.browser_button.setProperty("tall", True)
+        self.browser_button.clicked.connect(self.browser_requested.emit)
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Save
             | QDialogButtonBox.StandardButton.Cancel
@@ -134,6 +138,7 @@ class PreferencesDialog(QDialog):
         layout.addRow(self.tr("SSH agent"), self.ssh_agent)
         layout.addRow(self.tr("Allow a key for"), self.ssh_minutes)
         layout.addRow(self.tr("Agent address"), self.ssh_location)
+        layout.addRow(self.tr("Browser"), self.browser_button)
         layout.addRow(self.tr("Master password"), self.password_button)
         layout.addRow(buttons)
 

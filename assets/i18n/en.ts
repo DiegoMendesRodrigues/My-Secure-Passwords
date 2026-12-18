@@ -249,6 +249,134 @@
     </message>
 </context>
 <context>
+    <name>BrowserBridgeController</name>
+    <message>
+        <source>Allow "{0}" to connect?</source>
+        <translation>Allow "{0}" to connect?</translation>
+    </message>
+    <message>
+        <source>Check that the browser shows this code: {0}
+
+If it does not, or you did not start this, choose Deny.</source>
+        <translation>Check that the browser shows this code: {0}
+
+If it does not, or you did not start this, choose Deny.</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Allow</translation>
+    </message>
+    <message>
+        <source>Fill "{0}" on {1}?</source>
+        <translation>Fill "{0}" on {1}?</translation>
+    </message>
+    <message>
+        <source>User name: {0}</source>
+        <translation>User name: {0}</translation>
+    </message>
+    <message>
+        <source>Fill</source>
+        <translation>Fill</translation>
+    </message>
+    <message>
+        <source>Save a new credential for {0}?</source>
+        <translation>Save a new credential for {0}?</translation>
+    </message>
+    <message>
+        <source>Name: "{0}"
+User name: {1}</source>
+        <translation>Name: "{0}"
+User name: {1}</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>Replace the password of "{0}" with the one used on {1}?</source>
+        <translation>Replace the password of "{0}" with the one used on {1}?</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Replace</translation>
+    </message>
+    <message>
+        <source>Also use "{0}" on {1}?</source>
+        <translation>Also use "{0}" on {1}?</translation>
+    </message>
+    <message>
+        <source>The site will be added to the credential, so the browser can fill it there. User name: {0}</source>
+        <translation>The site will be added to the credential, so the browser can fill it there. User name: {0}</translation>
+    </message>
+    <message>
+        <source>Add the site</source>
+        <translation>Add the site</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>Deny</translation>
+    </message>
+</context>
+<context>
+    <name>BrowserDialog</name>
+    <message>
+        <source>Browser integration</source>
+        <translation>Browser integration</translation>
+    </message>
+    <message>
+        <source>The Firefox extension asks this application for the credentials of the page you are on. Your vault stays here, protected by the master password; the extension keeps no copy. Every browser must be approved by you first.</source>
+        <translation>The Firefox extension asks this application for the credentials of the page you are on. Your vault stays here, protected by the master password; the extension keeps no copy. Every browser must be approved by you first.</translation>
+    </message>
+    <message>
+        <source>Let Firefox use my credentials while the vault is open</source>
+        <translation>Let Firefox use my credentials while the vault is open</translation>
+    </message>
+    <message>
+        <source>Ask me before every fill</source>
+        <translation>Ask me before every fill</translation>
+    </message>
+    <message>
+        <source>Revoke</source>
+        <translation>Revoke</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Close</translation>
+    </message>
+    <message>
+        <source>Approved browsers</source>
+        <translation>Approved browsers</translation>
+    </message>
+    <message>
+        <source>{0} (approved on {1})</source>
+        <translation>{0} (approved on {1})</translation>
+    </message>
+    <message>
+        <source>Revoke this browser? It will have to be approved again before it can use your credentials.</source>
+        <translation>Revoke this browser? It will have to be approved again before it can use your credentials.</translation>
+    </message>
+    <message>
+        <source>The connection files are installed.</source>
+        <translation>The connection files are installed.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Remove</translation>
+    </message>
+    <message>
+        <source>The connection files are not installed.</source>
+        <translation>The connection files are not installed.</translation>
+    </message>
+    <message>
+        <source>Install</source>
+        <translation>Install</translation>
+    </message>
+    <message>
+        <source>The connection files could not be changed.</source>
+        <translation>The connection files could not be changed.</translation>
+    </message>
+</context>
+<context>
     <name>CategoryDialog</name>
     <message>
         <source>Edit category</source>
@@ -380,6 +508,14 @@
         <translation>Category</translation>
     </message>
     <message>
+        <source>One site per line, such as login.example.com</source>
+        <translation>One site per line, such as login.example.com</translation>
+    </message>
+    <message>
+        <source>Fill only on the exact host of the address</source>
+        <translation>Fill only on the exact host of the address</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>Name</translation>
     </message>
@@ -394,6 +530,10 @@
     <message>
         <source>Expiration</source>
         <translation>Expiration</translation>
+    </message>
+    <message>
+        <source>Browser sites</source>
+        <translation>Browser sites</translation>
     </message>
     <message>
         <source>Icon</source>
@@ -771,6 +911,10 @@
         <translation>SSH agent</translation>
     </message>
     <message>
+        <source>Browser integration…</source>
+        <translation>Browser integration…</translation>
+    </message>
+    <message>
         <source>Help</source>
         <translation>Help</translation>
     </message>
@@ -793,6 +937,10 @@
     <message>
         <source>SSH agent running</source>
         <translation>SSH agent running</translation>
+    </message>
+    <message>
+        <source>Browser integration on</source>
+        <translation>Browser integration on</translation>
     </message>
     <message>
         <source>Checking the passwords…</source>
@@ -831,6 +979,10 @@ The report is saved in the vault, with names and counts only. Continue?</transla
 {0}</source>
         <translation>These SSH keys could not be read and are not served (the key is damaged or needs another passphrase):
 {0}</translation>
+    </message>
+    <message>
+        <source>The browser integration could not be started: the address is already in use, or the credential store of the system is not available.</source>
+        <translation>The browser integration could not be started: the address is already in use, or the credential store of the system is not available.</translation>
     </message>
     <message>
         <source>Restore</source>
@@ -1004,6 +1156,10 @@ The report is saved in the vault, with names and counts only. Continue?</transla
         <translation>Change master password…</translation>
     </message>
     <message>
+        <source>Browser integration…</source>
+        <translation>Browser integration…</translation>
+    </message>
+    <message>
         <source>Save</source>
         <translation>Save</translation>
     </message>
@@ -1038,6 +1194,10 @@ The report is saved in the vault, with names and counts only. Continue?</transla
     <message>
         <source>Agent address</source>
         <translation>Agent address</translation>
+    </message>
+    <message>
+        <source>Browser</source>
+        <translation>Browser</translation>
     </message>
     <message>
         <source>Master password</source>

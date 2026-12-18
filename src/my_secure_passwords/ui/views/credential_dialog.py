@@ -30,7 +30,7 @@ from PySide6.QtWidgets import (
 )
 
 from my_secure_passwords.config import APP_NAME
-from my_secure_passwords.core import structures
+from my_secure_passwords.core import site_match, structures
 from my_secure_passwords.core.vault_format import (
     MAX_ATTACHMENT_BYTES,
     MAX_ATTACHMENTS,
@@ -162,6 +162,27 @@ class CredentialDialog(QDialog):
         self.description.setTabChangesFocus(True)
         self.icons = IconPicker(credential.icon)
         self.icons.setFixedHeight(104)
+        # Extra sites for the browser extension (see core.site_match).
+        self.sites = QPlainTextEdit(
+            "\n".join(site_match.split_sites(credential.sites))
+        )
+        self.sites.setFixedHeight(52)
+        self.sites.setTabChangesFocus(True)
+        self.sites.setPlaceholderText(
+            self.tr("One site per line, such as login.example.com")
+        )
+        self.site_exact = QCheckBox(
+            self.tr("Fill only on the exact host of the address")
+        )
+        self.site_exact.setChecked(
+            credential.site_match == site_match.MATCH_HOST
+        )
+        self._sites_box = QWidget()
+        sites_layout = QVBoxLayout(self._sites_box)
+        sites_layout.setContentsMargins(0, 0, 0, 0)
+        sites_layout.setSpacing(4)
+        sites_layout.addWidget(self.sites)
+        sites_layout.addWidget(self.site_exact)
         self.expires = QCheckBox(self.tr("Expires on"))
         self.expires_at = QDateTimeEdit()
         self.expires_at.setCalendarPopup(True)
@@ -215,10 +236,14 @@ class CredentialDialog(QDialog):
         expiry_layout.addWidget(self.expires)
         expiry_layout.addWidget(self.expires_at, 1)
         self._wide(_BOTTOM_ROW + 1, self.tr("Expiration"), expiry_row)
-        self._wide(_BOTTOM_ROW + 2, self.tr("Icon"), self.icons)
+        self._sites_label = self._label(self.tr("Browser sites"))
+        grid.addWidget(self._sites_label, _BOTTOM_ROW + 2, 0, _TOP)
+        grid.addWidget(self._sites_box, _BOTTOM_ROW + 2, 1, 1, 3, _TOP)
+        self._wide(_BOTTOM_ROW + 3, self.tr("Icon"), self.icons)
         # Spare height goes above the buttons, never between the rows.
-        grid.setRowStretch(_BOTTOM_ROW + 3, 1)
-        grid.addWidget(buttons, _BOTTOM_ROW + 4, 0, 1, 4)
+        grid.setRowStretch(_BOTTOM_ROW + 4, 1)
+        grid.addWidget(buttons, _BOTTOM_ROW + 5, 0, 1, 4)
+        self._show_sites()
         self._order_tabs()
         self._validate()
 
@@ -267,8 +292,15 @@ class CredentialDialog(QDialog):
         self._kind = str(self.structure.currentData())
         self.description.setFixedHeight(self._text_height())
         self._build_fields()
+        self._show_sites()
         self._order_tabs()
         self._validate()
+
+    def _show_sites(self) -> None:
+        """Offer the browser sites only where there is a password."""
+        shown = "password" in structures.field_keys(self._kind)
+        self._sites_label.setVisible(shown)
+        self._sites_box.setVisible(shown)
 
     def current_kind(self) -> str:
         """Return the chosen credential structure."""
@@ -475,6 +507,8 @@ class CredentialDialog(QDialog):
             self.remove_attachment_button,
             self.expires,
             self.expires_at,
+            self.sites,
+            self.site_exact,
             self.icons,
             self._save,
             self._cancel,
@@ -515,7 +549,26 @@ class CredentialDialog(QDialog):
             expires_at=self._expires_at(),
             kind=self._kind,
             fields=extra,
+            **self._site_values(),
         )
+
+    def _site_values(self) -> dict[str, str]:
+        """Return the browser sites, or what was stored if they are hidden."""
+        if "password" not in structures.field_keys(self._kind):
+            return {
+                "sites": self._credential.sites,
+                "site_match": self._credential.site_match,
+            }
+        return {
+            "sites": site_match.join_sites(
+                self.sites.toPlainText().splitlines()
+            ),
+            "site_match": (
+                site_match.MATCH_HOST
+                if self.site_exact.isChecked()
+                else site_match.MATCH_DOMAIN
+            ),
+        }
 
     # Attachments
 

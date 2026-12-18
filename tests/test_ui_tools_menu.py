@@ -216,6 +216,7 @@ def test_tools_menu_has_the_audit_and_the_leak_check_items(make_window):
         "Saved leak reports…",
         "-",
         "SSH agent",
+        "Browser integration…",
     ]
     assert window.tools_menu.actions() == [
         window.audit_action,
@@ -224,6 +225,7 @@ def test_tools_menu_has_the_audit_and_the_leak_check_items(make_window):
         window.breach_reports_action,
         window.tools_menu.actions()[4],
         window.ssh_agent_action,
+        window.browser_action,
     ]
 
 

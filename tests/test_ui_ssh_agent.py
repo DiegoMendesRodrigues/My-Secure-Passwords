@@ -605,11 +605,12 @@ def window(qtbot, service, prefs):
     main.wipe()
 
 
-def test_ssh_agent_item_is_last_in_tools_after_a_separator(window):
+def test_ssh_agent_item_follows_a_separator_in_tools(window):
     actions = window.tools_menu.actions()
 
-    assert actions[-1] is window.ssh_agent_action
-    assert actions[-2].isSeparator()
+    assert actions[-2] is window.ssh_agent_action
+    assert actions[-3].isSeparator()
+    assert actions[-1] is window.browser_action
     assert window.ssh_agent_action.text() == "SSH agent"
     assert window.ssh_agent_action.isCheckable()
 

@@ -48,7 +48,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from my_secure_passwords.config import APP_NAME
+from my_secure_passwords.config import APP_NAME, default_vault_path
 from my_secure_passwords.core import (
     audit,
     breach,
@@ -69,6 +69,9 @@ from my_secure_passwords.models.entities import (
     Credential,
 )
 from my_secure_passwords.models.remote_repository import RemoteRepository
+from my_secure_passwords.ui.browser_bridge_controller import (
+    BrowserBridgeController,
+)
 from my_secure_passwords.ui.components.busy import BusyNotice, busy
 from my_secure_passwords.ui.components.toast import show_toast
 from my_secure_passwords.ui.icons import (
@@ -89,6 +92,7 @@ from my_secure_passwords.ui.views.breach_dialogs import (
     BreachHistoryDialog,
     BreachReportDialog,
 )
+from my_secure_passwords.ui.views.browser_dialog import BrowserDialog
 from my_secure_passwords.ui.views.category_dialog import CategoryDialog
 from my_secure_passwords.ui.views.credential_dialog import CredentialDialog
 from my_secure_passwords.ui.views.help_dialogs import (
@@ -383,6 +387,9 @@ class MainWindow(QMainWindow):
             self.tr("SSH agent"), self.toggle_ssh_agent
         )
         self.ssh_agent_action.setCheckable(True)
+        self.browser_action = tools_menu.addAction(
+            self.tr("Browser integration…"), self.show_browser
+        )
         help_menu = self.menuBar().addMenu(self.tr("Help"))
         self.manual_action = help_menu.addAction(
             self.tr("User manual"), self.show_manual
@@ -431,6 +438,10 @@ class MainWindow(QMainWindow):
         self._set_menu_icons()
         self._ssh_label = QLabel(self.tr("SSH agent running"))
         self.statusBar().addPermanentWidget(self._ssh_label)
+        self._browser_label = QLabel(self.tr("Browser integration on"))
+        self.statusBar().addPermanentWidget(self._browser_label)
+        self._ssh_label.setVisible(False)
+        self._browser_label.setVisible(False)
         self.statusBar().setVisible(False)
         self._ssh_agent = SshAgentController(
             session_credentials(self._session),
@@ -440,6 +451,17 @@ class MainWindow(QMainWindow):
             self,
         )
         self._ssh_agent.state_changed.connect(self._ssh_state_changed)
+        self._browser = BrowserBridgeController(
+            lambda: self._session.service,
+            lambda: (
+                self._preferences.browser_confirm_fill()
+                if self._preferences
+                else True
+            ),
+            self._session.activity,
+            self,
+        )
+        self._browser.state_changed.connect(self._browser_state_changed)
         theme.changed.connect(self._theme_changed)
         self._expiry_timer = QTimer(self)
         self._expiry_timer.setInterval(30_000)
@@ -448,6 +470,8 @@ class MainWindow(QMainWindow):
         self.reload()
         if preferences is not None and preferences.ssh_agent():
             QTimer.singleShot(0, self._sync_ssh_agent)
+        if preferences is not None and preferences.browser():
+            QTimer.singleShot(0, self._sync_browser)
 
     def apply_shortcuts(self) -> None:
         """Give every action the key sequence the user chose."""
@@ -727,8 +751,53 @@ class MainWindow(QMainWindow):
             )
 
     def _ssh_state_changed(self, running: bool) -> None:
-        self.statusBar().setVisible(running)
+        self._ssh_label.setVisible(running)
+        self._update_status_bar()
         self.ssh_agent_action.setChecked(running)
+
+    def _browser_state_changed(self, running: bool) -> None:
+        self._browser_label.setVisible(running)
+        self._update_status_bar()
+
+    def _update_status_bar(self) -> None:
+        self.statusBar().setVisible(
+            self._ssh_agent.running or self._browser.running
+        )
+
+    def _sync_browser(self) -> None:
+        """Make the browser integration match the preference."""
+        wanted = self._preferences is not None and self._preferences.browser()
+        if not wanted or self._session.service is None:
+            self._browser.stop()
+            return
+        if self._browser.running:
+            return
+        try:
+            self._browser.start()
+        except (agent_channel.ChannelError, VaultError):
+            if self._preferences is not None:
+                self._preferences.set_browser(False)
+            self.warn(
+                self.tr(
+                    "The browser integration could not be started: the "
+                    "address is already in use, or the credential store of "
+                    "the system is not available."
+                )
+            )
+
+    def show_browser(self) -> None:
+        """Open the browser integration window."""
+        if self._preferences is None:
+            return
+        dialog = BrowserDialog(
+            self._preferences,
+            self._browser,
+            default_vault_path().parent / "browser",
+            self._sync_browser,
+            self,
+        )
+        dialog.exec()
+        dialog.deleteLater()
 
     def show_preferences(self) -> None:
         """Open the preferences and apply what the user changes."""
@@ -736,6 +805,7 @@ class MainWindow(QMainWindow):
             return
         dialog = PreferencesDialog(self._preferences, self)
         dialog.password_requested.connect(self.change_password)
+        dialog.browser_requested.connect(self.show_browser)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             self._preferences.store(*dialog.choices())
             self._preferences.set_protect(dialog.protect.isChecked())
@@ -967,6 +1037,7 @@ class MainWindow(QMainWindow):
     def wipe(self) -> None:
         """Remove every decrypted value from the window."""
         self._ssh_agent.stop()
+        self._browser.stop()
         self.close_terminals()
         if self._tray is not None:
             self._tray.hide()
@@ -1474,6 +1545,7 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event: QCloseEvent) -> None:
         """Tell the controller that the user closed the application."""
         self._ssh_agent.stop()
+        self._browser.stop()
         self.close_terminals()
         if self._tray is not None:
             self._tray.hide()

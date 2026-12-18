@@ -249,6 +249,134 @@
     </message>
 </context>
 <context>
+    <name>BrowserBridgeController</name>
+    <message>
+        <source>Allow &quot;{0}&quot; to connect?</source>
+        <translation>¿Permitir que &quot;{0}&quot; se conecte?</translation>
+    </message>
+    <message>
+        <source>Check that the browser shows this code: {0}
+
+If it does not, or you did not start this, choose Deny.</source>
+        <translation>Compruebe que el navegador muestra este código: {0}
+
+Si no lo muestra, o usted no lo ha iniciado, elija Denegar.</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Permitir</translation>
+    </message>
+    <message>
+        <source>Fill &quot;{0}&quot; on {1}?</source>
+        <translation>¿Rellenar &quot;{0}&quot; en {1}?</translation>
+    </message>
+    <message>
+        <source>User name: {0}</source>
+        <translation>Usuario: {0}</translation>
+    </message>
+    <message>
+        <source>Fill</source>
+        <translation>Rellenar</translation>
+    </message>
+    <message>
+        <source>Save a new credential for {0}?</source>
+        <translation>¿Guardar una nueva credencial para {0}?</translation>
+    </message>
+    <message>
+        <source>Name: &quot;{0}&quot;
+User name: {1}</source>
+        <translation>Nombre: &quot;{0}&quot;
+Usuario: {1}</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Guardar</translation>
+    </message>
+    <message>
+        <source>Replace the password of &quot;{0}&quot; with the one used on {1}?</source>
+        <translation>¿Reemplazar la contraseña de &quot;{0}&quot; por la usada en {1}?</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>Reemplazar</translation>
+    </message>
+    <message>
+        <source>Also use &quot;{0}&quot; on {1}?</source>
+        <translation>¿Usar también &quot;{0}&quot; en {1}?</translation>
+    </message>
+    <message>
+        <source>The site will be added to the credential, so the browser can fill it there. User name: {0}</source>
+        <translation>El sitio se añadirá a la credencial, para que el navegador pueda rellenarla allí. Usuario: {0}</translation>
+    </message>
+    <message>
+        <source>Add the site</source>
+        <translation>Añadir el sitio</translation>
+    </message>
+    <message>
+        <source>Deny</source>
+        <translation>Denegar</translation>
+    </message>
+</context>
+<context>
+    <name>BrowserDialog</name>
+    <message>
+        <source>Browser integration</source>
+        <translation>Integración con el navegador</translation>
+    </message>
+    <message>
+        <source>The Firefox extension asks this application for the credentials of the page you are on. Your vault stays here, protected by the master password; the extension keeps no copy. Every browser must be approved by you first.</source>
+        <translation>La extensión de Firefox pide a esta aplicación las credenciales de la página en la que está. Su caja fuerte se queda aquí, protegida por la contraseña maestra; la extensión no guarda ninguna copia. Cada navegador debe ser aprobado por usted antes.</translation>
+    </message>
+    <message>
+        <source>Let Firefox use my credentials while the vault is open</source>
+        <translation>Permitir que Firefox use mis credenciales mientras la caja fuerte esté abierta</translation>
+    </message>
+    <message>
+        <source>Ask me before every fill</source>
+        <translation>Preguntar antes de cada relleno</translation>
+    </message>
+    <message>
+        <source>Revoke</source>
+        <translation>Revocar</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
+        <source>Approved browsers</source>
+        <translation>Navegadores aprobados</translation>
+    </message>
+    <message>
+        <source>{0} (approved on {1})</source>
+        <translation>{0} (aprobado el {1})</translation>
+    </message>
+    <message>
+        <source>Revoke this browser? It will have to be approved again before it can use your credentials.</source>
+        <translation>¿Revocar este navegador? Habrá que aprobarlo de nuevo antes de que pueda usar sus credenciales.</translation>
+    </message>
+    <message>
+        <source>The connection files are installed.</source>
+        <translation>Los archivos de conexión están instalados.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Quitar</translation>
+    </message>
+    <message>
+        <source>The connection files are not installed.</source>
+        <translation>Los archivos de conexión no están instalados.</translation>
+    </message>
+    <message>
+        <source>Install</source>
+        <translation>Instalar</translation>
+    </message>
+    <message>
+        <source>The connection files could not be changed.</source>
+        <translation>No se pudieron cambiar los archivos de conexión.</translation>
+    </message>
+</context>
+<context>
     <name>CategoryDialog</name>
     <message>
         <source>Edit category</source>
@@ -380,6 +508,14 @@
         <translation>Categoría</translation>
     </message>
     <message>
+        <source>One site per line, such as login.example.com</source>
+        <translation>Un sitio por línea, como login.ejemplo.com</translation>
+    </message>
+    <message>
+        <source>Fill only on the exact host of the address</source>
+        <translation>Rellenar solo en el host exacto de la dirección</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>Nombre</translation>
     </message>
@@ -394,6 +530,10 @@
     <message>
         <source>Expiration</source>
         <translation>Caducidad</translation>
+    </message>
+    <message>
+        <source>Browser sites</source>
+        <translation>Sitios del navegador</translation>
     </message>
     <message>
         <source>Icon</source>
@@ -771,6 +911,10 @@
         <translation>Agente SSH</translation>
     </message>
     <message>
+        <source>Browser integration…</source>
+        <translation>Integración con el navegador…</translation>
+    </message>
+    <message>
         <source>Help</source>
         <translation>Ayuda</translation>
     </message>
@@ -793,6 +937,10 @@
     <message>
         <source>SSH agent running</source>
         <translation>Agente SSH activo</translation>
+    </message>
+    <message>
+        <source>Browser integration on</source>
+        <translation>Integración con el navegador activa</translation>
     </message>
     <message>
         <source>Checking the passwords…</source>
@@ -831,6 +979,10 @@ El informe se guarda en la bóveda, solo con nombres y cantidades. ¿Continuar?<
 {0}</source>
         <translation>Estas claves SSH no se pudieron leer y no se atenderán (la clave está dañada o requiere otra frase de contraseña):
 {0}</translation>
+    </message>
+    <message>
+        <source>The browser integration could not be started: the address is already in use, or the credential store of the system is not available.</source>
+        <translation>No se pudo iniciar la integración con el navegador: la dirección ya está en uso o el almacén de credenciales del sistema no está disponible.</translation>
     </message>
     <message>
         <source>Restore</source>
@@ -1004,6 +1156,10 @@ El informe se guarda en la bóveda, solo con nombres y cantidades. ¿Continuar?<
         <translation>Cambiar la contraseña maestra…</translation>
     </message>
     <message>
+        <source>Browser integration…</source>
+        <translation>Integración con el navegador…</translation>
+    </message>
+    <message>
         <source>Save</source>
         <translation>Guardar</translation>
     </message>
@@ -1038,6 +1194,10 @@ El informe se guarda en la bóveda, solo con nombres y cantidades. ¿Continuar?<
     <message>
         <source>Agent address</source>
         <translation>Dirección del agente</translation>
+    </message>
+    <message>
+        <source>Browser</source>
+        <translation>Navegador</translation>
     </message>
     <message>
         <source>Master password</source>

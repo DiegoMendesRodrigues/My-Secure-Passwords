@@ -7,17 +7,15 @@ Linux) and the channel to the bridge of the application.
 
 import io
 import json
-import os
 import struct
 import sys
-import threading
 import uuid
 from pathlib import Path
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from browser_client import Client
+from browser_client import Client, FakeFirefox
 from my_secure_passwords import native_host
 from my_secure_passwords.core import browser_bridge as bb
 from my_secure_passwords.utils import browser_channel, native_host_install
@@ -52,41 +50,6 @@ def bridge(tmp_path: Path):
     channel.start()
     yield server, location
     channel.stop()
-
-
-class FakeFirefox:
-    """Runs the host with pipes for stdin and stdout, like Firefox."""
-
-    def __init__(self, location: str) -> None:
-        in_r, self._in_w = os.pipe()
-        self._out_r, out_w = os.pipe()
-        self._stdin = os.fdopen(in_r, "rb")
-        self._stdout = os.fdopen(out_w, "wb")
-        self._to_host = os.fdopen(self._in_w, "wb")
-        self._from_host = os.fdopen(self._out_r, "rb")
-        self.code: list[int] = []
-        self._thread = threading.Thread(
-            target=lambda: self.code.append(
-                native_host.run(self._stdin, self._stdout, location)
-            ),
-            daemon=True,
-        )
-        self._thread.start()
-
-    def handle(self, frame: bytes) -> bytes:
-        """Send a message and return the host's answer."""
-        native_host.write_browser_message(self._to_host, frame)
-        answer = native_host.read_browser_message(self._from_host)
-        assert answer is not None
-        return answer
-
-    def quit(self) -> None:
-        self._to_host.close()
-        self._thread.join(TIMEOUT)
-        assert not self._thread.is_alive()
-        self._stdout.close()
-        self._from_host.close()
-        self._stdin.close()
 
 
 @pytest.fixture
