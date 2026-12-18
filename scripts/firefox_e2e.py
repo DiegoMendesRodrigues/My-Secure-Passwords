@@ -45,15 +45,29 @@ PAGE = b"""<!DOCTYPE html><html><body>
 <input id="user" name="username" autocomplete="username">
 <input id="pass" name="password" type="password">
 <button type="submit">Sign in</button></form></body></html>"""
+SIGNUP = b"""<!DOCTYPE html><html><body>
+<form id="f" action="/x" method="post">
+<input id="user" name="username" autocomplete="username">
+<input id="pass" name="password" type="password">
+<input id="again" name="again" type="password">
+<button type="submit">Create account</button></form></body></html>"""
+WELCOME = b"<!DOCTYPE html><html><body><p>Welcome</p></body></html>"
 SECRET = "x7#Qp!2vLm$9Rt&Wz4Nb^Kd"
 
 
 class Handler(BaseHTTPRequestHandler):
-    def do_GET(self):  # noqa: N802
+    def _send(self, body: bytes) -> None:
         self.send_response(200)
         self.send_header("Content-Type", "text/html")
         self.end_headers()
-        self.wfile.write(PAGE)
+        self.wfile.write(body)
+
+    def do_GET(self):  # noqa: N802
+        self._send(SIGNUP if self.path.startswith("/signup") else PAGE)
+
+    def do_POST(self):  # noqa: N802
+        self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        self._send(WELCOME)
 
     def log_message(self, *args):
         pass
@@ -252,6 +266,111 @@ def main() -> int:
         )
         expect("the login form was filled", values == ["ana", SECRET])
         expect("the application confirmed the fill", "fill" in asked)
+
+        def on_page(path):
+            m.call("WebDriver:SwitchToWindow", handle=login_handle)
+            m.call("WebDriver:Navigate", url=f"http://localhost:{port}{path}")
+
+        def on_popup():
+            m.call("WebDriver:SwitchToWindow", handle=popup_handle)
+            m.call(
+                "WebDriver:Navigate",
+                url=f"moz-extension://{uuid}/popup/popup.html?tab={tab_id}",
+            )
+            time.sleep(2)
+
+        def set_fields(**values):
+            for field, value in values.items():
+                m.script(
+                    f"document.getElementById('{field}').value = {value!r};"
+                    "arguments[arguments.length-1](1)"
+                )
+
+        def press_submit():
+            element = m.call(
+                "WebDriver:FindElement", using="css selector", value="button"
+            )["value"]
+            m.call(
+                "WebDriver:ElementClick",
+                id=next(iter(element.values())),
+            )
+            time.sleep(4)
+
+        def stored(username):
+            return [
+                c for c in vault.all_credentials() if c.username == username
+            ]
+
+        # A changed password on a known login is offered as an update.
+        on_page("/login")
+        set_fields(user="ana", **{"pass": "Changed#1-password"})
+        press_submit()
+        on_popup()
+        expect(
+            "offers to update the changed password",
+            "Update the password" in text(),
+        )
+        click("#accept")
+        time.sleep(2)
+        expect(
+            "the vault has the new password",
+            [c.password for c in stored("ana")] == ["Changed#1-password"],
+        )
+        expect(
+            "the update was confirmed in the application", "update" in asked
+        )
+
+        # A generated password, a new account, saved after it is sent.
+        on_page("/signup")
+        on_popup()
+        click("#makePassword")
+        time.sleep(1.5)
+        generated = m.script(
+            "arguments[arguments.length-1]("
+            "document.getElementById('generatedPassword').value)"
+        )
+        expect(
+            "a password of 20 characters was generated", len(generated) == 20
+        )
+        click("#fillNew")
+        time.sleep(1)
+        expect("the new password was filled", "Password filled in" in text())
+        on_page(
+            "/signup"
+        )  # the page forgets nothing the user typed? reload clears it
+        on_popup()
+        click("#makePassword")
+        time.sleep(1.5)
+        generated = m.script(
+            "arguments[arguments.length-1]("
+            "document.getElementById('generatedPassword').value)"
+        )
+        click("#fillNew")
+        time.sleep(1)
+        m.call("WebDriver:SwitchToWindow", handle=login_handle)
+        filled = m.script(
+            "arguments[arguments.length-1]("
+            "[document.getElementById('pass').value,"
+            " document.getElementById('again').value])"
+        )
+        expect(
+            "both new password fields were filled",
+            filled == [generated, generated],
+        )
+        set_fields(user="newuser")
+        press_submit()
+        on_popup()
+        expect(
+            "offers to save the new login", "Save the login newuser" in text()
+        )
+        click("#accept")
+        time.sleep(2)
+        saved = stored("newuser")
+        expect(
+            "the new login is in the vault with the generated password",
+            [c.password for c in saved] == [generated],
+        )
+        expect("the save was confirmed in the application", "save" in asked)
     finally:
         if firefox is not None:
             firefox.kill()

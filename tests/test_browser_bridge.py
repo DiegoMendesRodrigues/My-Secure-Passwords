@@ -417,3 +417,69 @@ def test_sites_survive_in_the_encrypted_record(vault) -> None:
 
     with pytest.raises(ValidationError):
         vault.save_credential(dataclasses.replace(item, site_match="other"))
+
+
+def test_lookup_tells_new_same_and_changed_without_the_password(
+    server, vault
+) -> None:
+    item = _add(vault)
+    client, conn = _paired(server)
+
+    def ask(**fields):
+        return client.ask(conn, id=1, type="lookup", origin=SITE, **fields)
+
+    assert ask(username="bob", password="pw")["state"] == "new"
+    assert ask(username="ana", password=SECRET)["state"] == "same"
+    changed = ask(username="ana", password="other")
+    assert changed["state"] == "changed"
+    assert changed["credential"] == str(item.id)
+    assert SECRET not in json.dumps(changed)
+    # No user name: judged against the single credential of the site.
+    assert ask(username="", password="other")["state"] == "changed"
+    wrong_page = client.ask(
+        conn,
+        id=2,
+        type="lookup",
+        origin="https://evil.example.org/",
+        username="ana",
+        password=SECRET,
+    )
+    assert wrong_page["state"] == "new"
+
+
+def test_lookup_without_a_user_name_is_unknown_for_many_credentials(
+    server, vault
+) -> None:
+    _add(vault)
+    category = vault.categories()[0]
+    vault.add_credential(
+        category.id,
+        "Second",
+        "key-round",
+        url=SITE,
+        username="eva",
+        password="pw2",
+    )
+    client, conn = _paired(server)
+    reply = client.ask(
+        conn, id=1, type="lookup", origin=SITE, username="", password="x"
+    )
+    assert reply["state"] == "unknown"
+
+
+def test_lookup_is_rate_limited_harder_than_the_rest(server, vault) -> None:
+    _add(vault)
+    client, conn = _paired(server)
+    states = [
+        client.ask(
+            conn,
+            id=i,
+            type="lookup",
+            origin=SITE,
+            username="ana",
+            password=f"guess{i}",
+        )["state"]
+        for i in range(bb.MAX_LOOKUPS_PER_MINUTE + 3)
+    ]
+    assert states[:3] == ["changed"] * 3
+    assert states[-1] == "busy"

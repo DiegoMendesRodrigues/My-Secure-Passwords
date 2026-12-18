@@ -86,8 +86,9 @@
 
   function detect(doc) {
     const login = findLogin(doc);
-    if (login) return { login: true, userOnly: false };
-    return { login: false, userOnly: Boolean(findUserOnly(doc)) };
+    const password = hasPasswordField(doc);
+    if (login) return { login: true, userOnly: false, password };
+    return { login: false, userOnly: Boolean(findUserOnly(doc)), password };
   }
 
   // Set a value the way a person typing would, so frameworks notice it.
@@ -115,5 +116,60 @@
     return result;
   }
 
-  globalThis.mspForms = { detect, fill, findLogin, findUserOnly };
+  function passwordFields(doc) {
+    return [...doc.querySelectorAll('input[type="password"]')].filter(usable);
+  }
+
+  // What the user just typed in a form that is being sent: the password
+  // (for a form with several password fields, the one typed twice) and the
+  // user name next to it. Null when there is nothing worth offering.
+  function collect(scope) {
+    const fields = [...scope.querySelectorAll('input[type="password"]')].filter(
+      (field) => usable(field) && field.value,
+    );
+    if (fields.length === 0) return null;
+    let password = fields[0].value;
+    if (fields.length > 1) {
+      const counts = new Map();
+      for (const field of fields) counts.set(field.value, (counts.get(field.value) || 0) + 1);
+      const repeated = [...counts].filter(([, count]) => count >= 2).sort((a, b) => b[1] - a[1]);
+      if (repeated.length === 0) return null;
+      password = repeated[0][0];
+    }
+    const user = userFieldFor(fields[0]);
+    return {
+      username: user ? user.value : "",
+      password,
+      isNew: fields.length > 1 || autocompleteOf(fields[0]).includes("new-password"),
+    };
+  }
+
+  // Put a new password in the fields that ask for one: the fields marked
+  // new-password, or the last two of a form with several password fields
+  // (the first one being the current password).
+  function fillNew(doc, password) {
+    const groups = new Map();
+    for (const field of passwordFields(doc)) {
+      const scope = scopeOf(field);
+      groups.set(scope, [...(groups.get(scope) || []), field]);
+    }
+    for (const fields of groups.values()) {
+      const marked = fields.filter((field) => autocompleteOf(field).includes("new-password"));
+      const others = fields.filter((field) => !autocompleteOf(field).includes("current-password"));
+      let targets = marked;
+      if (targets.length === 0 && others.length >= 2) {
+        targets = others.length >= 3 ? others.slice(1) : others;
+      }
+      if (targets.length === 0) continue;
+      for (const field of targets) setValue(field, password);
+      return { filled: true, count: targets.length };
+    }
+    return { filled: false };
+  }
+
+  function hasPasswordField(doc) {
+    return passwordFields(doc).length > 0;
+  }
+
+  globalThis.mspForms = { detect, fill, findLogin, findUserOnly, collect, fillNew, hasPasswordField };
 })();

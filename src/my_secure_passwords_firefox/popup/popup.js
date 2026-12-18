@@ -17,7 +17,8 @@ async function activeTab() {
   return tab ? tab.id : null;
 }
 
-function show({ message = "", code = "", pair = false, retry = false, unpair = false, list = [] }) {
+function show({ message = "", code = "", pair = false, retry = false, unpair = false, list = [], generate = false }) {
+  $("generate").hidden = !generate;
   $("message").textContent = message;
   $("code").textContent = code;
   $("code").hidden = !code;
@@ -60,6 +61,8 @@ async function choose(credential) {
 async function refresh() {
   clearTimeout(timer);
   const state = await browser.runtime.sendMessage({ cmd: "status" });
+  $("prompt").hidden = true;
+  if (state.phase === "ready") await showPending();
   if (state.phase === "pairing") {
     show({ message: state.code ? text("pairingCode") : text("pairingWait"), code: state.code || "" });
     timer = setTimeout(refresh, 600);
@@ -93,10 +96,33 @@ async function refresh() {
   }
   const host = new URL(found.origin).hostname;
   if (found.credentials.length === 0) {
-    show({ message: text("noMatch", host), unpair: true });
+    show({ message: text("noMatch", host), unpair: true, generate: true });
     return;
   }
-  show({ message: text("chooseAccount", host), list: found.credentials, unpair: true });
+  show({ message: text("chooseAccount", host), list: found.credentials, unpair: true, generate: true });
+}
+
+async function showPending() {
+  const tabId = await activeTab();
+  const entry = await browser.runtime.sendMessage({ cmd: "pending", tabId });
+  $("prompt").hidden = !entry;
+  if (!entry) return;
+  if (entry.kind === "update") {
+    $("promptText").textContent = text("promptUpdate", entry.name, entry.host);
+    $("accept").textContent = text("updateButton");
+  } else {
+    $("promptText").textContent = text("promptSave", entry.username, entry.host);
+    $("accept").textContent = text("saveButton");
+  }
+}
+
+async function answer(accept) {
+  const tabId = await activeTab();
+  const reply = await browser.runtime.sendMessage({ cmd: "answer", tabId, accept });
+  const done = { saved: "saved", updated: "updated", denied: "denied", dismissed: null, gone: null };
+  await refresh();
+  if (done[reply.result]) $("message").textContent = text(done[reply.result]);
+  else if (reply.result === "error") $("message").textContent = text("failed");
 }
 
 $("pair").addEventListener("click", async () => {
@@ -104,6 +130,26 @@ $("pair").addEventListener("click", async () => {
   refresh();
 });
 $("retry").addEventListener("click", refresh);
+$("accept").addEventListener("click", () => answer(true));
+$("dismiss").addEventListener("click", () => answer(false));
+
+let generated = "";
+$("makePassword").addEventListener("click", async () => {
+  const reply = await browser.runtime.sendMessage({ cmd: "generate" });
+  if (reply.result !== "ok") {
+    $("message").textContent = text("failed");
+    return;
+  }
+  generated = reply.password;
+  $("generatedPassword").value = generated;
+  $("score").textContent = text("strength", String(reply.score));
+  $("generated").hidden = false;
+});
+$("fillNew").addEventListener("click", async () => {
+  const tabId = await activeTab();
+  const reply = await browser.runtime.sendMessage({ cmd: "fillNew", tabId, password: generated });
+  $("message").textContent = text(reply.result === "filled" ? "newFilled" : "noNewForm");
+});
 $("unpair").addEventListener("click", async () => {
   await browser.runtime.sendMessage({ cmd: "unpair" });
   refresh();

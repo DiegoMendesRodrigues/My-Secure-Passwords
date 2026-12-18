@@ -74,6 +74,9 @@ PROTOCOL_VERSION = 1
 MAX_FRAME = 64 * 1024
 MAX_REQUESTS_PER_MINUTE = 120
 MAX_PAIR_REQUESTS_PER_MINUTE = 5
+# Checking a typed password against the stored ones tells whether they are
+# equal, so it is limited much harder than the other requests.
+MAX_LOOKUPS_PER_MINUTE = 10
 MAX_NAME = 64
 MAX_PASSWORD = 1024
 MAX_TEXT = 256
@@ -521,6 +524,7 @@ class VaultBackend(Backend):
     confirm_fill: Callable[[], bool] = lambda: True
     activity: Callable[[], None] = lambda: None
     handlers: dict[str, Callable[[dict], dict]] = field(init=False, repr=False)
+    _lookups: "_Window" = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
         self.handlers = {
@@ -531,7 +535,9 @@ class VaultBackend(Backend):
             "save": self._save,
             "update_password": self._update_password,
             "associate": self._associate,
+            "lookup": self._lookup,
         }
+        self._lookups = _Window(MAX_LOOKUPS_PER_MINUTE, time.monotonic)
 
     def handle(self, request: dict) -> dict:
         handler = self.handlers.get(str(request.get("type")))
@@ -632,6 +638,40 @@ class VaultBackend(Backend):
             return {"denied": True}
         self.activity()
         return {"username": item.username, "password": item.password}
+
+    def _lookup(self, request: dict) -> dict:
+        """Say whether a login that the user just made is already stored.
+
+        The answer is ``new`` (no credential has this user name), ``same``
+        (it has this password), ``changed`` (another password; the answer
+        names the credential) or ``unknown`` (no user name and no single
+        credential to compare with). A password is never returned.
+        """
+        origin = self._origin(request)
+        service = self._vault()
+        username = self._text(request, "username")
+        password = self._text(request, "password", MAX_PASSWORD)
+        if not password:
+            raise ValidationError("the password is required")
+        if not self._lookups.allow():
+            return {"state": "busy"}
+        found = self._matching(service, origin)
+        if username:
+            found = [item for item in found if item.username == username]
+            if not found:
+                return {"state": "new"}
+        elif len(found) != 1:
+            return {"state": "unknown"}
+        typed = password.encode("utf-8")
+        for item in found:
+            if verify_digest(item.password.encode("utf-8"), typed):
+                return {"state": "same"}
+        return {
+            "state": "changed",
+            "credential": str(found[0].id),
+            "name": found[0].name,
+            "username": found[0].username,
+        }
 
     def _generate(self, request: dict) -> dict:
         self._vault()

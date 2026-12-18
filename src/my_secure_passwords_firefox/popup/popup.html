@@ -6,9 +6,26 @@
   </head>
   <body>
     <h1 data-i18n="extensionName"></h1>
+    <section id="prompt" hidden>
+      <p id="promptText"></p>
+      <div class="actions">
+        <button id="accept"></button>
+        <button id="dismiss" data-i18n="dismissButton"></button>
+      </div>
+    </section>
     <p id="message"></p>
     <p id="code" hidden></p>
     <ul id="list"></ul>
+    <section id="generate" hidden>
+      <button id="makePassword" data-i18n="generateButton"></button>
+      <div id="generated" hidden>
+        <input id="generatedPassword" readonly spellcheck="false" />
+        <p id="score"></p>
+        <div class="actions">
+          <button id="fillNew" data-i18n="fillNewButton"></button>
+        </div>
+      </div>
+    </section>
     <div class="actions">
       <button id="pair" hidden data-i18n="pairButton"></button>
       <button id="retry" hidden data-i18n="retryButton"></button>

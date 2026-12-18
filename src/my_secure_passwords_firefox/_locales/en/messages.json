@@ -68,5 +68,62 @@
   },
   "moved": {
     "message": "The page changed while you were choosing. Nothing was filled."
+  },
+  "dismissButton": {
+    "message": "Not now"
+  },
+  "saveButton": {
+    "message": "Save"
+  },
+  "updateButton": {
+    "message": "Update"
+  },
+  "promptSave": {
+    "message": "Save the login $user$ for $host$?",
+    "placeholders": {
+      "user": {
+        "content": "$1"
+      },
+      "host": {
+        "content": "$2"
+      }
+    }
+  },
+  "promptUpdate": {
+    "message": "Update the password of \"$name$\" for $host$?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "host": {
+        "content": "$2"
+      }
+    }
+  },
+  "saved": {
+    "message": "Saved in your vault."
+  },
+  "updated": {
+    "message": "Updated in your vault."
+  },
+  "generateButton": {
+    "message": "Generate a password"
+  },
+  "fillNewButton": {
+    "message": "Fill the new password fields"
+  },
+  "strength": {
+    "message": "Strength: $score$ of 10",
+    "placeholders": {
+      "score": {
+        "content": "$1"
+      }
+    }
+  },
+  "newFilled": {
+    "message": "Password filled in. Send the form, then save it here."
+  },
+  "noNewForm": {
+    "message": "No new password field was found on this page."
   }
 }

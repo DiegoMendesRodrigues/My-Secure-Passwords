@@ -59,7 +59,143 @@ function failure(error) {
   return { result: "error", error: error instanceof BridgeError ? error.code : "failed" };
 }
 
+// ---- Logins to offer to save --------------------------------------------
+// What the user sent in a form is kept in memory only, for the tab it came
+// from, until the user answers, two minutes pass, or the tab closes.
+
+const pending = new Map();
+const PENDING_SECONDS = 120;
+const MAX_TEXT = 1024;
+
+function dropPending(tabId) {
+  pending.delete(tabId);
+  browser.action.setBadgeText({ tabId, text: "" }).catch(() => {});
+}
+
+function expired(entry) {
+  return Date.now() - entry.at > PENDING_SECONDS * 1000;
+}
+
+async function markReady(tabId) {
+  const entry = pending.get(tabId);
+  if (!entry || entry.ready) return;
+  entry.ready = true;
+  try {
+    const verdict = await bridge.request("lookup", {
+      origin: entry.origin,
+      username: entry.username,
+      password: entry.password,
+    });
+    if (verdict.state === "new" && entry.username) {
+      entry.kind = "save";
+    } else if (verdict.state === "changed") {
+      entry.kind = "update";
+      entry.credential = verdict.credential;
+      entry.name = verdict.name;
+      entry.username = verdict.username;
+    } else {
+      dropPending(tabId);
+      return;
+    }
+    await browser.action.setBadgeText({ tabId, text: "!" });
+    await browser.action.setBadgeBackgroundColor({ tabId, color: "#006494" });
+  } catch {
+    dropPending(tabId);
+  }
+}
+
+// From a content script: the user sent a form, or the page accepted it.
+function fromPage(message, sender) {
+  const tab = sender.tab;
+  if (!tab || sender.frameId !== 0) return;
+  const origin = originOf(tab.url);
+  if (!origin) return;
+  if (message.type === "submitted") {
+    const { username, password } = message;
+    if (
+      typeof username !== "string" ||
+      typeof password !== "string" ||
+      !password ||
+      username.length > MAX_TEXT ||
+      password.length > MAX_TEXT
+    ) {
+      return;
+    }
+    pending.set(tab.id, { origin, username, password, ready: false, at: Date.now() });
+  } else if (message.type === "settled") {
+    markReady(tab.id);
+  }
+}
+
+browser.tabs.onUpdated.addListener(async (tabId, change) => {
+  if (change.status !== "complete") return;
+  const entry = pending.get(tabId);
+  if (!entry || entry.ready) return;
+  if (expired(entry)) {
+    dropPending(tabId);
+    return;
+  }
+  const form = await browser.tabs.sendMessage(tabId, { type: "detect" }).catch(() => null);
+  // A page that loads without asking for a password: the login worked.
+  if (form && !form.password) markReady(tabId);
+});
+
+browser.tabs.onRemoved.addListener((tabId) => pending.delete(tabId));
+
+function pendingFor(tabId) {
+  const entry = pending.get(tabId);
+  if (!entry || !entry.ready || !entry.kind || expired(entry)) {
+    if (entry && expired(entry)) dropPending(tabId);
+    return null;
+  }
+  return { kind: entry.kind, host: new URL(entry.origin).hostname, name: entry.name || "", username: entry.username };
+}
+
+async function answerPending(tabId, accept) {
+  const entry = pending.get(tabId);
+  if (!entry || !entry.ready || expired(entry)) return { result: "gone" };
+  if (!accept) {
+    dropPending(tabId);
+    return { result: "dismissed" };
+  }
+  const answer =
+    entry.kind === "update"
+      ? await bridge.request("update_password", {
+          credential: entry.credential,
+          origin: entry.origin,
+          password: entry.password,
+        })
+      : await bridge.request("save", {
+          origin: entry.origin,
+          username: entry.username,
+          password: entry.password,
+          title: new URL(entry.origin).hostname,
+        });
+  dropPending(tabId);
+  return { result: answer.denied ? "denied" : entry.kind === "update" ? "updated" : "saved" };
+}
+
+// ---- A new password -------------------------------------------------------
+
+async function generate() {
+  const answer = await bridge.request("generate", { options: { length: 20 } });
+  return { result: "ok", password: answer.password, score: answer.score };
+}
+
+async function fillNew(tabId, password) {
+  const origin = await tabOrigin(tabId);
+  if (!origin || typeof password !== "string" || !password || password.length > MAX_TEXT) {
+    return { result: "bad_page" };
+  }
+  const done = await browser.tabs.sendMessage(tabId, { type: "fillNew", origin, password }).catch(() => null);
+  return { result: done && done.filled ? "filled" : "no_form" };
+}
+
 browser.runtime.onMessage.addListener((message, sender) => {
+  if (sender.id === browser.runtime.id && message && sender.tab && !String(sender.url).startsWith(browser.runtime.getURL(""))) {
+    fromPage(message, sender);
+    return undefined;
+  }
   // Only the popup of this extension may command it, not a content script
   // (whose messages come from the address of a web page).
   if (
@@ -81,6 +217,14 @@ browser.runtime.onMessage.addListener((message, sender) => {
       return matches(message.tabId).catch(failure);
     case "fill":
       return fill(message.tabId, String(message.credential)).catch(failure);
+    case "pending":
+      return Promise.resolve(pendingFor(message.tabId));
+    case "answer":
+      return answerPending(message.tabId, Boolean(message.accept)).catch(failure);
+    case "generate":
+      return generate().catch(failure);
+    case "fillNew":
+      return fillNew(message.tabId, message.password).catch(failure);
     default:
       return undefined;
   }

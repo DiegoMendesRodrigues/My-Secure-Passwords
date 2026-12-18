@@ -68,5 +68,62 @@
   },
   "moved": {
     "message": "A página mudou enquanto você escolhia. Nada foi preenchido."
+  },
+  "dismissButton": {
+    "message": "Agora não"
+  },
+  "saveButton": {
+    "message": "Salvar"
+  },
+  "updateButton": {
+    "message": "Atualizar"
+  },
+  "promptSave": {
+    "message": "Salvar o login $user$ de $host$?",
+    "placeholders": {
+      "user": {
+        "content": "$1"
+      },
+      "host": {
+        "content": "$2"
+      }
+    }
+  },
+  "promptUpdate": {
+    "message": "Atualizar a senha de \"$name$\" em $host$?",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "host": {
+        "content": "$2"
+      }
+    }
+  },
+  "saved": {
+    "message": "Salvo no cofre."
+  },
+  "updated": {
+    "message": "Atualizado no cofre."
+  },
+  "generateButton": {
+    "message": "Gerar uma senha"
+  },
+  "fillNewButton": {
+    "message": "Preencher os campos de senha nova"
+  },
+  "strength": {
+    "message": "Força: $score$ de 10",
+    "placeholders": {
+      "score": {
+        "content": "$1"
+      }
+    }
+  },
+  "newFilled": {
+    "message": "Senha preenchida. Envie o formulário e depois salve aqui."
+  },
+  "noNewForm": {
+    "message": "Nenhum campo de senha nova foi encontrado nesta página."
   }
 }

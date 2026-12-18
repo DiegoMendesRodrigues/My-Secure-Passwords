@@ -25,7 +25,7 @@ test("a login form is found and filled, with events a framework sees", () => {
   for (const id of ["u", "p"]) {
     doc.getElementById(id).addEventListener("input", () => events.push(id));
   }
-  assert.deepEqual(forms.detect(doc), { login: true, userOnly: false });
+  assert.deepEqual(forms.detect(doc), { login: true, userOnly: false, password: true });
   const result = forms.fill(doc, "ana", "s3cret");
   assert.deepEqual(result, { filled: true, username: true, password: true });
   assert.equal(doc.getElementById("u").value, "ana");
@@ -69,7 +69,7 @@ test("a login next to a sign up form is found", () => {
 
 test("the first step of a two step login fills only the user name", () => {
   const doc = page(`<form><input id=u type=email name=email></form>`);
-  assert.deepEqual(forms.detect(doc), { login: false, userOnly: true });
+  assert.deepEqual(forms.detect(doc), { login: false, userOnly: true, password: false });
   assert.deepEqual(forms.fill(doc, "ana@example.com", "never-used"), {
     filled: true,
     username: true,
@@ -80,7 +80,7 @@ test("the first step of a two step login fills only the user name", () => {
 
 test("a page with no login does nothing", () => {
   const doc = page(`<form><input name=q><input name=city></form><p>hello</p>`);
-  assert.deepEqual(forms.detect(doc), { login: false, userOnly: false });
+  assert.deepEqual(forms.detect(doc), { login: false, userOnly: false, password: false });
   assert.deepEqual(forms.fill(doc, "a", "b"), { filled: false });
 });
 
@@ -94,4 +94,64 @@ test("a login without a form element is found", () => {
   const found = forms.findLogin(doc);
   assert.equal(found.username.id, "u");
   assert.equal(found.password.id, "p");
+});
+
+// What the user sends, and new passwords
+
+test("a sent login gives the user name and the password", () => {
+  const doc = page(`<form id=f><input name=email value="ana@example.com"><input type=password value="s3cret"></form>`);
+  assert.deepEqual(forms.collect(doc.getElementById("f")), {
+    username: "ana@example.com",
+    password: "s3cret",
+    isNew: false,
+  });
+});
+
+test("a sign up form gives the password typed twice", () => {
+  const doc = page(`<form id=f><input name=user value="bob"><input type=password value="abc"><input type=password value="abc"></form>`);
+  const got = forms.collect(doc.getElementById("f"));
+  assert.equal(got.password, "abc");
+  assert.equal(got.isNew, true);
+});
+
+test("a change form gives the new password, not the current one", () => {
+  const doc = page(`<form id=f><input type=password value="old"><input type=password value="new1"><input type=password value="new1"></form>`);
+  const got = forms.collect(doc.getElementById("f"));
+  assert.equal(got.password, "new1");
+  assert.equal(got.username, "");
+});
+
+test("different passwords in two fields, or none, give nothing", () => {
+  const two = page(`<form id=f><input type=password value="a"><input type=password value="b"></form>`);
+  assert.equal(forms.collect(two.getElementById("f")), null);
+  const empty = page(`<form id=f><input name=user value="x"><input type=password></form>`);
+  assert.equal(forms.collect(empty.getElementById("f")), null);
+});
+
+test("hidden password fields are not collected", () => {
+  const doc = page(`<form id=f><input name=user value="x"><input type=password value="trap" style="display:none"></form>`);
+  assert.equal(forms.collect(doc.getElementById("f")), null);
+});
+
+test("a new password goes into the fields that ask for one", () => {
+  const doc = page(`<form><input name=user><input id=a type=password><input id=b type=password></form>`);
+  assert.deepEqual(forms.fillNew(doc, "N3w!"), { filled: true, count: 2 });
+  assert.equal(doc.getElementById("a").value, "N3w!");
+  assert.equal(doc.getElementById("b").value, "N3w!");
+});
+
+test("in a change form the current password is left alone", () => {
+  const doc = page(`<form><input id=o type=password><input id=a type=password><input id=b type=password></form>`);
+  forms.fillNew(doc, "N3w!");
+  assert.equal(doc.getElementById("o").value, "");
+  assert.equal(doc.getElementById("a").value, "N3w!");
+  const marked = page(`<form><input id=o type=password autocomplete="current-password"><input id=n type=password autocomplete="new-password"></form>`);
+  assert.deepEqual(forms.fillNew(marked, "x"), { filled: true, count: 1 });
+  assert.equal(marked.getElementById("o").value, "");
+});
+
+test("a login form is not given a new password", () => {
+  const doc = page(`<form><input name=user><input id=p type=password></form>`);
+  assert.deepEqual(forms.fillNew(doc, "N3w!"), { filled: false });
+  assert.equal(doc.getElementById("p").value, "");
 });

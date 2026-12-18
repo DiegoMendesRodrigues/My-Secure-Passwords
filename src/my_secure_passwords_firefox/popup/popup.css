@@ -10,3 +10,6 @@ button { font: inherit; cursor: pointer; }
 .actions { display: flex; gap: 8px; margin-top: 8px; }
 .link { background: none; border: none; text-decoration: underline; padding: 0; }
 [hidden] { display: none !important; }
+section { margin: 10px 0; padding-top: 8px; border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+#prompt { border-top: none; padding: 8px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 4px; }
+#generatedPassword { width: 100%; box-sizing: border-box; font: 13px ui-monospace, monospace; padding: 4px; }
