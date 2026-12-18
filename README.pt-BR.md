@@ -7,9 +7,11 @@
 Gerenciador de senhas para Windows 11 e Linux. As credenciais ficam em um
 arquivo de cofre cifrado, que só a sua senha mestra abre.
 
-**Situação: em desenvolvimento.** Os pacotes (MSIX do Windows e arquivo do
-Linux) são gerados pelo workflow *Release build* do GitHub Actions; veja o
-[INSTALL.pt-BR.md](INSTALL.pt-BR.md) para executar a partir do código-fonte.
+**Situação: em desenvolvimento.** Os pacotes (MSIX e zip do Windows,
+arquivo, `.deb` e `.rpm` do Linux) são gerados pelo workflow *Release build*
+do GitHub Actions; veja o [INSTALL.pt-BR.md](INSTALL.pt-BR.md) para executar
+a partir do código-fonte. A versão do Windows foi enviada à Microsoft Store e
+está em certificação.
 
 ## Extensão do Firefox
 
@@ -130,8 +132,9 @@ interface HTTP está descrita em [docs/API.md](docs/API.md) (em inglês).
 
 ## Ainda não disponível
 
-Instaladores assinados, o pacote da Microsoft Store e a extensão em
-addons.mozilla.org (envio em andamento). A ordem do trabalho está em
+A página na Microsoft Store (o aplicativo está em certificação),
+instaladores assinados e a extensão em addons.mozilla.org (envio em
+andamento). A ordem do trabalho está em
 [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 ## Links e licença

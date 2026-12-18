@@ -7,9 +7,11 @@
 A desktop password manager for Windows 11 and Linux. Credentials are kept
 in an encrypted vault file that only your master password opens.
 
-**Status: in development.** The packages (Windows MSIX and Linux archive) are
-built by the *Release build* workflow of GitHub Actions; see
-[INSTALL.md](INSTALL.md) to run it from the source code.
+**Status: in development.** The packages (Windows MSIX and zip, Linux
+archive, `.deb` and `.rpm`) are built by the *Release build* workflow of
+GitHub Actions; see [INSTALL.md](INSTALL.md) to run it from the source code.
+The Windows version has been submitted to the Microsoft Store and is in
+certification.
 
 ## Firefox extension
 
@@ -128,8 +130,8 @@ interface is described in [docs/API.md](docs/API.md).
 
 ## Not yet available
 
-Signed installers, the Microsoft Store package and the extension on
-addons.mozilla.org (submission in progress).
+The Microsoft Store page (the app is in certification), signed installers
+and the extension on addons.mozilla.org (submission in progress).
 The order of work is in
 [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) (Portuguese).
 
